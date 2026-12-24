@@ -1,0 +1,302 @@
+Trop de requêtes, réessayez dans une minute	Muitas solicitações, tente de novo em um minuto
+Connexion impossible ({0})	Conexão impossível ({0})
+Limite de requêtes Lichess atteinte. Attendez une minute.	Limite de solicitações do Lichess atingido. Aguarde um minuto.
+Connexion Lichess refusée ou expirée. Reconnectez-vous.	Conexão ao Lichess recusada ou expirada. Entre de novo.
+Connexion à Lichess impossible : {0}	Conexão ao Lichess impossível: {0}
+Connexion à Lichess impossible.	Conexão ao Lichess impossível.
+Lichess a refusé la demande (HTTP {0}).	O Lichess recusou a solicitação (HTTP {0}).
+Le jeton Lichess enregistré est invalide.	O token Lichess salvo é inválido.
+Connexion à Lichess...	Conectando ao Lichess...
+Vérification du jeton déjà en cours.	O token já está sendo verificado.
+Vérification du jeton Lichess...	Verificando o token Lichess...
+Déconnecté de Lichess.	Desconectado do Lichess.
+Déconnecté, mais le fichier du jeton n'a pas pu être supprimé.	Desconectado, mas não foi possível apagar o arquivo do token.
+Recherche par correspondance publiée sur Lichess ; elle y reste visible.	Busca por correspondência publicada no Lichess; continua visível lá.
+Recherche d'un adversaire : {0}	Procurando adversário: {0}
+Recherche annulée avant l'envoi.	Busca cancelada antes do envio.
+Attente arrêtée, mais Lichess garde la recherche par correspondance active.	Espera terminada, mas o Lichess mantém ativa a busca por correspondência.
+Recherche annulée.	Busca cancelada.
+Requête Lichess impossible.	Solicitação ao Lichess impossível.
+Adversaire déconnecté. La partie continue.	Adversário desconectado. A partida continua.
+Adversaire reconnecté.	Adversário reconectado.
+Jeton enregistré invalide ou expiré ; reconnectez-vous.	Token salvo inválido ou expirado; entre de novo.
+Le jeton enregistré n'a pas accès au compte.	O token salvo não tem acesso à conta.
+Réponse Lichess sans nom d'utilisateur.	Resposta do Lichess sem nome de usuário.
+Connecté : {0}	Conectado: {0}
+Recherche par correspondance créée.	Busca por correspondência criada.
+La recherche s'est terminée sans adversaire.	A busca terminou sem adversário.
+Limite de requêtes Lichess atteinte. Reconnexion dans une minute.	Limite de solicitações do Lichess atingido. Reconexão em um minuto.
+Connexion interrompue, reconnexion automatique.	Conexão interrompida, reconectando.
+Création du dossier de réglages impossible.	Não foi possível criar a pasta de configurações.
+Enregistrement du jeton impossible.	Não foi possível salvar o token.
+Protection du fichier du jeton impossible.	Não foi possível proteger o arquivo do token.
+Anonyme	Anônimo
+Partie Lichess en cours contre {0}	Partida Lichess em andamento contra {0}
+Fichier d'ouvertures introuvable	Arquivo de aberturas não encontrado
+Fichier d'ouvertures vide	Arquivo de aberturas vazio
+Ouverture polonaise	Abertura Polonesa
+Défense polonaise	Defesa Polonesa
+Coup intermédiaire	Lance intermediário
+La pièce importante doit s'écarter	A peça importante tem que se afastar
+Pousser le pion jusqu'au bout	Levar o peão até o fim
+Fichier de problèmes introuvable ou vide	Arquivo de problemas em falta ou vazio
+Les deux manettes sont prêtes	Os dois controles estão prontos
+Manette déconnectée : reconnectez-la, ou jouez au tactile	Controle desconectado: reconecte-o ou jogue por toque
+Meilleur : {0}. X pour l'annuler.	Melhor: {0}. X para desfazer.
+Pré-coups : {0}  (B annule)	Pré-lances: {0}  (B cancela)
+Pré-coup : {0}  (B annule)	Pré-lance: {0}  (B cancela)
+{0} réfléchit...	{0} está pensando...
+Aucun coup à annuler	Nenhum lance para desfazer
+Parcours	Trilha
+Analyse des coups...	Analisando os lances...
+Partie en cours, consultation seule	Partida em andamento, só consulta
+Parties en cours	Partidas em andamento
+Chargement des parties...	Carregando partidas...
+En cours	Em andamento
+Chargement du profil...	Carregando o perfil...
+Indiquez seulement votre pseudo : classements, parties et bilan complet.	Indique só o seu nome de usuário: pontuações, partidas e análise completa.
+Pour affronter quelqu'un en ligne, passez par Lichess depuis l'accueil.	Para enfrentar alguém on-line, use o Lichess na tela inicial.
+À suivre sur chess.com	Continue no chess.com
+Votre pseudo public, sans mot de passe.	Seu nome público, sem senha.
+À retenir	Para lembrar
+Il faudra recommencer ses cinq problèmes.	Será preciso recomeçar os cinco problemas.
+Chargement...	Carregando...
+Récupération du problème sur {0}	Obtendo o problema de {0}
+Un instant	Um momento
+Voici la solution	Aqui está a solução
+{0} du premier coup sur 5.	{0} na primeira tentativa, de 5.
+Retour au parcours	Voltar à trilha
+Une recherche est déjà en cours	Já há uma busca em andamento
+Se déconnecter de Lichess ?	Sair do Lichess?
+Le jeton sera révoqué et effacé de la console.	O token será revogado e apagado do console.
+Rester connecté	Continuar conectado
+Se déconnecter	Sair
+Jouer en ligne	Jogar on-line
+Révoque le jeton enregistré	Revoga o token salvo
+Recherche d'un adversaire	Procurando adversário
+L'ordinateur n'intervient jamais dans vos parties en ligne.	O computador nunca intervém nas suas partidas on-line.
+Annuler la recherche	Cancelar busca
+Connecter votre compte	Conectar sua conta
+Sur un téléphone ou un ordinateur, ouvrez	Num celular ou computador, abra
+Il est enregistré en clair sur la carte SD : ne la prêtez pas sans vous déconnecter	Fica salvo sem criptografia no cartão SD: saia da conta antes de o emprestar
+Vérification...	Verificando...
+Connexion à la partie...	Conectando à partida...
+Envoi du coup...	Enviando o lance...
+Adversaire déconnecté	Adversário desconectado
+Vos réglages et votre progression sont enregistrés.	As suas configurações e o seu progresso estão salvos.
+En ligne	On-line
+Réglages	Configurações
+Il faut deux Joy-Con ou deux manettes. Sinon, choisissez Tactile	São precisos dois Joy-Con ou dois controles. Senão, escolha Toque
+Le joueur 1 reste en bas	O jogador 1 fica embaixo
+Commandes	Controles
+Enregistrement des réglages impossible	Não foi possível salvar as configurações
+fichier absent	arquivo em falta
+fichiers absents	arquivos em falta
+Langue de la console	Idioma do console
+Suit la langue de la console	Segue o idioma do console
+Chargement des exercices...	Carregando exercícios...
+Stockfish réfléchit...	O Stockfish está pensando...
+Création du dossier de réglages impossible : {0}	Não foi possível criar a pasta de configurações: {0}
+Ce skin ne contient aucun fichier utilisable.	Este skin não contém nenhum arquivo utilizável.
+Enregistrement du skin impossible.	Não foi possível salvar o skin.
+Glacier	Geleira
+Néon	Neon
+Pixel	Pixel
+Vous pourrez la reprendre plus tard.	Você pode retomá-la mais tarde.
+Vous en étiez au coup {0}.	Você estava no lance {0}.
+Une nouvelle partie la remplacera.	Uma nova partida a substituirá.
+Onglet	Aba
+Jouer contre son style	Jogar contra seu estilo
+Un bot qui imite ses ouvertures et son style.	Um bot que imita suas aberturas e seu estilo.
+Perdu cette fois. Une revanche ?	Derrota desta vez. Uma revanche?
+New York, 1956	Nova York, 1956
+Bobby Fischer n'a que 13 ans. On appelle encore cette partie « la partie du siècle ».	Bobby Fischer tem apenas 13 anos. Até hoje é chamada de «a partida do século».
+Moscou, 1960	Moscou, 1960
+Sixième partie du championnat du monde. Tal défie Botvinnik, le champion en titre.	Sexta partida do campeonato do mundo. Tal desafia Botvinnik, o atual campeão.
+Le pion avance avec des menaces partout : Botvinnik doit tout calculer.	O peão avança com ameaças por toda parte: Botvinnik tem de calcular tudo.
+New York, 2016	Nova York, 2016
+Anand, champion du monde en titre, gagne en 23 coups contre l'un des meilleurs joueurs de son époque.	Anand, atual campeão mundial, ganha em 23 lances contra um dos melhores jogadores da sua época.
+Troisième ronde de la coupe Sinquefield : Caruana a gagné les deux premières et affronte le champion du monde.	Terceira rodada da Copa Sinquefield: Caruana ganhou as duas primeiras e enfrenta o campeão do mundo.
+Championnat de Chine par équipes, 2017	Campeonato da China por equipes, 2017
+Une partie éclair jouée en ligne, contre un grand maître arménien.	Uma partida relâmpago jogada online contra um grande mestre armênio.
+Moscou, 1968 (fiction)	Moscou, 1968 (ficção)
+La dernière partie de la série Le Jeu de la dame. Le début vient d'une vraie partie, Ivanchuk contre Wolff en 1993.	A última partida da série O Gambito da Rainha. O início vem de uma partida real, Ivanchuk contra Wolff em 1993.
+Beth donne sa dame pour faire sauter la défense du roi.	Beth entrega a dama para estourar a defesa do rei.
+partie enregistrée	partida salva
+parties enregistrées	partidas salvas
+Votre score actuel sera gardé.	A sua pontuação atual será mantida.
+Raté	Falhou
+Ratés	Errados
+Revoir les ratés	Rever erros
+Raté {0} sur {1}	Errado {0} de {1}
+{0} sur {1} trouvés du premier coup	{0} de {1} de primeira
+Du premier coup : {0} sur {1}	De primeira: {0} de {1}
+Supprimer	Excluir
+Supprimer cette partie ?	Excluir esta partida?
+Enregistré : {0}	Salvo: {0}
+Je vérifie votre coup...	Verificando seu lance...
+Tout coup presque aussi fort que le meilleur est accepté.	Qualquer lance quase tão forte como o melhor é aceito.
+Révision terminée : {0} sur {1} du premier coup	Revisão terminada: {0} de {1} de primeira
+Aucune erreur enregistrée pour l'instant	Ainda não há erros salvos
+Recherche d'une nouvelle version...	Procurando uma nova versão...
+Vous avez déjà la dernière version publiée.	Você já tem a última versão publicada.
+Téléchargement de {0} Mo depuis GitHub. Réglages, parties et progression sont conservés.	{0} MB para baixar do GitHub. As configurações, as partidas e o progresso são mantidos.
+Télécharger et installer	Baixar e instalar
+Téléchargement de la version {0}	Baixando a versão {0}
+{0} Mo sur {1}. Vous pouvez continuer à jouer pendant ce temps.	{0} MB de {1}. Você pode continuar jogando enquanto isso.
+Installation...	Instalando...
+Elle sera mise en place à la fermeture de l'application. N'éteignez pas la console à ce moment-là.	Ela será instalada ao fechar o aplicativo. Não desligue o console nesse momento.
+Mise à jour impossible	Não foi possível atualizar
+Sur ordinateur, téléchargez la nouvelle version sur GitHub	No computador, baixe a nova versão no GitHub
+Le fichier de mise à jour est abîmé	O arquivo de atualização está danificado
+Trop de demandes, réessayez dans une heure	Muitas solicitações, tente novamente em uma hora
+Cette version n'a pas encore son fichier. Réessayez plus tard.	Esta versão ainda não tem o arquivo. Tente mais tarde.
+Téléchargement incomplet	Download incompleto
+Il vient d'apprendre les règles. Il avance ce qui lui plaît et oublie souvent ses pièces.	Acabou de aprender as regras. Joga o que quer e muitas vezes esquece as peças.
+Oh, je peux prendre ça !	Oh, isso eu posso capturar!
+J'ai gagné ? Pour de vrai ?	Ganhei? Sério?
+Bravo ! Tu m'apprends ?	Parabéns! Você me ensina?
+Elle sort sa dame dès les premiers coups et la promène partout. Attaquez-la en développant vos pièces.	Sai com a dama nos primeiros lances e passeia-a por todo lugar. Ataque-a enquanto desenvolve as peças.
+Ma dame a très envie de sortir.	Minha dama está louca para sair.
+Ma dame adore ça !	Minha dama adora isso!
+La reine te salue !	A rainha manda lembranças!
+Tu vois, une dame suffit !	Viu só? Uma dama basta!
+Ma dame s'est encore perdue...	Minha dama se perdeu de novo...
+Il prend tout ce qui se présente, sans se demander pourquoi. Tendez-lui des pièges.	Captura tudo o que passa sem perguntar por quê. Prepare armadilhas.
+J'ai une de ces faims...	Estou com tanta fome...
+Les pions poussent ton roi !	Os peões estão empurrando seu rei!
+Mes pions étaient un peu seuls.	Meus peões estavam um pouco sozinhos.
+Doucement. J'installe mes défenses.	Com calma. Estou preparando minha defesa.
+La patience paie toujours.	A paciência sempre compensa.
+Mon mur avait donc une brèche.	Então meu muro tinha uma falha.
+Ton roi se sent seul ?	Seu rei está se sentindo sozinho?
+Bon, il fallait un cinquième coup.	Tudo bem, eu precisava de um quinto lance.
+Il échange tout pour arriver en finale. Gardez vos pièces pour compliquer la partie.	Troca tudo para chegar ao final. Conserve suas peças para complicar a vida dele.
+Et si on simplifiait tout ça ?	Vamos simplificar tudo isso?
+Trop de pièces pour moi.	Peças demais para mim.
+La cavalière	A amazona
+Mes cavaliers sont sellés.	Meus cavalos estão selados.
+Échec ! Regarde bien la fourchette.	Xeque! Olhe bem para o garfo.
+Rien n'arrête un bon cavalier.	Nada detém um bom cavalo.
+Un pion ? Je te l'offre.	Um peão? É por minha conta.
+J'ai trop donné.	Dei demais.
+La stratège	A estrategista
+Échec, pour améliorer ma position.	Xeque, para melhorar minha posição.
+Les petits avantages s'additionnent.	As pequenas vantagens se somam.
+Ton plan était meilleur.	Seu plano era melhor.
+Ton roi ferait mieux de courir.	É melhor seu rei correr.
+La brèche s'ouvre !	A brecha está se abrindo!
+Mon feu s'est éteint.	Meu fogo se apagou.
+Elle vous laisse le centre, puis le démolit. Ne vous étendez pas trop.	Deixa o centro para você e depois o destrói. Não avance demais.
+Prends le centre, je t'en prie.	Fique com o centro, por favor.
+Ton centre s'effrite.	Seu centro está desmoronando.
+Tu avançais trop vite.	Você avançou rápido demais.
+Ton centre a tenu. Respect.	Seu centro aguentou. Respeito.
+Française, Caro-Kann, structures en béton. Il faut un vrai plan pour le faire céder.	Francesa, Caro-Kann, estruturas de concreto. É preciso um verdadeiro plano para o derrubar.
+Tu peux frapper. Le mur est épais.	Pode bater. O muro é grosso.
+Une fissure, enfin. Bien joué.	Uma rachadura, enfim. Bem jogado.
+Rendez-vous en finale.	Nos vemos no final.
+Échec. Ton roi s'éloigne du centre.	Xeque. Seu rei está deixando o centro.
+Finale parfaite de ta part.	Um final perfeito da sua parte.
+Il calcule vite et loin. Une pièce mal protégée lui suffit pour gagner.	Calcula rápido e longe. Basta uma peça mal protegida para ele ganhar.
+Je l'avais vu venir.	Eu já estava vendo.
+Tu as vu plus loin que moi.	Você viu mais longe do que eu.
+À l'aise partout, sans faiblesse évidente. Il faudra la surpasser à chaque phase.	À vontade em todo lugar, sem fraqueza visível. Será preciso superá-la em cada fase.
+Montre-moi ton meilleur jeu.	Mostre-me seu melhor xadrez.
+Remarquable. Tu l'as méritée.	Notável. Você mereceu.
+Il gagne les positions égales en jouant sans relâche. Restez actif jusqu'au bout.	Ganha posições iguais por nunca abrandar. Mantenha-se ativo até o fim.
+Tu n'as rien lâché. Bravo.	Você não largou nada. Parabéns.
+Tel était ton destin.	Era o seu destino.
+Tu mérites ta place sur l'Olympe.	Você merece seu lugar no Olimpo.
+Le roi doit bouger, et la tour tombe.	O rei tem que se mover, e a torre cai.
+Clouer, puis attaquer la pièce clouée : la méthode à retenir.	Cravar e depois atacar a peça cravada: o método para lembrar.
+Le roi doit répondre à l'échec : la dame est perdue.	O rei tem que responder ao xeque: a dama está perdida.
+Un avant-poste est une case qu'aucun pion adverse ne peut plus attaquer, et qu'un de vos pions soutient. En d5, il n'y a plus de pion noir en c ou en e pour chasser votre pièce.	Um posto avançado é uma casa que nenhum peão adversário pode mais atacar e que um dos seus peões apoia. Contra d5, não resta nenhum peão preto em c nem em e para expulsar a sua peça.
+Un cavalier au centre, soutenu et impossible à chasser, gêne l'adversaire pendant toute la partie.	Um cavalo no centro, apoiado e impossível de expulsar, incomoda o adversário a partida inteira.
+Le pion d5 est passé : plus aucun pion adverse ne peut l'arrêter. Un pion passé doit avancer, soutenu par ses pièces.	O peão de d5 é passado: nenhum peão adversário pode mais travá-lo. Um peão passado deve avançar, apoiado pelas suas peças.
+Tracez un carré du pion jusqu'à la dernière rangée. Si le roi adverse peut y entrer à son tour, il rattrape le pion. Ici c'est à vous : courez !	Trace um quadrado do peão até a última fileira. Se o rei adversário puder entrar nele na sua vez, alcança o peão. Aqui é a sua vez de jogar: corra!
+Deux rois face à face, séparés d'une case : celui qui doit jouer est obligé de céder le passage. L'autre a l'opposition. Ici, faites perdre un temps aux Noirs avec le pion.	Dois reis frente a frente, separados por uma casa: quem tem que jogar cede a passagem. O outro tem a oposição. Aqui, faça as pretas perderem um tempo com o peão.
+C'est maintenant aux Noirs de céder. Votre roi passera devant le pion et le mènera à dame.	Agora são as pretas que têm que ceder. O seu rei passará à frente do peão e vai levá-lo à promoção.
+Vous avez les Noirs et un pion de moins. Placez la tour sur votre troisième rangée, la sixième : le roi blanc ne peut plus avancer. Si le pion avance, filez tout en bas pour donner des échecs par derrière.	Joga com as pretas e um peão a menos. Coloque a torre na sua terceira fileira, a sexta: o rei branco já não pode avançar. Se o peão avançar, corra até o fundo para dar xeques por trás.
+Si les Noirs prennent en f4 au lieu de jouer d5, poussez e5 : leur cavalier doit retourner en g8.	Se as pretas capturarem em f4 em vez de jogar d5, avance e5: o cavalo tem que voltar a g8.
+On attaque le fou, qui doit encore bouger.	Atacamos o bispo, que tem que se mover outra vez.
+Les Noirs prennent le pion c4, mais on le récupère en sortant le fou. On garde un beau centre.	As pretas capturam o peão de c4, mas nós o recuperamos desenvolvendo o bispo. Conservamos um belo centro.
+Le fou en g2 pèse sur toute la grande diagonale, jusqu'à b7 et a8. La pression dure toute la partie.	O bispo em g2 pressiona toda a grande diagonal, até b7 e a8. A pressão dura a partida inteira.
+Le cavalier renforce le contrôle de d5.	O cavalo reforça o controle de d5.
+Le fou attaque le cavalier d5 : les Noirs doivent réagir.	O bispo ataca o cavalo de d5: as pretas têm que reagir.
+On laisse les Noirs prendre le centre, puis on l'attaque de loin avec le pion c et le fou g2.	Deixamos o centro às pretas e o atacamos de longe com o peão c e o bispo de g2.
+Le cavalier ajoute de la pression sur d4 : les Blancs doivent se décider.	O cavalo aumenta a pressão sobre d4: as brancas têm que decidir.
+N'essayez pas de garder le pion c4 à tout prix : rendez-le et finissez votre développement.	Não tente manter o peão de c4 a todo custo: devolva-o e complete o desenvolvimento.
+On laisse les Blancs bâtir un grand centre, puis on le bombarde avec le fou g7 et le pion c5.	Deixamos as brancas construir um grande centro e depois o bombardeamos com o bispo de g7 e o peão de c5.
+Le cavalier renforce le contrôle de e4.	O cavalo reforça o controle de e4.
+Fou en g5 pour clouer le cavalier f6, puis cavalier en d5 : les Noirs ont du mal à se dégager.	Bispo em g5 para cravar o cavalo de f6, depois cavalo em d5: as pretas têm dificuldade em se liberar.
+Un schéma simple : fou en d3, pions en c3, d4 et e3, puis la poussée e4 qui libère toutes vos pièces.	Um esquema simples: bispo em d3, peões em c3, d4 e e3, depois o avanço e4 que libera todas as peças.
+Prenez en c5, puis poussez e4 : le fou c1 s'ouvre et le centre noir est attaqué. La dame ira en e2.	Capture em c5 e avance e4: o bispo de c1 se abre e o centro preto é atacado. A dama irá para e2.
+Le fou c1 reste enfermé tant que e4 n'est pas joué. N'attendez pas trop, sinon il ne servira à rien.	O bispo de c1 fica fechado enquanto e4 não for jogado. Não espere demais, ou nunca servirá.
+Si le cavalier noir saute en e4, votre fou est attaqué : reculez-le en f4.	Se o cavalo preto saltar para e4, seu bispo está atacado: recue-o para f4.
+Tant qu'un pion occupe c3, le cavalier b1 n'a pas sa meilleure case. Reprenez en d4 pour la libérer.	Enquanto um peão ocupar c3, o cavalo de b1 não tem sua melhor casa. Recapture em d4 para liberá-lar.
+Le fou en b2 surveille tout le centre. On laisse les Noirs s'y installer, puis on l'attaque.	O bispo em b2 vigia todo o centro. Deixamos as pretas se instalarem e depois atacamos.
+N'essayez pas de garder le pion e4 : la tour arrive en e1 et votre roi est encore au centre.	Não tente manter o peão de e4: a torre chega a e1 e seu rei ainda está no centro.
+On laisse le centre aux Blancs pour mieux l'attaquer ensuite, avec le fou g7 et la poussée e5 ou c5.	Deixamos o centro às brancas para atacá-lo depois, com o bispo de g7 e o avanço e5 ou c5.
+Contre le pion en f4 et une attaque directe, ne restez pas passif : frappez vite avec c5 ou e5.	Contra o peão em f4 e um ataque direto, não fique passivo: responda rápido com c5 ou e5.
+Si c4 chasse votre cavalier en b6, surveillez la poussée c5 : il doit toujours garder une case de repli.	Se c4 expulsar seu cavalo para b6, vigie o avanço c5: ele precisa sempre de uma casa de recuo.
+Votre pion d6 est une faiblesse : si les Blancs réussissent la poussée e5, vous êtes en danger.	Seu peão de d6 é uma fraqueza: se as brancas conseguirem o avanço e5, está em perigo.
+Votre fou b7 n'est pas défendu : attention si le cavalier f3 s'en va en découvrant le fou g2.	Seu bispo de b7 não está defendido: atenção se o cavalo de f3 sair e descobrir o bispo de g2.
+Le cavalier blanc rêve de la case d5 : ne le laissez pas s'y installer sans pouvoir l'échanger.	O cavalo branco sonha com a casa d5: não o deixe se instalar ali sem poder trocá-lo.
+Le pion soutient d4 et libère le fou f1.	O peão apoia d4 e libera o bispo de f1.
+Le pion libère l'autre fou.	O peão libera o outro bispo.
+Le gambit : on offre un pion pour aller plus vite.	O gambito: oferecemos um peão para ir mais rápido.
+Le génie américain du XIXe siècle. Il adorait les gambits et les attaques rapides, dont le gambit Evans.	O gênio americano do século XIX. Adorava gambitos e ataques rápidos, como o gambito Evans.
+Champion du monde dès 1927. Il a joué cette défense en 1921, et elle porte son nom depuis.	Campeão do mundo a partir de 1927. Jogou esta defesa em 1921 e desde então ela tem seu nome.
+Le magicien de Riga, champion du monde en 1960. La Benoni lui offrait les positions folles qu'il aimait.	O mago de Riga, campeão do mundo em 1960. A Benoni lhe dava as posições loucas de que gostava.
+Champion du monde en 1972. La Najdorf a été son arme contre e4 pendant presque toute sa carrière.	Campeão do mundo em 1972. A Najdorf foi sua arma contra e4 durante quase toda a carreira.
+Champion du monde de 1975 à 1985. Son jeu patient convenait parfaitement à la Caro-Kann.	Campeão do mundo de 1975 a 1985. Seu jogo paciente combinava na perfeição com a Caro-Kann.
+La plus forte joueuse de l'histoire, numéro 8 mondiale à son sommet. Elle aimait attaquer avec l'est-indienne.	A jogadora mais forte da história, número 8 do mundo nseu auge. Gostava de atacar com a índia do rei.
+Le champion indien, cinq fois champion du monde. L'espagnole l'a accompagné toute sa carrière.	O campeão indiano, cinco vezes campeão do mundo. A espanhola o acompanhou toda a carreira.
+En 2000, sa défense berlinoise a résisté à Kasparov, qui a perdu son titre.	Em 2000, sua defesa berlinense resistiu a Kasparov, que perdeu o título.
+Finaliste du championnat du monde 2018. La défense russe l'a aidé à se qualifier.	Candidato ao título mundial em 2018. A defesa russa o ajudou a se classificar.
+Cinq fois champion des États-Unis et vedette d'Internet. Il joue souvent b3 en partie éclair.	Cinco vezes campeão dos Estados Unidos e estrela da internet. Joga muitas vezes b3 em partidas relâmpago.
+Champion du monde en 2023. Il a gagné la sixième partie du match avec le système de Londres.	Campeão do mundo em 2023. Venceu a sexta partida do match com o sistema Londres.
+Levy Rozman, le professeur d'échecs le plus suivi d'Internet. Il conseille la viennoise aux débutants.	Levy Rozman, o professor de xadrez mais seguido da internet. Recomenda a vienense aos iniciantes.
+L'héroïne de la série Le Jeu de la dame, dont le titre original est justement le gambit dame.	A heroína da série O Gambito da Rainha, que tem o nome desta mesma abertura.
+Ordre du cours	Ordem do curso
+pour vous	para você
+Jouez la pièce en vert	Mova a peça verde
+Jouez la pièce en vert, ou X pour voir le coup	Mova a peça verde, ou X para ver o lance
+Jouez la pièce en vert, ou Y pour voir le coup	Mova a peça verde, ou Y para ver o lance
+Revanche	Revanche
+Vous gagnez	Você venceu
+{0} gagne	{0} venceu
+Les Blancs gagnent	As brancas venceram
+Les Noirs gagnent	As pretas venceram
+{0} : analyse en cours...	{0}: analisando...
+Les pièces du premier rang sont mélangées au départ.	As peças da primeira fileira são embaralhadas no início.
+La pendule part au premier coup.	O relógio começa no primeiro lance.
+Difficulté {0}. Trouvez au moins 3 problèmes sur 5 du premier coup pour débloquer la suite.	Dificuldade {0}. Resolva pelo menos 3 de 5 problemas de primeira para desbloquear o próximo.
+Votre précision	Sua precisão
+Vos ouvertures	Suas aberturas
+Trois yeux, trois chances : chaque erreur en ferme un.	Três olhos, três chances: cada erro fecha um.
+Le chat garde l'œil sur...	O gato fica de olho em...
+conservés	mantidas
+conservées	mantidas
+conservée	mantido
+Lecture seule	Somente leitura
+Aucune leçon de cette difficulté ici. Appuyez sur − pour en afficher d'autres.	Não há lições desta dificuldade. Aperte − para mostrar outras.
+Aucun exercice de cette difficulté ici. Appuyez sur − pour en afficher d'autres.	Não há exercícios desta dificuldade. Aperte − para mostrar outros.
+{0} problèmes hors ligne	{0} problemas offline
+À votre niveau	No seu nível
+Problèmes adaptés	Problemas sob medida
+Un problème de Chess.com au hasard	Um problema aleatório do Chess.com
+Des problèmes de Lichess à votre niveau	Problemas do Lichess no seu nível
+Vos erreurs reviennent, jusqu'à être comprises.	Seus erros voltam até você entendê-los.
+Vos propres erreurs deviennent des problèmes, qui reviennent quelques jours plus tard.	Seus próprios erros viram problemas, que voltam alguns dias depois.
+erreur comprise	erro entendido
+erreurs comprises	erros entendidos
+Au hasard	Aleatório
+Un Joy-Con chacun, tenu de côté : le stick vise, le bouton de droite valide	Um Joy-Con para cada, de lado: o analógico mira, o botão da direita confirma
+Plateau tournant	Tabuleiro giratório
+Il se tourne vers le joueur au trait	Ele gira para quem vai jogar
+Par défaut, celle de la console	Por padrão, o do console
+En ligne, sans compte. Atteignez l'objectif contre Stockfish.	Online, sem conta. Atinja o objetivo contra o Stockfish.
+Des chats qui imitent leurs ouvertures et leur style, à la force que vous choisissez	Gatos que imitam as aberturas e o estilo deles, com a força que você escolher
+Réciter	De memória
