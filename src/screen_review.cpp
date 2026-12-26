@@ -27,6 +27,10 @@ public:
         if (!ready_) {
             if (input.action == Action::Back) return app.pop();
             ready_ = review_->ready();
+            // Une dent de plus à chaque dixième.
+            const int tooth = static_cast<int>(review_->progress() * 10);
+            if (tooth > teeth_ && !ready_) app.audio.play("dent", 1, 1 + tooth * 0.05F);
+            teeth_ = tooth;
             if (ready_) finished(app);
             return;
         }
@@ -73,7 +77,7 @@ public:
 private:
     // Analyse terminée : la précision va dans l'historique, les erreurs dans les révisions.
     void finished(App& app) {
-        app.audio.play(AudioCue::Notify);
+        app.audio.play("juste");
         if (setup_.game > 0) app.history.reviewed(setup_.game, review_->side(Color::White).accuracy, review_->side(Color::Black).accuracy);
         if (!setup_.mine) return;
         const int added = app.revisions.collect(record_, review_->verdict(), *setup_.mine, setup_.opponent, setup_.date);
@@ -129,6 +133,7 @@ private:
         }
         if (input.action == Action::X && !solved_) {
             board_.hint = best.from;
+            app.audio.play("indice");
             message_ = "Jouez la pièce en vert";
         }
         if (const auto move = board_.update(app, input, !solved_)) {
@@ -138,8 +143,9 @@ private:
                 board_.wrong = -1;
                 board_.badge = "meilleur";
                 message_ = "Oui, c'était le meilleur coup !";
-                app.audio.play(AudioCue::Notify);
+                app.audio.play("juste", 1, 1, 260);
             } else {
+                app.audio.play("faux");
                 board_.reject(move->to);
                 message_ = "Ce n'est pas le meilleur coup, essayez encore";
             }
@@ -303,6 +309,7 @@ private:
     std::unique_ptr<GameReview> review_;
     std::unique_ptr<GameRecord> attempt_;
     std::string message_;
+    int teeth_ = 0;
     BoardView board_;
     MoveList moves_;
     double shown_ = 50;

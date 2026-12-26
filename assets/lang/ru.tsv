@@ -1723,8 +1723,6 @@ Automatique	Автоматически
 Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Версия {0}, автор lucarchives. На основе Chess NX (DanyBOMB, MIT) и Stockfish 11. Свободное ПО, GPLv3.
 Suit la langue de la console	Как в настройках консоли
 Choisie dans l'application	Выбран в приложении
-Sons	Звук
-Coups, prises, échecs et fin de partie	Ходы, взятия, шахи и конец партии
 Notation des coups	Нотация ходов
 Exemple : {0}	Пример: {0}
 Coordonnées	Координаты
@@ -1867,3 +1865,23 @@ Expert	Эксперт
 Maître	Мастер
 Dernière version	Последняя версия
 Renoncer	Сдаться
+Crédits	Авторы
+Les auteurs et les licences	Авторы и лицензии
+Voir	Открыть
+Merci	Спасибо
+Par lucarchives	Автор: lucarchives
+Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Ссылки и полные лицензии: файл THIRD_PARTY_NOTICES, в пакете и на GitHub.
+Par DanyBOMB : règles, Lichess, skins et audio	DanyBOMB: правила, Lichess, скины и звук
+Par les auteurs de Stockfish : le moteur des bots, modifié	Авторы Stockfish: движок ботов, с изменениями
+Les pièces, sauf les chats, d'après des images de Wikipédia	Фигуры, кроме котов, по изображениям из Википедии
+Les problèmes et les noms des ouvertures	Задачи и названия дебютов
+Les polices de caractères	Шрифты
+Le pion est une marque de Chess.com, LLC	Пешка — товарный знак Chess.com, LLC
+Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.	Неофициальный проект, не связан с Nintendo, Chess.com или Lichess.
+Effets sonores	Звуковые эффекты
+Les pièces, les menus et la voix des chats	Фигуры, меню и голоса кошек
+Musique	Музыка
+La valse des menus	Вальс в меню
+Coupé	Выкл.
+Voix des chats	Голоса кошек
+Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz и другие

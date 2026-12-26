@@ -137,7 +137,7 @@ public:
         result_ = judgeGoal(chapters_[index_].goal, record_, last == nullptr ? std::nullopt : std::optional(last->score));
         if (result_ == PracticeResult::Ongoing) return;
         board_.arrow.reset();
-        app.audio.play(AudioCue::Notify);
+        app.audio.play(result_ == PracticeResult::Success ? "juste" : "faux", 1, 1, 260);
         if (result_ == PracticeResult::Success) {
             app.settings.coursesDone.insert(doneKey(study_.id, chapters_[index_].id));
             app.settings.save();

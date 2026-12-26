@@ -11,13 +11,18 @@ constexpr Uint32 SlideMs = 170;
 constexpr chess::PieceType promotions[4] = {
     chess::PieceType::Queen, chess::PieceType::Rook, chess::PieceType::Bishop, chess::PieceType::Knight};
 
-AudioCue cueOf(const std::string& san) {
+// Ce qu'on entend d'un coup : la pièce qui se pose à l'arrivée, puis ce que le coup a de particulier.
+void sound(App& app, const std::string& san, int landing) {
     const auto has = [&](char c) { return san.find(c) != std::string::npos; };
-    if (has('#')) return AudioCue::GameEnd;
-    if (has('+')) return AudioCue::Check;
-    if (has('=')) return AudioCue::Promotion;
-    if (san.rfind("O-O", 0) == 0) return AudioCue::Castle;
-    return has('x') ? AudioCue::Capture : AudioCue::Move;
+    const bool cats = app.gfx.cats();
+    const auto play = [&](const char* name, int delay = 0) { app.audio.play(name, 1, 1, landing + delay); };
+    if (san.rfind("O-O", 0) == 0) play("roque");
+    else if (has('x')) play(cats ? "prise" : "mange");
+    else if (!has('=')) play("pose");
+    if (san[0] == 'N' && landing > 0) app.audio.play("bond");
+    if (has('=')) play(has('Q') ? "couronne" : has('R') ? "creneaux" : has('B') ? "entaille" : "cabriole");
+    if (has('#')) play("tombe", 250);
+    else if (has('+')) play(cats ? "echec" : "menace", 90);
 }
 
 }  // namespace
@@ -29,9 +34,10 @@ void BoardView::show(App& app, const GameRecord& record) {
     slides_.clear();
     if (view > 0 && key_ == record.keyAt(view - 1)) {
         if (!dropped_) slide(record.at(view - 1), record.moves()[view - 1], false, app.now());
-        app.audio.play(cueOf(record.sans()[view - 1]));
+        sound(app, record.sans()[view - 1], dropped_ ? 0 : SlideMs - 20);
     } else if (view < record.size() && key_ == record.keyAt(view + 1)) {
         slide(record.at(view), record.moves()[view], true, app.now());
+        app.audio.play("annule");
     }
     dropped_ = false;
     key_ = key;
@@ -176,13 +182,20 @@ std::optional<chess::Move> BoardView::attempt(int square) {
 }
 
 std::optional<chess::Move> BoardView::update(App& app, const Input& input, bool canMove, bool keys) {
+    const int held = selected_, promoting = promotionTo_, focus = promotionFocus_;
     const std::optional<chess::Move> move = choose(app, input, canMove, keys);
+    if (selected_ >= 0 && selected_ != held) {
+        app.audio.play("leve");
+        if (!targets_.empty() && dots.value_or(app.settings.legalMoves)) app.audio.play("pattes", 1, 1, 50);
+    }
+    if (promotionTo_ >= 0 && promoting < 0) app.audio.play("choix");
+    else if (promotionTo_ >= 0 && focus != promotionFocus_) app.audio.play("cran");
     if (!move || !premoving()) return move;
     premoves_.push_back(*move);
     selected_ = -1;
     targets_.clear();
     dropped_ = false;
-    app.audio.play(AudioCue::Move);
+    app.audio.play("pose");
     return std::nullopt;
 }
 
@@ -286,6 +299,7 @@ std::optional<chess::Move> BoardView::choose(App& app, const Input& input, bool 
 }
 
 void BoardView::draw(App& app, bool showCursor) {
+    if (app.top() != nullptr) app.top()->quiet = true;
     Gfx& gfx = app.gfx;
     const chess::Position shown = board();
     const Theme& t = app.theme();

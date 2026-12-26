@@ -1,4 +1,5 @@
 #include "settings.hpp"
+#include "audio.hpp"
 
 #include <algorithm>
 #include <cstdlib>
@@ -36,7 +37,9 @@ void Settings::load(const std::string& directory) {
         const std::string value = line.substr(equal + 1);
         const int number = std::atoi(value.c_str());
         if (key == "theme") theme = value;
-        else if (key == "sons") sounds = number != 0;
+        else if (key == "sons" && number == 0) effects = music = 0;  // l'ancien réglage, tout ou rien
+        else if (key == "effets") effects = std::clamp(number, 0, VolumeSteps);
+        else if (key == "musique") music = std::clamp(number, 0, VolumeSteps);
         else if (key == "notation_fr") localNotation = number != 0;
         else if (key == "langue") language = value;
         else if (key == "coordonnees") coordinates = number != 0;
@@ -100,7 +103,7 @@ bool Settings::save() const {
     const std::string temporary = path + ".tmp";
     {
         std::ofstream file(temporary, std::ios::trunc);
-        file << "langue=" << language << "\ntheme=" << theme << "\nsons=" << sounds << "\nnotation_fr=" << localNotation
+        file << "langue=" << language << "\ntheme=" << theme << "\neffets=" << effects << "\nmusique=" << music << "\nnotation_fr=" << localNotation
              << "\ncoordonnees=" << coordinates << "\nchesscom=" << chesscomUser
              << "\nbot=" << bot << "\nplateau=" << board << "\npieces=" << pieces
              << "\nbot_cadence=" << packed(botPace) << "\na_deux_cadence=" << packed(hotseatPace)

@@ -41,7 +41,8 @@ public:
     void update(App& app, const Input& raw) override {
         if (!started_) {
             started_ = true;
-            app.audio.play(AudioCue::GameStart);
+            if (setup_.bot) greet(app, setup_.opponent, 120);
+            app.audio.play(setup_.bot ? "depart" : "debut", 1, 1, setup_.bot ? 950 : 0);
         }
         Input input = raw;
         if (setup_.training) updateAids(app, input);
@@ -230,6 +231,8 @@ private:
         const Color side = record_.last().sideToMove;
         const bool running = status_.result == chess::Result::Ongoing && record_.size() > 0 && record_.atEnd();
         clock_.tick(app.now(), side, running);
+        // Contre un bot, seule la pendule du joueur presse.
+        lastSeconds(app, clock_.on() && running && (!setup_.bot || side == setup_.human) ? clock_.remaining(side) : 0, second_);
         if (!clock_.on() || !running || clock_.remaining(side) > 0) return;
         const Color other = side == Color::White ? Color::Black : Color::White;
         finish(app, chess::EndReason::Time, chess::canWinOnTime(record_.last(), other) ? winFor(other) : chess::Result::Draw);
@@ -245,8 +248,39 @@ private:
         status_.result = result;
         app.saved.forget(SavedGames::slotOf(setup_));
         archive(app);
-        app.audio.play(AudioCue::GameEnd);
+        soundEnd(app);
         if (setup_.bot && !setup_.training) react(app, false, false);
+    }
+
+    // Les deux camps ont fini : le bot réagit, puis la musique arrive avec l'affiche.
+    void soundEnd(App& app) {
+        const bool draw = status_.result == chess::Result::Draw;
+        const bool lost = setup_.bot && !draw && (status_.result == chess::Result::WhiteWins) != (setup_.human == Color::White);
+        app.audio.play(draw ? "nulle" : lost ? "defaite" : "victoire", 1, 1, 1350);
+        if (setup_.bot && !setup_.training && !draw) app.audio.play(voiceOf(setup_.opponent) + (lost ? "-ricane" : "-decu"), 1, 1, 500);
+    }
+
+    // Une pièce de prise ou de perdue pour rien, échange et reprise comptés : le bot ricane ou s'étonne, sans insister.
+    void soundReaction(App& app, bool byBot) {
+        static constexpr int values[7] = {0, 1, 3, 3, 5, 9, 0};  // rien, pion, cavalier, fou, tour, dame, roi
+        const std::size_t ply = record_.size() - 1;
+        const auto taken = [&](std::size_t i) {
+            const chess::Position& before = record_.at(i);
+            const chess::Move& move = record_.moves()[i];
+            const int promoted = move.promotion == chess::PieceType::Empty ? 0 : values[static_cast<int>(move.promotion)] - 1;
+            return promoted + (!chess::isCapture(before, move) ? 0 : std::max(1, values[static_cast<int>(before.squares[move.to].type)]));
+        };
+        if (spoken_ > 0 && ply < spoken_ + 8) return;
+        const chess::Move& move = record_.moves()[ply];
+        int gain = taken(ply) - (ply > 0 ? taken(ply - 1) : 0);
+        for (const chess::Move& answer : chess::legalMoves(record_.last())) {
+            if (answer.to != move.to) continue;
+            gain -= std::max(1, values[static_cast<int>(record_.last().squares[move.to].type)]);
+            break;
+        }
+        if (gain < 3) return;
+        spoken_ = ply;
+        app.audio.play(voiceOf(setup_.opponent) + (byBot ? "-ricane" : "-surpris"), 1, 1, 450);
     }
 
     // Range la partie finie dans l'historique.
@@ -324,6 +358,7 @@ private:
     void updateAids(App& app, Input& input) {
         const auto toggle = [&](int index) {
             app.settings.trainAids[index] = !app.settings.trainAids[index];
+            app.toggled(app.settings.trainAids[index]);
             app.settings.save();
         };
         const int touched = input.tapped ? app.hit(input.x, input.y) : -1;
@@ -559,8 +594,12 @@ private:
         status_ = record_.status();
         turnAt_ = app.now();
         keep(app);
-        if (status_.result != chess::Result::Ongoing) archive(app);
-        // Le mat a déjà son propre son.
+        if (status_.result != chess::Result::Ongoing) {
+            archive(app);
+            soundEnd(app);
+        } else if (setup_.bot && !setup_.training) {
+            soundReaction(app, byBot);
+        }
         if (status_.result == chess::Result::Draw) app.toast(endText(status_));
         if (setup_.bot && !setup_.training) react(app, byBot, capture);
     }
@@ -618,6 +657,9 @@ private:
         back();
         if (setup_.bot && record_.last().sideToMove != setup_.human && record_.size() > 0) back();
         helped_ = true;
+        spoken_ = 0;
+        app.audio.skipWaiting();
+        app.audio.play("annule");
         status_ = record_.status();
         turnAt_ = app.now();
         keep(app);
@@ -679,6 +721,8 @@ private:
     std::string line_;
     Uint32 turnAt_ = 0;
     int archived_ = 0;  // numéro dans l'historique
+    int second_ = -1;             // dernière seconde entendue
+    std::size_t spoken_ = 0;      // demi-coup de la dernière réaction du bot
     bool started_ = false, helped_ = false;
 };
 

@@ -23,7 +23,7 @@ struct Settings {
     std::string theme = "chesshire";
     std::string board = "theme";
     std::string pieces = "chats";
-    bool sounds = true;
+    int effects = 3, music = 3;  // volumes, de 0 (coupé) à VolumeSteps
     std::string language;   // code de lang.hpp ; vide : langue de la console
     bool localNotation = true;  // initiales des pièces dans la langue choisie
     bool coordinates = true;
@@ -54,6 +54,7 @@ struct Settings {
 
     void load(const std::string& directory);
     bool save() const;
+    const std::string& directory() const { return directory_; }
     int levelStars(int level) const {
         return level < static_cast<int>(pathStars.size()) ? pathStars[level] - '0' : 0;
     }

@@ -211,6 +211,7 @@ public:
             if (input.action == Action::X) {
                 missed_ = true;
                 board_.hint = best_.from;
+                app.audio.play("indice");
             } else if (input.action == Action::Y) {
                 missed_ = revealed_ = true;
                 solve(app, best_);
@@ -312,14 +313,14 @@ private:
         found_ += !missed_;
         app.revisions.answer(mistake_->position, !missed_, today());
         if (const Mistake* updated = app.revisions.find(mistake_->position)) mistake_ = *updated;
-        app.audio.play(AudioCue::Notify);
+        app.audio.play(revealed_ ? "indice" : "juste", 1, 1, 260);
     }
 
     void refuse(App& app, const chess::Move& move) {
         missed_ = refused_ = true;
         wrongAt_ = app.now();
         board_.reject(move.to);
-        app.audio.play(AudioCue::Notify);
+        app.audio.play("faux");
     }
 
     // Un autre coup peut valoir le meilleur : Stockfish tranche, sans figer l'écran.

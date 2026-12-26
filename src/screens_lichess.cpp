@@ -181,7 +181,9 @@ public:
             oriented_ = true;
             board_.flipped = game.side == Color::Black;
             board_.cursor = board_.flipped ? 52 : 12;
+            app.audio.play("debut");
         }
+        lastSeconds(app, game.synced && !game.finished && game.record.last().sideToMove == game.side ? game.remaining(game.side, app.now()) : 0, second_);
         if (input.action == Action::Back || (game.finished && input.action == Action::Confirm)) {
             if (!board_.cancel()) leave(app);
             return;
@@ -284,6 +286,7 @@ private:
     BoardView board_;
     MoveList moves_;
     bool oriented_ = false;
+    int second_ = -1;
 };
 
 }  // namespace

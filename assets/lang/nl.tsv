@@ -917,7 +917,7 @@ Champion du monde de 1975 à 1985. Son jeu patient convenait parfaitement à la 
 Garry Kasparov	Garri Kasparov
 Champion du monde en 1985. Il a remis l'écossaise à la mode en la jouant contre Karpov en 1990.	Wereldkampioen in 1985. Hij maakte het Schots weer populair door het in 1990 tegen Karpov te spelen.
 Judit Polgár	Judit Polgár
-La plus forte joueuse de l'histoire, numéro 8 mondiale à son sommet. Elle aimait attaquer avec l'est-indienne.	De sterkste speelster uit de geschiedenis, op haar hoogtepunt nummer 8 van de wereld. Ze viel graag aan met het Konings-Indisch.
+La plus forte joueuse de l'histoire, numéro 8 mondiale à son sommet. Elle aimait attaquer avec l'est-indienne.	De sterkste speelster ooit, op haar hoogtepunt nummer 8 van de wereld. Ze viel graag aan met het Konings-Indisch.
 Viswanathan Anand	Viswanathan Anand
 Le champion indien, cinq fois champion du monde. L'espagnole l'a accompagné toute sa carrière.	De Indiase kampioen, vijfvoudig wereldkampioen. Het Spaans begeleidde hem zijn hele carrière.
 Vladimir Kramnik	Vladimir Kramnik
@@ -1723,8 +1723,6 @@ Automatique	Automatisch
 Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Versie {0}, door lucarchives. Naar Chess NX van DanyBOMB (MIT) en Stockfish 11. Vrije software, GPLv3.
 Suit la langue de la console	Volgt de taal van de console
 Choisie dans l'application	Gekozen in de app
-Sons	Geluid
-Coups, prises, échecs et fin de partie	Zetten, slaan, schaak en einde partij
 Notation des coups	Zetnotatie
 Exemple : {0}	Voorbeeld: {0}
 Coordonnées	Coördinaten
@@ -1867,3 +1865,23 @@ Expert	Expert
 Maître	Meester
 Dernière version	Nieuwste versie
 Renoncer	Opgeven
+Crédits	Credits
+Les auteurs et les licences	Makers en licenties
+Voir	Bekijken
+Merci	Bedankt
+Par lucarchives	Door lucarchives
+Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Links en volledige licenties: bestand THIRD_PARTY_NOTICES, in het pakket en op GitHub.
+Par DanyBOMB : règles, Lichess, skins et audio	Door DanyBOMB: regels, Lichess, skins en audio
+Par les auteurs de Stockfish : le moteur des bots, modifié	Door de makers van Stockfish: de engine van de bots, aangepast
+Les pièces, sauf les chats, d'après des images de Wikipédia	De stukken, behalve de katten, naar beelden van Wikipedia
+Les problèmes et les noms des ouvertures	De puzzels en de namen van de openingen
+Les polices de caractères	De lettertypen
+Le pion est une marque de Chess.com, LLC	De pion is een merk van Chess.com, LLC
+Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.	Onofficieel project, niet verbonden aan Nintendo, Chess.com of Lichess.
+Effets sonores	Geluidseffecten
+Les pièces, les menus et la voix des chats	Stukken, menu's en kattenstemmen
+Musique	Muziek
+La valse des menus	De wals van de menu's
+Coupé	Uit
+Voix des chats	Kattenstemmen
+Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz en anderen

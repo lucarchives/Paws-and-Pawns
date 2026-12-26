@@ -29,7 +29,7 @@ bool App::initialize(const AppPaths& paths, bool hidden, bool network, std::stri
     if (!skins->initialize(skinError, skinWarning)) toast(skinError);
     else if (!skinWarning.empty()) toast(skinWarning);
     if (!audio.initialize(paths.assets, warning)) toast("Son indisponible");
-    audio.setEnabled(settings.sounds);
+    audio.setVolumes(settings.effects, settings.music);
     applySkin();
     lichess = std::make_unique<lichess::LichessClient>(paths.data + "/lichess_token.txt");
     if (network) {
@@ -37,7 +37,8 @@ bool App::initialize(const AppPaths& paths, bool hidden, bool network, std::stri
     }
     updater.initialize(paths.program, network);
     screens_.push_back(makeHomeScreen());
-    transitionAt_ = SDL_GetTicks();
+    transitionAt_ = openedAt_ = SDL_GetTicks();
+    audio.play("signature");
     return true;
 }
 
@@ -71,7 +72,7 @@ void App::applySkin() {
     std::string pieces = pieceSets().front().key;
     for (const PieceSet& set : pieceSets()) if (settings.pieces == set.key) pieces = set.key;
     if (!gfx.applySkin(*skins, *board, pieces, error)) toast(error);
-    if (audio.available()) audio.applyTexturePack(*skins, warning, error);
+    if (audio.available()) audio.applyTexturePack(*skins, warning);
     if (!warning.empty()) toast(warning);
 }
 
@@ -82,6 +83,26 @@ void App::run() {
         const Uint32 elapsed = SDL_GetTicks() - start;
         if (elapsed < 8) SDL_Delay(8 - elapsed);
     }
+    if (restart || !leaving_) return;
+    // Il salue pendant que l'écran s'éteint.
+    constexpr Uint32 Closing = 800;
+    audio.skipWaiting();
+    audio.music(false);
+    audio.play("aurevoir");
+    audio.fadeOut(Closing);
+    const Uint32 start = SDL_GetTicks();
+    for (Uint32 age = 0; age < Closing; age = SDL_GetTicks() - start) {
+        gfx.begin();
+        if (Screen* screen = top()) screen->draw(*this);
+        gfx.fill({0, 0, ScreenWidth, ScreenHeight}, withAlpha(ink::Night, static_cast<Uint8>(std::min(255U, age * 320 / Closing))));
+        gfx.present();
+        SDL_Delay(8);
+    }
+}
+
+void App::toggled(bool on) {
+    audio.stop("valide");
+    audio.play(on ? "marche" : "arret");
 }
 
 bool App::frame(const Input& raw) {
@@ -115,6 +136,8 @@ bool App::frame(const Input& raw) {
     gfx.begin();
     zones_.clear();
     top()->draw(*this);
+    // La valse suit les quatre notes de l'ouverture.
+    audio.music(!top()->quiet && now_ - openedAt_ > 1150);
     if (dialog_) {
         zones_.clear();
         drawDialog();
@@ -138,11 +161,14 @@ bool App::frame(const Input& raw) {
 }
 
 void App::push(std::unique_ptr<Screen> screen) {
+    audio.play("valide");
     auto shared = std::make_shared<std::unique_ptr<Screen>>(std::move(screen));
     pending_.push_back([this, shared] { screens_.push_back(std::move(*shared)); });
 }
 
 void App::pop() {
+    audio.stop("valide");
+    audio.play("retour");
     pending_.push_back([this] {
         if (!screens_.empty()) screens_.pop_back();
         if (Screen* screen = top()) screen->resumed(*this);
@@ -150,6 +176,7 @@ void App::pop() {
 }
 
 void App::replace(std::unique_ptr<Screen> screen) {
+    audio.play("valide");
     auto shared = std::make_shared<std::unique_ptr<Screen>>(std::move(screen));
     pending_.push_back([this, shared] {
         if (!screens_.empty()) screens_.pop_back();
@@ -161,6 +188,7 @@ void App::applyPending() {
     if (pending_.empty()) return;
     std::vector<std::function<void()>> operations;
     operations.swap(pending_);
+    audio.skipWaiting();
     for (const auto& operation : operations) operation();
     zones_.clear();
     transitionAt_ = now_;
@@ -287,12 +315,13 @@ void App::updateDialog(const Input& input) {
         close = true;
     } else if (input.action == Action::Confirm) {
         chosen = dialog_->focus;
-    } else if (input.action == Action::Left || input.action == Action::Up) {
-        dialog_->focus = (dialog_->focus + count - 1) % count;
-    } else if (input.action == Action::Right || input.action == Action::Down) {
-        dialog_->focus = (dialog_->focus + 1) % count;
+    } else if (input.direction() && count > 1) {
+        const bool back = input.action == Action::Left || input.action == Action::Up;
+        dialog_->focus = (dialog_->focus + (back ? count - 1 : 1)) % count;
+        audio.play("cran");
     }
     if (chosen < 0 && !close) return;
+    audio.play(close ? "retour" : "valide");
     // Le retour peut ouvrir un autre dialogue : on libère celui-ci d'abord.
     const std::unique_ptr<Dialog> dialog = std::move(dialog_);
     zones_.clear();

@@ -1,25 +1,36 @@
 #include "audio.hpp"
 #include "lang.hpp"
 #include "texture_packs.hpp"
+#include "threads.hpp"
 
-#include <array>
+#include <algorithm>
 #include <climits>
+#include <cmath>
 #include <cstring>
 #include <filesystem>
 #include <utility>
 
 namespace {
 
-constexpr std::array<const char*, 8> audioFiles = {
-    "move-self.wav", "capture.wav", "castle.wav", "move-check.wav",
-    "promote.wav", "game-start.wav", "game-end.wav", "notify.wav"};
+constexpr int Rate = 48000;
+constexpr const char* MusicFile = "valse";
+constexpr std::size_t MusicFrames = 2356363;  // 72 temps à 88 par minute : la boucle exacte, sans le bourrage du fichier
 
-std::size_t cueIndex(AudioCue cue) {
-    return static_cast<std::size_t>(cue);
+// Les fichiers sont enregistrés 2,5 fois plus fort que prévu : le cran 3 les remet à leur niveau, 4 et 5 montent au-delà.
+constexpr float EffectGains[VolumeSteps + 1] = {0, 0.1F, 0.2F, 0.4F, 0.7F, 1.2F};
+constexpr float MusicGains[VolumeSteps + 1] = {0, 0.04F, 0.08F, 0.15F, 0.27F, 0.45F};
+
+// Les huit sons qu'un skin peut remplacer, et ce qu'ils remplacent ici.
+struct Replaced { const char* file; std::vector<const char*> names; };
+const std::vector<Replaced>& replaced() {
+    static const std::vector<Replaced> list = {
+        {"move-self.wav", {"pose"}}, {"capture.wav", {"prise", "mange"}}, {"castle.wav", {"roque"}}, {"move-check.wav", {"echec", "menace"}},
+        {"promote.wav", {"couronne", "creneaux", "entaille", "cabriole"}}, {"game-start.wav", {"debut", "depart"}},
+        {"game-end.wav", {"victoire", "defaite", "nulle"}}, {"notify.wav", {"message", "juste", "faux"}}};
+    return list;
 }
 
-bool loadSound(const std::string& path, const SDL_AudioSpec& desired,
-               std::vector<Uint8>& output, std::string& error) {
+bool loadSound(const std::string& path, int channels, std::vector<Sint16>& output, std::string& error) {
     std::error_code fileSizeError;
     const std::uintmax_t fileSize = std::filesystem::file_size(path, fileSizeError);
     if (fileSizeError || fileSize == 0 || fileSize > 16 * 1024 * 1024) {
@@ -38,15 +49,19 @@ bool loadSound(const std::string& path, const SDL_AudioSpec& desired,
     SDL_AudioCVT converter;
     const int conversionRequired = SDL_BuildAudioCVT(
         &converter, sourceSpec.format, sourceSpec.channels, sourceSpec.freq,
-        desired.format, desired.channels, desired.freq);
+        AUDIO_S16SYS, static_cast<Uint8>(channels), Rate);
     if (conversionRequired < 0) {
         error = std::string("Unable to convert ") + path + ": " + SDL_GetError();
         SDL_FreeWAV(sourceBuffer);
         return false;
     }
 
+    const auto store = [&output](const Uint8* bytes, std::size_t length) {
+        output.resize(length / sizeof(Sint16));
+        std::memcpy(output.data(), bytes, output.size() * sizeof(Sint16));
+    };
     if (conversionRequired == 0) {
-        output.assign(sourceBuffer, sourceBuffer + sourceLength);
+        store(sourceBuffer, sourceLength);
     } else {
         if (converter.len_mult <= 0 ||
             sourceLength > static_cast<Uint32>(INT_MAX / converter.len_mult) ||
@@ -72,95 +87,238 @@ bool loadSound(const std::string& path, const SDL_AudioSpec& desired,
             SDL_FreeWAV(sourceBuffer);
             return false;
         }
-        output.assign(converter.buf, converter.buf + converter.len_cvt);
+        store(converter.buf, static_cast<std::size_t>(converter.len_cvt));
         SDL_free(converter.buf);
     }
     SDL_FreeWAV(sourceBuffer);
     return true;
 }
 
+// « pose3 » est une version de « pose » ; « entree-3 » est un son à part entière.
+std::string familyOf(std::string name) {
+    std::size_t end = name.size();
+    while (end > 0 && name[end - 1] >= '0' && name[end - 1] <= '9') --end;
+    if (end > 0 && name[end - 1] != '-') name.resize(end);
+    return name;
+}
+
+struct Lock {
+    explicit Lock(SDL_AudioDeviceID device) : device_(device) { SDL_LockAudioDevice(device_); }
+    ~Lock() { SDL_UnlockAudioDevice(device_); }
+    SDL_AudioDeviceID device_;
+};
+
 }  // namespace
 
 bool AudioPlayer::initialize(const std::string& assetDirectory, std::string& error) {
-    assetDirectory_ = assetDirectory;
     if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) {
         error = SDL_GetError();
         return false;
     }
+    std::error_code ignored;
+    std::string musicFile;
+    std::vector<std::pair<std::string, std::shared_ptr<Samples>>> files;
+    for (const auto& entry : std::filesystem::directory_iterator(assetDirectory + "/audio", ignored)) {
+        if (entry.path().extension() != ".wav") continue;
+        const std::string name = entry.path().stem().string();
+        if (name == MusicFile) {
+            musicFile = entry.path().string();
+            continue;
+        }
+        auto samples = std::make_shared<Samples>();
+        banks_[familyOf(name)].versions.push_back(samples);
+        // Le premier son se joue dès l'ouverture : il est lu tout de suite.
+        if (name == "signature") loadSound(entry.path().string(), 1, *samples, error);
+        else files.emplace_back(entry.path().string(), std::move(samples));
+    }
 
     SDL_AudioSpec desired{};
-    desired.freq = 22050;
+    desired.freq = Rate;
     desired.format = AUDIO_S16SYS;
     desired.channels = 2;
     desired.samples = 1024;
+    desired.callback = callback;
+    desired.userdata = this;
+    voices_.reserve(32);
     device_ = SDL_OpenAudioDevice(nullptr, 0, &desired, nullptr, 0);
     if (device_ == 0) {
         error = SDL_GetError();
         return false;
     }
-
     SDL_PauseAudioDevice(device_, 0);
-    sounds_ = {};
-    available_ = true;
+    loader_ = std::thread([this, files = std::move(files), musicFile] { load(files, musicFile); });
     return true;
 }
 
-bool AudioPlayer::applyTexturePack(const TexturePackManager& packs,
-                                   std::string& warning, std::string& error) {
-    if (!available_) {
-        error = "Audio is not initialized.";
-        return false;
+void AudioPlayer::load(const std::vector<std::pair<std::string, std::shared_ptr<Samples>>>& files, const std::string& musicFile) {
+    useCore(2);
+    std::string ignored;
+    for (const auto& [path, samples] : files) {
+        Samples read;
+        if (closing_) return;
+        if (!loadSound(path, 1, read, ignored)) continue;
+        const Lock lock(device_);
+        samples->swap(read);
     }
+    Samples music;
+    if (closing_ || musicFile.empty() || !loadSound(musicFile, 2, music, ignored)) return;
+    music.resize(std::min(music.size(), MusicFrames * 2));
+    const Lock lock(device_);
+    music_.swap(music);
+}
 
-    SDL_AudioSpec desired{};
-    desired.freq = 22050;
-    desired.format = AUDIO_S16SYS;
-    desired.channels = 2;
-    desired.samples = 1024;
-    std::array<Sound, 8> replacement{};
-
-    for (std::size_t i = 0; i < audioFiles.size(); ++i) {
-        const std::string customPath =
-            packs.activeAssetPath(std::string("Audio/") + audioFiles[i]);
-        std::string customError;
-        if (!customPath.empty() &&
-            loadSound(customPath, desired, replacement[i].bytes, customError)) {
-            continue;
-        } else if (!customPath.empty()) {
+void AudioPlayer::applyTexturePack(const TexturePackManager& packs, std::string& warning) {
+    custom_.clear();
+    for (const Replaced& sound : replaced()) {
+        const std::string path = packs.activeAssetPath(std::string("Audio/") + sound.file);
+        if (path.empty()) continue;
+        std::string error;
+        auto samples = std::make_shared<Samples>();
+        if (loadSound(path, 1, *samples, error)) {
+            for (const char* name : sound.names) custom_[name] = samples;
+        } else {
             if (!warning.empty()) warning += " ";
-            warning += say("Son illisible : {0}.", {audioFiles[i]});
+            warning += say("Son illisible : {0}.", {sound.file});
         }
-        customError.clear();
-        loadSound(assetDirectory_ + "/audio/" + audioFiles[i], desired,
-                  replacement[i].bytes, customError);
     }
+}
 
-    sounds_ = std::move(replacement);
+bool AudioPlayer::play(const std::string& name, float gain, float rate, int delay) {
+    if (heard.size() > 200) heard.erase(heard.begin(), heard.begin() + 100);
+    heard.push_back(name);
+    const auto bank = banks_.find(name);
+    if (bank == banks_.end()) {
+        unknown.insert(name);
+        return false;
+    }
+    if (!available()) return false;
+    // Deux fois le même son dans la même image n'en font qu'un.
+    const Uint32 at = SDL_GetTicks() + static_cast<Uint32>(delay);
+    if (bank->second.at != 0 && std::abs(static_cast<Sint32>(at - bank->second.at)) < 40) return false;
+    bank->second.at = std::max<Uint32>(1, at);
+
+    std::shared_ptr<Samples> samples;
+    const auto custom = custom_.find(name);
+    if (custom != custom_.end()) {
+        samples = custom->second;
+        rate = 1;
+    } else {
+        const std::size_t count = bank->second.versions.size();
+        if (count > 1) bank->second.last = (bank->second.last + 1 + random_() % (count - 1)) % count;
+        samples = bank->second.versions[bank->second.last];
+    }
+    Voice voice;
+    voice.name = name;
+    voice.samples = std::move(samples);
+    voice.rate = rate;
+    voice.gain = gain;
+    voice.delay = delay * (Rate / 1000);
+    const Lock lock(device_);
+    if (voice.samples->empty()) return false;
+    if (voices_.size() >= 24) voices_.erase(voices_.begin());
+    voices_.push_back(std::move(voice));
     return true;
 }
 
-bool AudioPlayer::play(AudioCue cue) {
-    if (!available_ || !enabled_) return false;
-    const Sound& sound = sounds_[cueIndex(cue)];
-    if (sound.bytes.empty()) return false;
-    SDL_ClearQueuedAudio(device_);
-    if (SDL_QueueAudio(device_, sound.bytes.data(),
-                       static_cast<Uint32>(sound.bytes.size())) != 0) {
-        return false;
+void AudioPlayer::stop(const std::string& prefix) {
+    if (!available()) return;
+    const Lock lock(device_);
+    for (Voice& voice : voices_) {
+        if (voice.name.rfind(prefix, 0) != 0) continue;
+        if (voice.delay > 0 || voice.position == 0) voice.fade = 0;  // pas encore entendu
+        voice.fadeStep = 1.0F / (0.05F * Rate);
     }
-    return true;
+}
+
+void AudioPlayer::skipWaiting() {
+    if (!available()) return;
+    const Lock lock(device_);
+    for (Voice& voice : voices_) if (voice.delay > 0) voice.fade = 0;
+}
+
+void AudioPlayer::music(bool wanted) {
+    if (wanted == musicWanted_) return;
+    if (!available()) {
+        musicWanted_ = wanted;
+        return;
+    }
+    const Lock lock(device_);
+    musicWanted_ = wanted;
+}
+
+void AudioPlayer::setVolumes(int effects, int music) {
+    const float effect = EffectGains[std::clamp(effects, 0, VolumeSteps)], tune = MusicGains[std::clamp(music, 0, VolumeSteps)];
+    if (available()) SDL_LockAudioDevice(device_);
+    effectGain_ = effect;
+    musicGain_ = tune;
+    if (available()) SDL_UnlockAudioDevice(device_);
+}
+
+void AudioPlayer::fadeOut(int milliseconds) {
+    if (!available()) return;
+    const Lock lock(device_);
+    masterStep_ = 1.0F / (static_cast<float>(std::max(1, milliseconds)) / 1000 * Rate);
+}
+
+void SDLCALL AudioPlayer::callback(void* self, Uint8* stream, int length) {
+    static_cast<AudioPlayer*>(self)->mix(reinterpret_cast<Sint16*>(stream), length / 4);
+}
+
+void AudioPlayer::mix(Sint16* output, int frames) {
+    buffer_.assign(static_cast<std::size_t>(frames) * 2, 0.0F);
+    for (Voice& voice : voices_) {
+        const Samples& samples = *voice.samples;
+        for (int i = 0; i < frames; ++i) {
+            if (voice.delay > 0 && voice.fade > 0) {
+                --voice.delay;
+                continue;
+            }
+            const std::size_t at = static_cast<std::size_t>(voice.position);
+            if (at + 1 >= samples.size() || voice.fade <= 0) {
+                voice.fade = 0;
+                break;
+            }
+            const float part = static_cast<float>(voice.position - static_cast<double>(at));
+            const float value = (samples[at] + (samples[at + 1] - samples[at]) * part) * voice.gain * voice.fade * effectGain_;
+            buffer_[i * 2] += value;
+            buffer_[i * 2 + 1] += value;
+            voice.position += voice.rate;
+            voice.fade -= voice.fadeStep;
+        }
+    }
+    voices_.erase(std::remove_if(voices_.begin(), voices_.end(), [](const Voice& voice) { return voice.fade <= 0; }), voices_.end());
+
+    // Le volume de la valse rejoint le sien en un quart de seconde ; silencieuse, elle s'arrête là où elle en est.
+    const float wanted = musicWanted_ ? musicGain_ : 0;
+    if (!music_.empty() && (wanted > 0 || musicLevel_ > 0)) {
+        constexpr float Follow = 1.0F / (0.13F * Rate);
+        for (int i = 0; i < frames; ++i) {
+            musicLevel_ += (wanted - musicLevel_) * Follow;
+            buffer_[i * 2] += music_[musicAt_ * 2] * musicLevel_;
+            buffer_[i * 2 + 1] += music_[musicAt_ * 2 + 1] * musicLevel_;
+            if (++musicAt_ >= music_.size() / 2) musicAt_ = 0;
+        }
+        if (wanted <= 0 && musicLevel_ < 0.0005F) musicLevel_ = 0;
+    }
+
+    for (int i = 0; i < frames; ++i) {
+        for (int side = 0; side < 2; ++side) {
+            // Au-delà des quatre cinquièmes, les crêtes s'arrondissent au lieu de saturer.
+            float value = buffer_[i * 2 + side] / 32768 * master_;
+            const float size = std::fabs(value);
+            if (size > 0.8F) value = std::copysign(0.8F + 0.2F * std::tanh((size - 0.8F) / 0.2F), value);
+            output[i * 2 + side] = static_cast<Sint16>(value * 32767);
+        }
+        master_ = std::max(0.0F, master_ - masterStep_);
+    }
 }
 
 void AudioPlayer::shutdown() {
-    available_ = false;
-    sounds_ = {};
-    if (device_ != 0) {
-        SDL_ClearQueuedAudio(device_);
-        SDL_CloseAudioDevice(device_);
-        device_ = 0;
-    }
-}
-
-bool AudioPlayer::available() const {
-    return available_;
+    closing_ = true;
+    if (loader_.joinable()) loader_.join();
+    if (device_ != 0) SDL_CloseAudioDevice(device_);
+    device_ = 0;
+    voices_.clear();
+    banks_.clear();
+    custom_.clear();
 }

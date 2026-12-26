@@ -76,7 +76,7 @@ else()
     add_test(NAME lecons COMMAND core_tests lecons)
     add_test(NAME lichess COMMAND lichess_tests)
     # Une partie par langue : elles se lancent en même temps avec « ctest -j ».
-    set(PARTS ecrans themes jeu entrainement bots bilan etude lecons progres divers)
+    set(PARTS ecrans themes jeu entrainement sons bots adversaires bilan etude lecons progres divers)
     foreach(LANGUAGE en de es it nl pt pt-BR ru ja ko zh-Hans zh-Hant)
         list(APPEND PARTS langues-${LANGUAGE} progres-${LANGUAGE})
     endforeach()

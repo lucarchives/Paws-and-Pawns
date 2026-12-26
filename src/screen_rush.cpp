@@ -33,7 +33,7 @@ public:
         if (!started_) {
             started_ = true;
             seen_ = app.settings.solvedIds;
-            app.audio.play(AudioCue::GameStart);
+            app.audio.play("debut");
             next(app);
         }
         if (over_) return finished(app, input);
@@ -130,6 +130,7 @@ private:
         // Un long trou, c'est un dialogue ou la console en veille.
         if (Modes[mode_].seconds == 0 || elapsed > 1000) return;
         left_ = std::max(0L, left_ - static_cast<long>(elapsed));
+        lastSeconds(app, left_, second_);
         if (left_ == 0) stop(app);
     }
 
@@ -163,7 +164,7 @@ private:
                 board_.cancel();
                 advance(app);
                 failedAt_ = std::max<Uint32>(1, app.now());
-                app.audio.play(AudioCue::Notify);
+                app.audio.play("faux", 1, 1, 150);
                 return;
             }
             puzzle_.moves.resize(record_.size());
@@ -172,6 +173,7 @@ private:
         advance(app);
         if (record_.size() < puzzle_.moves.size()) return;
         ++solved_;
+        app.audio.play("juste", 1, 1, 150);
         hardest_ = std::max(hardest_, puzzle_.rating);
         trail_.push_back(true);
     }
@@ -186,7 +188,7 @@ private:
             best = solved_;
             app.settings.save();
         }
-        app.audio.play(AudioCue::GameEnd);
+        app.audio.play(record_broken_ ? "victoire" : "nulle");
     }
 
     void finished(App& app, const Input& input) {
@@ -206,7 +208,7 @@ private:
     std::unordered_set<std::string> seen_;
     std::vector<Puzzle> missed_;
     std::vector<bool> trail_;
-    int solved_ = 0, hardest_ = 0;
+    int solved_ = 0, hardest_ = 0, second_ = -1;
     bool started_ = false, over_ = false, record_broken_ = false;
     Uint32 turnAt_ = 0, failedAt_ = 0, lastAt_ = 0;
 };

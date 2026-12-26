@@ -1723,8 +1723,6 @@ Automatique	자동
 Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	버전 {0}, 제작 lucarchives. DanyBOMB의 Chess NX(MIT)와 Stockfish 11 기반. 자유 소프트웨어, GPLv3.
 Suit la langue de la console	본체 언어를 따름
 Choisie dans l'application	앱에서 선택함
-Sons	소리
-Coups, prises, échecs et fin de partie	수, 잡기, 체크, 경기 종료
 Notation des coups	기보 표기
 Exemple : {0}	예: {0}
 Coordonnées	좌표
@@ -1867,3 +1865,23 @@ Expert	전문가
 Maître	마스터
 Dernière version	최신 버전
 Renoncer	포기
+Crédits	크레딧
+Les auteurs et les licences	제작자와 라이선스
+Voir	보기
+Merci	고마워요
+Par lucarchives	제작 lucarchives
+Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	링크와 전체 라이선스: 패키지와 GitHub의 THIRD_PARTY_NOTICES 파일
+Par DanyBOMB : règles, Lichess, skins et audio	DanyBOMB: 규칙, Lichess, 스킨, 오디오
+Par les auteurs de Stockfish : le moteur des bots, modifié	Stockfish 제작자들: 봇의 엔진(수정됨)
+Les pièces, sauf les chats, d'après des images de Wikipédia	고양이를 제외한 기물, 위키백과 이미지 기반
+Les problèmes et les noms des ouvertures	퍼즐과 오프닝 이름
+Les polices de caractères	글꼴
+Le pion est une marque de Chess.com, LLC	폰은 Chess.com, LLC의 상표입니다
+Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.	비공식 프로젝트이며 Nintendo, Chess.com, Lichess와 관련이 없습니다.
+Effets sonores	효과음
+Les pièces, les menus et la voix des chats	기물, 메뉴, 고양이 목소리
+Musique	음악
+La valse des menus	메뉴에 흐르는 왈츠
+Coupé	꺼짐
+Voix des chats	고양이 목소리
+Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz 외

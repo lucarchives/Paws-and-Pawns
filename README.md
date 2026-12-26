@@ -73,6 +73,15 @@ Each cat keeps the mark of its chess piece: cross, crown, battlements, mitre, se
 ![Training, history and famous games](apercu/08-progresser.png)
 ![Finishing and reviewing a game](apercu/09-bilan.png)
 
+### Listen
+
+- **A voice for each bot**, made from recordings of real cats. Your opponent greets you, snickers when it wins a piece,
+  and sounds surprised or disappointed when things go wrong. The famous players borrow these voices.
+- **A waltz in the menus**, and no music during a game or an exercise.
+- **Separate volumes** for sound effects and music.
+
+![Settings with the two volumes, and credits](apercu/11-reglages.png)
+
 ### In your language, in your colours
 
 The app is available in **13 languages** and follows the console language. It offers nine colour themes, including
@@ -155,7 +164,9 @@ phrase, a tab, then its translation. `python3 tools/textes.py verifie` reports a
 Made by **lucarchives**. Paws and Pawns is based on
 [Chess NX v2](https://github.com/DanyBOMB/Chess-NX) by DanyBOMB (MIT). It also uses
 [Stockfish](https://github.com/official-stockfish/Stockfish) and [Lichess](https://database.lichess.org/) puzzles and
-openings. Images, fonts and data have their own licenses, listed in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+openings. The cat voices are recordings from [Wikimedia Commons](https://commons.wikimedia.org/) by Tobias Puderer,
+PantheraLeo1359531, Dan Crosby, Luisalvaz and others. Images, sounds, fonts and data have their own licenses, listed in
+[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
 
 Paws and Pawns is free software under the [GPLv3](COPYING). If you share the `.nro`, also share its source code.
 

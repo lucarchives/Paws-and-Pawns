@@ -1723,8 +1723,6 @@ Automatique	自動
 Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	バージョン {0}、制作 lucarchives。DanyBOMBのChess NX（MIT）とStockfish 11がベース。自由ソフトウェア、GPLv3。
 Suit la langue de la console	本体の言語に合わせます
 Choisie dans l'application	アプリで選択
-Sons	サウンド
-Coups, prises, échecs et fin de partie	指し手、取る音、チェック、終局
 Notation des coups	棋譜表記
 Exemple : {0}	例：{0}
 Coordonnées	座標
@@ -1867,3 +1865,23 @@ Expert	エキスパート
 Maître	マスター
 Dernière version	最新バージョン
 Renoncer	あきらめる
+Crédits	クレジット
+Les auteurs et les licences	作者とライセンス
+Voir	見る
+Merci	ありがとう
+Par lucarchives	制作 lucarchives
+Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	リンクとライセンス全文：パッケージ内とGitHubのTHIRD_PARTY_NOTICES
+Par DanyBOMB : règles, Lichess, skins et audio	DanyBOMB：ルール、Lichess、スキン、音声
+Par les auteurs de Stockfish : le moteur des bots, modifié	Stockfishの作者たち：ボットのエンジン（改変あり）
+Les pièces, sauf les chats, d'après des images de Wikipédia	猫以外の駒、Wikipediaの画像に基づく
+Les problèmes et les noms des ouvertures	問題とオープニングの名称
+Les polices de caractères	フォント
+Le pion est une marque de Chess.com, LLC	ポーンはChess.com, LLCの商標です
+Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.	非公式プロジェクトです。Nintendo、Chess.com、Lichessとは関係ありません。
+Effets sonores	効果音
+Les pièces, les menus et la voix des chats	駒、メニュー、猫の声
+Musique	音楽
+La valse des menus	メニューのワルツ
+Coupé	オフ
+Voix des chats	猫の声
+Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz ほか

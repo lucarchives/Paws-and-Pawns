@@ -29,6 +29,7 @@ Termination FEN GET POST DELETE Grmtwuft mateIn1 mateIn2 mateIn3 zh-Hans zh-Hant
     " refusé", "variante d'échange", "variante d'avance", "variante classique", "ligne principale",
     "PawsAndPawns/1.0 (Nintendo Switch homebrew)", "PawsAndPawns/1.0 (Lichess Board API)", "Lichess game state synchronized.",
     "Lichess game state updated.", "Move accepted by Lichess.", "Lichess request completed.", "Authorization: Bearer ",
+    "Chess NX v2", "Stockfish 11", "Green Chess", "Alumni Sans, Onest", "MIT", "GPLv3", "CC0", "CC BY-SA, BY", "CC BY-SA 3.0", "OFL 1.1",
     "Paws and Pawns", "Chesshire", "Liren", "Gotham", " / Language", "dent|", "Onest-Bold", "Onest-SemiBold", "AlumniSans-Black",
     "Dessins introuvables : ", r"\xC5\x92", r"\xD0\x81", "NRO0", "PawsAndPawns-", "Content-Type: application/x-www-form-urlencoded", "Accept: application/x-ndjson"}
 

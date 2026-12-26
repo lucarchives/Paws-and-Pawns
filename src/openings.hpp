@@ -79,5 +79,6 @@ struct FamousPlayer {
     const char* name;
     const char* opening;  // nom d'une leçon
     const char* story;
+    const char* voice;    // le bot dont il emprunte la voix
 };
 const std::vector<FamousPlayer>& famousPlayers();

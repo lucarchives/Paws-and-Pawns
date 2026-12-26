@@ -37,6 +37,7 @@ public:
     virtual void resumed(App&) {}  // redevient l'écran du dessus
     virtual const GameRecord* record() const { return nullptr; }  // partie en cours, pour les tests
     virtual bool acceptsOnlineGame() const { return false; }
+    bool quiet = false;  // un échiquier s'y est montré : la valse se tait tant que cet écran est ouvert
 };
 
 struct AppPaths {
@@ -57,7 +58,8 @@ public:
     void push(std::unique_ptr<Screen> screen);
     void pop();
     void replace(std::unique_ptr<Screen> screen);
-    void quit() { running_ = false; }
+    void quit() { running_ = false, leaving_ = true; }
+    void toggled(bool on);  // le son d'un réglage qui s'allume ou s'éteint, à la place de celui de l'appui
 
     // Zones tactiles déclarées pendant draw() et utilisées à l'image suivante.
     // Un identifiant négatif déclenche l'action de bouton correspondante.
@@ -138,6 +140,6 @@ private:
     Uint32 toastAt_ = 0;
     Uint32 toastUntil_ = 0;
     Uint32 transitionAt_ = 0;
-    Uint32 now_ = 0;
-    bool running_ = true;
+    Uint32 now_ = 0, openedAt_ = 0;
+    bool running_ = true, leaving_ = false;  // leaving_ : le joueur a demandé à quitter
 };

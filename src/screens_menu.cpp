@@ -51,7 +51,11 @@ void randomBot(App& app) {
     } while (other == app.settings.bot);
     app.settings.bot = other;
     app.settings.save();
-    app.audio.play(AudioCue::Notify);
+}
+
+void greet(App& app, const std::string& bot, int delay) {
+    app.audio.stop("v-");
+    app.audio.play(voiceOf(bot), 1, 1, delay);
 }
 
 namespace {
@@ -68,9 +72,10 @@ public:
         if (input.action == Action::Y) return app.push(makeProfileScreen());
         if (first_ || (focus_ == Resume && app.saved.latest() == nullptr)) focus_ = app.saved.latest() != nullptr ? Resume : BotGame;
         first_ = false;
-        const int least = app.saved.latest() != nullptr ? Resume : BotGame;
+        const int least = app.saved.latest() != nullptr ? Resume : BotGame, before = focus_;
         if (input.action == Action::Up) focus_ = focus_ > least ? focus_ - 1 : Settings;
         if (input.action == Action::Down) focus_ = focus_ < Settings ? focus_ + 1 : least;
+        if (focus_ != before) moved(app);
         if (input.tapped) {
             const int id = app.hit(input.x, input.y);
             if (id >= FamilyId) {
@@ -78,6 +83,7 @@ public:
                 const Family& family = families()[id - FamilyId];
                 focus_ = family.first;
                 if (family.count == 1) open(app, focus_);
+                else moved(app);
             } else if (id >= 0) {
                 focus_ = id;
                 open(app, id);
@@ -150,7 +156,18 @@ private:
         return list;
     }
 
+    // Chaque entrée a son bruit, une fois que le curseur s'y repose.
+    void moved(App& app) const {
+        app.audio.play("cran");
+        app.audio.stop("entree-");
+        if (focus_ != Resume) app.audio.play("entree-" + std::to_string(focus_), 1, 1, 200);
+    }
+
     static void open(App& app, int id) {
+        app.audio.stop("entree-");
+        app.audio.play("valide");
+        // Là où un bot attend, c'est lui qui salue.
+        if (id != Resume && id != BotGame && id != Practise) app.audio.play("miaou", 0.7F);
         switch (id) {
             case Resume: if (const SavedGame* waiting = app.saved.latest()) resumeGame(app, *waiting); break;
             case BotGame: resumeOr(app, GameSetup{}, [&app] { app.push(makeBotsScreen()); }); break;
@@ -220,6 +237,10 @@ public:
         if (first_) {
             first_ = false;
             focus_.id = current(app);
+        }
+        if (const std::string voice = voiceOf(app.settings.bot); voice != greeted_) {
+            greet(app, app.settings.bot, 220);
+            greeted_ = voice;
         }
         if (input.action == Action::Y) {
             randomBot(app);
@@ -380,7 +401,8 @@ private:
 
     Focus focus_;
     bool first_ = true;
-    std::string other_;  // l'adversaire choisi dans l'autre onglet
+    std::string other_;    // l'adversaire choisi dans l'autre onglet
+    std::string greeted_;  // la dernière voix entendue
 };
 
 class HotseatScreen : public Screen {
@@ -506,6 +528,8 @@ public:
         if (chosen < 100) {
             s.theme = themes()[chosen].key;
             app.applyTheme();
+            app.audio.stop("valide");
+            app.audio.play("robe");
         } else if (chosen < 200) {
             s.board = boardStyles()[chosen - 100].key;
         } else if (chosen < 300) {
@@ -681,24 +705,77 @@ private:
     Focus focus_;
 };
 
+constexpr int RowStep = 70, RowHeight = 64;  // lignes des réglages et des crédits
+
+// Les auteurs et les licences ; les liens et les textes complets sont dans THIRD_PARTY_NOTICES.
+class CreditsScreen : public Screen {
+public:
+    void update(App& app, const Input& input) override {
+        if (input.action == Action::Back) app.pop();
+    }
+
+    void draw(App& app) override {
+        struct Entry { const char *name, *role, *licence; };
+        static constexpr Entry Entries[] = {
+            {"Chess NX v2", "Par DanyBOMB : règles, Lichess, skins et audio", "MIT"},
+            {"Stockfish 11", "Par les auteurs de Stockfish : le moteur des bots, modifié", "GPLv3"},
+            {"Green Chess", "Les pièces, sauf les chats, d'après des images de Wikipédia", "CC BY-SA 3.0"},
+            {"Lichess", "Les problèmes et les noms des ouvertures", "CC0"},
+            {"Voix des chats", "Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres", "CC BY-SA, BY"},
+            {"Alumni Sans, Onest", "Les polices de caractères", "OFL 1.1"},
+            {"Chess.com", "Le pion est une marque de Chess.com, LLC", ""},
+        };
+        column(app, "chat/calme", {upper(tr("Merci"))}, "Par lucarchives",
+               "Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.");
+        title(app, "Crédits", Content.x);
+        int y = Content.y;
+        for (const Entry& entry : Entries) {
+            const SDL_Rect rect{Content.x, y, Content.w, RowHeight};
+            const SDL_Color ink = choice(app, rect, false);
+            const int used = *entry.licence == 0 ? 0 : 24 + app.gfx.middle(entry.licence, rect.x + rect.w - 26, y + RowHeight / 2, 34, app.theme().action, Align::Right, Title, 260);
+            app.gfx.middle(entry.name, rect.x + 26, y + 22, 34, ink, Align::Left, Title, rect.w - 52 - used);
+            app.gfx.middle(entry.role, rect.x + 26, y + 49, 18, ink, Align::Left, Plain, rect.w - 52 - used);
+            y += RowStep;
+        }
+        note(app, "Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.", Content.x, y + 22, Content.w);
+        footer(app, {{Action::Back, "Retour"}}, Content.x);
+    }
+};
+
 class SettingsScreen : public Screen {
 public:
     void update(App& app, const Input& input) override {
         if (input.action == Action::Back) return app.pop();
-        const int chosen = focus_.update(app, input);
-        if (changeTab(app, input, chosen, 0) || chosen < 0) return;
         Settings& s = app.settings;
+        // Gauche et droite règlent le volume de la ligne ; A passe au suivant, puis revient à zéro.
+        if (int* volume = volumeOf(s, focus_.id); volume != nullptr && (input.action == Action::Left || input.action == Action::Right)) {
+            return setVolume(app, *volume, *volume + (input.action == Action::Left ? -1 : 1));
+        }
+        const int chosen = focus_.update(app, input);
+        if (focus_.id >= BarId) focus_.id = focus_.id / BarId == 1 ? EffectsRow : MusicRow;  // un doigt sur une barre
+        if (changeTab(app, input, chosen, 0) || chosen < 0) return;
+        if (chosen >= BarId) {
+            int& volume = *volumeOf(s, focus_.id);
+            // Toucher la seule barre allumée coupe le son.
+            const int wanted = chosen % BarId;
+            return setVolume(app, volume, wanted == 1 && volume == 1 ? 0 : wanted);
+        }
+        const auto toggle = [&](bool& value) {
+            value = !value;
+            app.toggled(value);
+        };
         switch (chosen) {
-            case 1:
-                s.sounds = !s.sounds;
-                app.audio.setEnabled(s.sounds);
-                app.audio.play(AudioCue::Move);
-                break;
-            case 2: s.localNotation = !s.localNotation; break;
-            case 3: s.coordinates = !s.coordinates; break;
-            case 4: s.legalMoves = !s.legalMoves; break;
+            case EffectsRow:
+            case MusicRow: {
+                int& volume = *volumeOf(s, chosen);
+                return setVolume(app, volume, (volume + 1) % (VolumeSteps + 1));
+            }
+            case 2: toggle(s.localNotation); break;
+            case 3: toggle(s.coordinates); break;
+            case 4: toggle(s.legalMoves); break;
             case 5: return app.push(std::make_unique<LanguageScreen>(app));
             case 6: return app.push(makeUpdateScreen());
+            case 7: return app.push(makeCreditsScreen());
             default: break;
         }
         if (!s.save()) app.toast("Enregistrement des réglages impossible");
@@ -713,23 +790,59 @@ public:
         // Toujours lisible sans connaître la langue affichée.
         const std::string code = language().code;
         row(app, 0, 5, code == "en" ? "Language" : tr("Langue") + " / Language", s.language.empty() ? "Suit la langue de la console" : "Choisie dans l'application", language().name);
-        row(app, 1, 1, "Sons", "Coups, prises, échecs et fin de partie", {}, s.sounds);
+        volumeRow(app, 1, EffectsRow, "Effets sonores", "Les pièces, les menus et la voix des chats", s.effects);
+        volumeRow(app, 2, MusicRow, "Musique", "La valse des menus", s.music);
         // Certaines langues n'ont pas d'initiales à elles : la notation internationale y est la seule.
         const bool local = s.localNotation && language().pieces[0] != 0;
         std::string letters;
         for (const char* piece : {"K", "Q", "R", "B", "N"}) letters += (letters.empty() ? "" : ", ") + (local ? localSan(piece) : piece);
-        row(app, 2, 2, "Notation des coups", say("Exemple : {0}", {local ? localSan("Nf3") + ", " + localSan("Qxd5+") : "Nf3, Qxd5+"}), letters);
-        row(app, 3, 3, "Coordonnées", "Lettres et chiffres dans les cases", {}, s.coordinates);
-        row(app, 4, 4, "Coups possibles", "Une patte sur les cases où la pièce peut aller", {}, s.legalMoves);
-        row(app, 5, 6, "Mise à jour", "Cherche une nouvelle version sur GitHub", update::currentVersion());
+        row(app, 3, 2, "Notation des coups", say("Exemple : {0}", {local ? localSan("Nf3") + ", " + localSan("Qxd5+") : "Nf3, Qxd5+"}), letters);
+        row(app, 4, 3, "Coordonnées", "Lettres et chiffres dans les cases", {}, s.coordinates);
+        row(app, 5, 4, "Coups possibles", "Une patte sur les cases où la pièce peut aller", {}, s.legalMoves);
+        row(app, 6, 6, "Mise à jour", "Cherche une nouvelle version sur GitHub", update::currentVersion());
+        row(app, 7, 7, "Crédits", "Les auteurs et les licences", "Voir");
         footer(app, {{Action::Confirm, "Modifier"}, {Action::L, "Onglet"}, {Action::Back, "Retour"}}, Content.x);
     }
 
 private:
+    static constexpr int EffectsRow = 1, MusicRow = 8, BarId = 100;  // barres : 101 à 105, puis 201 à 205
+
+    static int* volumeOf(Settings& settings, int id) { return id == EffectsRow ? &settings.effects : id == MusicRow ? &settings.music : nullptr; }
+
+    // On entend tout de suite le résultat : un coup joué, ou la valse elle-même.
+    static void setVolume(App& app, int& volume, int wanted) {
+        Settings& s = app.settings;
+        volume = std::clamp(wanted, 0, VolumeSteps);
+        app.audio.setVolumes(s.effects, s.music);
+        app.audio.stop("valide");
+        if (&volume == &s.effects) app.audio.play("pose");
+        if (!s.save()) app.toast("Enregistrement des réglages impossible");
+    }
+
+    // Cinq barres qui montent ; aucune quand le son est coupé.
+    void volumeRow(App& app, int line, int id, const char* label, const char* detail, int volume) {
+        const Theme& t = app.theme();
+        const bool on = focus_.id == id;
+        const SDL_Rect rect{Content.x, Content.y + line * RowStep, Content.w, RowHeight};
+        const SDL_Color ink = choice(app, rect, on);
+        constexpr int Width = 24, Step = 32;
+        const int left = rect.x + rect.w - 26 - VolumeSteps * Step + Step - Width, base = rect.y + rect.h - 12;
+        app.zone(rect, id);
+        for (int i = 0; i < VolumeSteps; ++i) {
+            const int height = 8 + i * 8, x = left + i * Step;
+            app.gfx.fill({x, base - height, Width, height}, i < volume ? (on ? ink : t.action) : mix(ink, on ? t.accent : t.card, 0.75F));
+            app.zone({x - (Step - Width) / 2, rect.y, Step, rect.h}, (id == EffectsRow ? BarId : 2 * BarId) + i + 1);
+        }
+        int room = left - 20 - rect.x - 26;
+        if (volume == 0) room -= 20 + app.gfx.middle("Coupé", left - 18, rect.y + rect.h / 2, 18, ink, Align::Right, Plain);
+        app.gfx.middle(label, rect.x + 26, rect.y + 22, 34, ink, Align::Left, Title, room);
+        app.gfx.middle(detail, rect.x + 26, rect.y + 49, 18, ink, Align::Left, Plain, room);
+    }
+
     // Une valeur écrite, ou l'œil ouvert ou fermé.
     void row(App& app, int line, int id, const std::string& label, const std::string& detail, const std::string& value, bool on = false) {
         const Theme& t = app.theme();
-        const SDL_Rect rect{Content.x, Content.y + line * 94, Content.w, 87};
+        const SDL_Rect rect{Content.x, Content.y + line * RowStep, Content.w, RowHeight};
         const SDL_Color ink = choice(app, rect, focus_.id == id);
         const int right = rect.x + rect.w - 26, middle = rect.y + rect.h / 2;
         int room = rect.w - 52;
@@ -739,8 +852,8 @@ private:
         } else {
             room -= 24 + app.gfx.middle(value, right, middle, 38, focus_.id == id ? ink : t.action, Align::Right, Title, 330);
         }
-        app.gfx.middle(label, rect.x + 26, rect.y + 30, 38, ink, Align::Left, Title, room);
-        app.gfx.middle(detail, rect.x + 26, rect.y + 65, 18, ink, Align::Left, Plain, room);
+        app.gfx.middle(label, rect.x + 26, rect.y + 22, 34, ink, Align::Left, Title, room);
+        app.gfx.middle(detail, rect.x + 26, rect.y + 49, 18, ink, Align::Left, Plain, room);
         app.zone(rect, id);
     }
 
@@ -754,3 +867,4 @@ std::unique_ptr<Screen> makeBotsScreen() { return std::make_unique<BotsScreen>()
 std::unique_ptr<Screen> makeHotseatScreen() { return std::make_unique<HotseatScreen>(); }
 std::unique_ptr<Screen> makeAppearanceScreen() { return std::make_unique<AppearanceScreen>(); }
 std::unique_ptr<Screen> makeSettingsScreen() { return std::make_unique<SettingsScreen>(); }
+std::unique_ptr<Screen> makeCreditsScreen() { return std::make_unique<CreditsScreen>(); }

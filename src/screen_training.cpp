@@ -10,6 +10,10 @@ class TrainingScreen : public Screen {
 public:
     void update(App& app, const Input& input) override {
         if (input.action == Action::Back) return app.pop();
+        if (const std::string voice = app.settings.trainSide == 2 ? "" : voiceOf(app.settings.bot); voice != greeted_) {
+            if (!voice.empty()) greet(app, app.settings.bot, 220);
+            greeted_ = voice;
+        }
         const int chosen = focus_.update(app, input);
         if (input.action == Action::Plus || chosen == Start) return start(app);
         if (input.action == Action::Y && app.settings.trainSide != 2) return randomBot(app);
@@ -18,7 +22,7 @@ public:
         if (chosen < 0) return;
         if (chosen < 4) app.settings.trainSide = chosen == 2 ? 3 : chosen == 3 ? 2 : chosen;
         else if (chosen == Previous || chosen == Next) return cycle(app, chosen == Next ? 1 : -1);
-        else if (chosen >= Aids) app.settings.trainAids[chosen - Aids] = !app.settings.trainAids[chosen - Aids];
+        else if (chosen >= Aids) app.toggled(app.settings.trainAids[chosen - Aids] = !app.settings.trainAids[chosen - Aids]);
         app.settings.save();
     }
 
@@ -119,6 +123,7 @@ private:
     }
 
     Focus focus_{Start};
+    std::string greeted_;  // la dernière voix entendue
 };
 
 }  // namespace

@@ -46,6 +46,7 @@ constexpr int PlayerLevels[4] = {1200, 1600, 2000, 2600};
 std::string playerKey(const std::string& player, int level);
 bool isPlayerKey(const std::string& key);
 const std::vector<BotProfile>& players();  // quatre à la suite par joueur
+std::string voiceOf(const std::string& key);  // le nom de ses sons : « v-malo », puis « -surpris », « -ricane » ou « -decu »
 // Bots battus, sans compter les grands joueurs.
 std::size_t beatenCount(const std::set<std::string>& beaten);
 const BotProfile& botByKey(const std::string& key);  // le premier si la clé est inconnue

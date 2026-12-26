@@ -58,6 +58,7 @@ void drawStart(App& app, GameSetup& setup);  // position de départ, tirée au s
 std::string paceText(const Pace& pace);
 void paceButton(App& app, const SDL_Rect& rect, const Pace& pace, bool focused, int id);
 void randomBot(App& app);  // un autre bot que l'actuel
+void greet(App& app, const std::string& bot, int delay);  // sa voix, qui coupe celle du précédent
 std::unique_ptr<Screen> makeHomeScreen();
 std::unique_ptr<Screen> makeBotsScreen();
 std::unique_ptr<Screen> makeHotseatScreen();
@@ -97,5 +98,6 @@ std::unique_ptr<Screen> makeChessComScreen();
 std::unique_ptr<Screen> makeLichessScreen();
 std::unique_ptr<Screen> makeOnlineGameScreen();
 std::unique_ptr<Screen> makeSettingsScreen();
+std::unique_ptr<Screen> makeCreditsScreen();
 std::unique_ptr<Screen> makeUpdateScreen();
 std::unique_ptr<Screen> makeAppearanceScreen();

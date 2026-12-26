@@ -1,5 +1,5 @@
 // Pilote la vraie application sans écran : manette, tactile, dialogues, captures.
-// usage: app_tests dossier_captures themes|jeu|entrainement|bots|bilan|etude|lecons|progres|divers [pseudo_chesscom]
+// usage: app_tests dossier_captures themes|jeu|entrainement|sons|bots|bilan|etude|lecons|progres|divers [pseudo_chesscom]
 // Le pseudo, avec « divers », active les tests réseau.
 #include "app.hpp"
 #include "bots.hpp"
@@ -21,6 +21,7 @@
 #include <filesystem>
 #include <iostream>
 #include <map>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <tuple>
@@ -364,7 +365,10 @@ void testResign() {
     press(Action::Right);
     press(Action::Confirm);
     shot("09-abandonnee");
+    wait(1500);  // l'affiche de fin est là, même sur une machine rapide : on la referme pour toucher le plateau
+    press(Action::Y);
     tapMove("g1f3");
+    require(screen() == game, "la partie finie reste affichée");
     require(game->record()->size() == 2, "plus de coup après l'abandon");
     press(Action::Back);
     require(screen() == home, "partie finie : pas de confirmation");
@@ -753,6 +757,39 @@ void updateStates(const std::string& prefix) {
     }
 }
 
+// Effets et musique se règlent séparément : à la manette, au doigt, et les volumes sont enregistrés.
+void testVolumes() {
+    Settings& s = app->settings;
+    const auto kept = [] {
+        Settings read;
+        read.load(app->settings.directory());
+        return std::pair{read.effects, read.music};
+    };
+    require(s.effects == 3 && s.music == 3, "volumes de départ");
+    tap(1);  // toucher la ligne passe au volume suivant
+    require(s.effects == 4 && s.music == 3, "un appui règle les effets seuls");
+    require(app->audio.heard.back() == "pose", "le nouveau volume s'entend");
+    press(Action::Left);
+    press(Action::Left);
+    require(s.effects == 2 && s.music == 3, "gauche baisse les effets");
+    tap(205);
+    require(s.effects == 2 && s.music == 5, "une barre règle la musique seule");
+    press(Action::Right);
+    require(s.music == 5, "pas plus fort que la dernière barre");
+    press(Action::Confirm);
+    require(s.music == 0, "après le plus fort, la musique se coupe");
+    press(Action::Left);
+    require(s.music == 0 && kept() == std::pair{2, 0}, "volumes enregistrés");
+    shot("18-volumes");
+    tap(101);
+    tap(101);
+    require(s.effects == 0, "toucher la seule barre allumée coupe les effets");
+    shot("18-volumes-coupes");
+    tap(103);
+    tap(203);
+    require(s.effects == 3 && s.music == 3 && kept() == std::pair{3, 3}, "volumes rétablis");
+}
+
 void testSettings() {
     const std::string before = app->settings.language;
     openEntry(Preferences);
@@ -766,10 +803,13 @@ void testSettings() {
     app->settings.language = before;
     app->applyLanguage();
     if (screen() != settings) press(Action::Back);
-    const bool sounds = app->settings.sounds;
-    tap(1);
-    require(app->settings.sounds != sounds, "les sons se coupent au doigt");
-    tap(1);
+    testVolumes();
+    // Les crédits sont la dernière ligne.
+    for (int i = 0; i < 9; ++i) press(Action::Down);
+    press(Action::Confirm);
+    require(screen() != settings, "les crédits s'ouvrent en bas des réglages");
+    shot("18-credits");
+    press(Action::Back);
     app->push(makeUpdateScreen());
     app->frame({});
     updateStates("18-maj-");
@@ -1441,6 +1481,34 @@ void testProgressTexts(const std::string& prefix, bool brief) {
     close();
 }
 
+// La fiche des 18 bots et des 16 grands joueurs, dans toutes les langues.
+void testOpponents() {
+    std::vector<std::string> keys;
+    for (const auto& bot : bots()) keys.push_back(bot.key);
+    // Les forces les plus larges à l'écran : elles laissent le moins de place au texte.
+    for (const auto& player : famousPlayers()) for (const int level : {2000, 2600}) keys.push_back(playerKey(player.key, level));
+    require(keys.size() == 18 + 2 * 16, "18 bots et 16 grands joueurs");
+    for (const Language& item : languages()) {
+        const std::string code = item.code;
+        const bool system = code == "ru" || code == "ja" || code == "ko" || code.rfind("zh", 0) == 0;
+        if (system && std::getenv("PAWS_POLICE") == nullptr) continue;
+        app->settings.language = code;
+        app->applyLanguage();
+        for (const std::string& key : keys) {
+            app->settings.bot = key;
+            app->push(makeBotsScreen());
+            wait(60);
+            require(app->settings.bot == key, "fiche de " + key);
+            inspect("fiche de " + key);
+            app->pop();
+            app->frame({});
+        }
+        std::cout << code << " : " << keys.size() << " fiches\n" << std::flush;
+    }
+    app->settings.language = "fr";
+    app->applyLanguage();
+}
+
 void testLanguages(const std::string& only) {
     fillHistory();
     app->revisions.opening(openingLessons()[0].name, false, today() - 1);
@@ -1472,13 +1540,6 @@ void testLanguages(const std::string& only) {
         shot(prefix + "accueil");
         app->settings.bot = "carlsen@2000";
         open(makeBotsScreen(), "grands-joueurs");
-        for (int i = 0; i < (only.empty() ? 0 : 5); ++i) {
-            for (int k = 0; k < 3; ++k) {
-                press(Action::Down);
-                shot(prefix + "grands-joueurs-" + std::to_string(i * 3 + k));
-            }
-            press(Action::Right);
-        }
         close();
         for (const char* key : {"anand@1200", "caruana@1200", "fischer@1200"}) {
             app->settings.bot = key;
@@ -1488,11 +1549,6 @@ void testLanguages(const std::string& only) {
         }
         app->settings.bot = "malo";
         open(makeBotsScreen(), "bots");
-        for (int i = 0; i < (only.empty() ? 1 : 25); ++i) {
-            press(Action::Right);
-            wait(20);
-            inspect("bot " + std::to_string(i));
-        }
         close();
         open(makeHotseatScreen(), "a-deux");
         close();
@@ -1629,6 +1685,8 @@ void testLanguages(const std::string& only) {
         press(Action::Confirm);
         shot(prefix + "langues");
         close();
+        close();
+        open(makeCreditsScreen(), "credits");
         close();
         open(makeUpdateScreen(), "maj");
         updateStates(prefix + "maj-");
@@ -1921,6 +1979,139 @@ void testProgress() {
     press(Action::Back);
 }
 
+// A-t-on demandé ce son depuis le dernier appel à deafen() ?
+bool heard(const std::string& name) {
+    const std::vector<std::string>& all = app->audio.heard;
+    return std::find(all.begin(), all.end(), name) != all.end();
+}
+void deafen() { app->audio.heard.clear(); }
+
+// Joue une partie contre un bot depuis une position choisie : le joueur a les Blancs.
+void against(const std::string& bot, const std::string& fen) {
+    GameSetup setup;
+    setup.opponent = bot;
+    setup.start = chess::positionFromFen(fen);
+    deafen();
+    app->push(makeGameScreen(setup));
+    app->frame({});
+    app->frame({});
+}
+
+void testSounds() {
+    // Chaque adversaire a ses quatre voix ; deux grands joueurs n'ont jamais la même.
+    std::set<std::string> voices, borrowed;
+    for (const BotProfile& bot : bots()) voices.insert(voiceOf(bot.key));
+    for (const BotProfile& player : players()) borrowed.insert(voiceOf(player.key));
+    require(voices.size() == 18 && borrowed.size() == 16, "une voix par adversaire");
+    for (const std::string& voice : borrowed) require(voices.count(voice) == 1, "les grands joueurs empruntent la voix d'un bot");
+    for (const std::string& voice : voices) {
+        for (const char* mood : {"", "-surpris", "-ricane", "-decu"}) app->audio.play(voice + mood);
+    }
+    require(app->audio.unknown.empty(), "sons absents : " + (app->audio.unknown.empty() ? "" : *app->audio.unknown.begin()));
+
+    // La valse joue dans les menus et se tait devant un échiquier.
+    forgetGames();
+    wait(1300);
+    require(app->audio.musicOn(), "la valse joue à l'accueil");
+    deafen();
+    press(Action::Down);
+    require(heard("cran") && heard("entree-2"), "chaque entrée du menu a son bruit");
+    openEntry(BotGame);
+    require(app->audio.musicOn(), "la valse joue au choix du bot");
+    require(heard("valide") && heard(voiceOf(app->settings.bot)), "le bot choisi salue");
+    deafen();
+    tap(17);
+    require(heard("v-caissa"), "le bot touché salue");
+    press(Action::R);
+    require(heard(voiceOf(app->settings.bot)) && isPlayerKey(app->settings.bot), "un grand joueur salue");
+    press(Action::L);
+    press(Action::Back);
+    require(heard("retour"), "revenir s'entend");
+
+    // Le joueur prend une dame pour rien : le bot s'étonne. Puis il est maté, et déçu.
+    against("nora", "4k3/8/8/3q4/8/8/8/3QK2R w - - 0 1");
+    require(heard("v-nora") && heard("depart"), "le bot salue au début de la partie");
+    require(!app->audio.musicOn(), "la valse se tait pendant la partie");
+    deafen();
+    tapMove("d1d5");
+    require(heard("leve") && heard("pattes") && heard("prise") && heard("v-nora-surpris"), "la prise d'une dame étonne le bot");
+    forgetGames();
+    press(Action::Plus);
+    press(Action::Right);
+    press(Action::Confirm);
+    require(app->audio.musicOn(), "la valse reprend au menu");
+    against("tal@1600", "6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1");
+    require(heard("v-sacha"), "Tal salue avec la voix de Sacha");
+    deafen();
+    tapMove("a1a8");
+    require(heard("tombe") && heard("victoire") && heard("v-sacha-decu") && !heard("echec"), "un mat contre un bot");
+    press(Action::Back);
+    // Abandonner : le bot ricane.
+    against("viktor", "4k3/8/8/8/8/8/P7/4K3 w - - 0 1");
+    tapMove("a2a4");
+    wait(50);
+    deafen();
+    press(Action::Minus);
+    press(Action::Right);
+    press(Action::Confirm);
+    require(heard("defaite") && heard("v-viktor-ricane"), "une défaite contre un bot");
+    press(Action::Back);
+    forgetGames();
+
+    // À deux : roque, échec, promotion, et les bruits des pièces classiques.
+    GameSetup two;
+    two.bot = false;
+    two.start = chess::positionFromFen("3k4/P7/8/8/8/8/8/4K2R w K - 0 1");
+    app->push(makeGameScreen(two));
+    wait(20);
+    deafen();
+    tapMove("e1g1");
+    require(heard("roque"), "le roque");
+    tapMove("d8c7");
+    tapMove("a7a8");
+    require(heard("choix") && !heard("couronne"), "le choix de la promotion");
+    press(Action::Right);
+    press(Action::Confirm);
+    require(heard("creneaux") && !heard("pose1"), "une promotion en tour");
+    deafen();
+    press(Action::X);
+    require(heard("annule"), "annuler un coup");
+    app->settings.pieces = "classique";
+    app->applySkin();
+    forgetGames();
+    press(Action::Plus);
+    press(Action::Right);
+    press(Action::Confirm);
+    two.start = chess::positionFromFen("4k3/8/8/3p4/4P3/8/8/4K2R w - - 0 1");
+    app->push(makeGameScreen(two));
+    wait(20);
+    deafen();
+    tapMove("e4d5");
+    tapMove("e8d7");
+    tapMove("h1h7");
+    require(heard("mange") && heard("menace") && !heard("prise") && !heard("echec"), "les pièces classiques ne griffent pas");
+    forgetGames();
+    press(Action::Plus);
+    press(Action::Right);
+    press(Action::Confirm);
+    app->settings.pieces = "chats";
+    app->applySkin();
+
+    // Un problème : la mauvaise réponse, l'indice.
+    app->push(makeLevelScreen(0));
+    app->frame({});
+    wait(900);
+    deafen();
+    press(Action::X);
+    require(heard("indice"), "un indice s'entend");
+    press(Action::Y);
+    press(Action::Back);
+    if (app->dialogOpen()) {
+        press(Action::Right);
+        press(Action::Confirm);
+    }
+}
+
 void testQuit() {
     require(press(Action::Plus), "Plus demande confirmation");
     press(Action::Right);
@@ -1973,6 +2164,10 @@ int main(int argc, char** argv) {
                 testProgressTexts("71-" + part.substr(8) + "-", false);
             } else if (part == "progres") {
                 testProgress();
+            } else if (part == "sons") {
+                testSounds();
+            } else if (part == "adversaires") {
+                testOpponents();
             } else if (part == "bots") {
                 testBotGame();
             } else if (part == "bilan") {
@@ -1991,6 +2186,7 @@ int main(int argc, char** argv) {
             testQuit();
             for (const std::string& flaw : flaws) std::cerr << flaw << '\n';
             require(flaws.empty(), std::to_string(flaws.size()) + " défauts d'affichage");
+            require(app->audio.unknown.empty(), "son absent : " + (app->audio.unknown.empty() ? std::string() : *app->audio.unknown.begin()));
             std::cout << "Tests de l'application réussis\n";
         } catch (const std::exception& failure) {
             instance.gfx.screenshot(captures + "/echec.png");

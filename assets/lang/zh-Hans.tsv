@@ -1723,8 +1723,6 @@ Automatique	自动
 Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	版本{0}，作者lucarchives。基于DanyBOMB的Chess NX（MIT）和Stockfish 11。自由软件，GPLv3。
 Suit la langue de la console	跟随主机语言
 Choisie dans l'application	在应用中选择
-Sons	声音
-Coups, prises, échecs et fin de partie	走棋、吃子、将军和终局
 Notation des coups	记谱方式
 Exemple : {0}	示例：{0}
 Coordonnées	坐标
@@ -1867,3 +1865,23 @@ Expert	专家
 Maître	大师
 Dernière version	最新版本
 Renoncer	放弃
+Crédits	致谢
+Les auteurs et les licences	作者与许可证
+Voir	查看
+Merci	谢谢
+Par lucarchives	作者 lucarchives
+Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	链接与完整许可证：见安装包和GitHub上的THIRD_PARTY_NOTICES文件。
+Par DanyBOMB : règles, Lichess, skins et audio	DanyBOMB：规则、Lichess、皮肤和音频
+Par les auteurs de Stockfish : le moteur des bots, modifié	Stockfish作者：机器人的引擎，有修改
+Les pièces, sauf les chats, d'après des images de Wikipédia	除猫以外的棋子，基于维基百科的图片
+Les problèmes et les noms des ouvertures	习题与开局名称
+Les polices de caractères	字体
+Le pion est une marque de Chess.com, LLC	兵形标志是Chess.com, LLC的商标
+Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.	非官方项目，与Nintendo、Chess.com或Lichess无关。
+Effets sonores	音效
+Les pièces, les menus et la voix des chats	棋子、菜单和猫的叫声
+Musique	音乐
+La valse des menus	菜单中的圆舞曲
+Coupé	关闭
+Voix des chats	猫的叫声
+Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz 等

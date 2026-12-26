@@ -82,7 +82,7 @@ Un petit avantage de plus.	Noch ein kleiner Vorteil.
 Les petits avantages s'additionnent.	Kleine Vorteile summieren sich.
 Ton plan était meilleur.	Dein Plan war besser.
 L'attaquant	Der Angreifer
-Roques opposés, pions lancés, sacrifices : tout pour atteindre votre roi. Échangez les dames si possible.	Entgegengesetzte Rochaden, Bauernsturm, Opfer: alles, um Ihren König zu erreichen. Tauschen Sie möglichst die Damen.
+Roques opposés, pions lancés, sacrifices : tout pour atteindre votre roi. Échangez les dames si possible.	Entgegengesetzte Rochaden, Bauernsturm, Opfer: alles gegen Ihren König. Tauschen Sie möglichst die Damen.
 Ton roi ferait mieux de courir.	Dein König sollte lieber rennen.
 La brèche s'ouvre !	Die Bresche öffnet sich!
 Échec ! Et ce n'est que le début.	Schach! Und das ist erst der Anfang.
@@ -903,7 +903,7 @@ On gagne de l'espace et on menace une fourchette en b4.	Wir gewinnen Raum und dr
 Fou en e7, roque, puis poussez f5 pour attaquer le centre blanc.	Läufer nach e7, Rochade, dann f5, um das weiße Zentrum anzugreifen.
 Le cavalier blanc rêve de la case d5 : ne le laissez pas s'y installer sans pouvoir l'échanger.	Der weiße Springer träumt vom Feld d5: Lassen Sie ihn dort nicht stehen, ohne ihn tauschen zu können.
 Paul Morphy	Paul Morphy
-Le génie américain du XIXe siècle. Il adorait les gambits et les attaques rapides, dont le gambit Evans.	Das amerikanische Genie des 19. Jahrhunderts. Er liebte Gambits und schnelle Angriffe, auch das Evans-Gambit.
+Le génie américain du XIXe siècle. Il adorait les gambits et les attaques rapides, dont le gambit Evans.	Amerikas Genie des 19. Jahrhunderts. Er liebte Gambits und schnelle Angriffe, auch das Evans-Gambit.
 Alexandre Alekhine	Alexander Aljechin
 Champion du monde dès 1927. Il a joué cette défense en 1921, et elle porte son nom depuis.	Weltmeister ab 1927. Er spielte diese Verteidigung 1921, seitdem trägt sie seinen Namen.
 Mikhaïl Tal	Michail Tal
@@ -1723,8 +1723,6 @@ Automatique	Automatisch
 Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Version {0}, von lucarchives. Nach Chess NX von DanyBOMB (MIT) und Stockfish 11. Freie Software, GPLv3.
 Suit la langue de la console	Folgt der Sprache der Konsole
 Choisie dans l'application	In der App gewählt
-Sons	Ton
-Coups, prises, échecs et fin de partie	Züge, Schlagen, Schach und Partieende
 Notation des coups	Zugnotation
 Exemple : {0}	Beispiel: {0}
 Coordonnées	Koordinaten
@@ -1867,3 +1865,23 @@ Expert	Experte
 Maître	Meister
 Dernière version	Neueste Version
 Renoncer	Aufgeben
+Crédits	Mitwirkende
+Les auteurs et les licences	Autoren und Lizenzen
+Voir	Ansehen
+Merci	Danke
+Par lucarchives	Von lucarchives
+Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Links und vollständige Lizenzen: Datei THIRD_PARTY_NOTICES, im Paket und auf GitHub.
+Par DanyBOMB : règles, Lichess, skins et audio	Von DanyBOMB: Regeln, Lichess, Skins und Audio
+Par les auteurs de Stockfish : le moteur des bots, modifié	Von den Stockfish-Autoren: die Engine der Bots, angepasst
+Les pièces, sauf les chats, d'après des images de Wikipédia	Die Figuren außer den Katzen, nach Bildern von Wikipedia
+Les problèmes et les noms des ouvertures	Die Aufgaben und die Namen der Eröffnungen
+Les polices de caractères	Die Schriftarten
+Le pion est une marque de Chess.com, LLC	Der Bauer ist eine Marke von Chess.com, LLC
+Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.	Inoffizielles Projekt, ohne Verbindung zu Nintendo, Chess.com oder Lichess.
+Effets sonores	Soundeffekte
+Les pièces, les menus et la voix des chats	Figuren, Menüs und Katzenstimmen
+Musique	Musik
+La valse des menus	Der Walzer in den Menüs
+Coupé	Aus
+Voix des chats	Katzenstimmen
+Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz und anderen

@@ -1723,8 +1723,6 @@ Automatique	Automatic
 Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Version {0}, by lucarchives. Based on Chess NX by DanyBOMB (MIT) and Stockfish 11. Free software, GPLv3.
 Suit la langue de la console	Follows the console language
 Choisie dans l'application	Chosen in the app
-Sons	Sound
-Coups, prises, échecs et fin de partie	Moves, captures, checks and end of game
 Notation des coups	Move notation
 Exemple : {0}	Example: {0}
 Coordonnées	Coordinates
@@ -1867,3 +1865,23 @@ Expert	Expert
 Maître	Master
 Dernière version	Latest version
 Renoncer	Give up
+Crédits	Credits
+Les auteurs et les licences	Authors and licenses
+Voir	View
+Merci	Thanks
+Par lucarchives	By lucarchives
+Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Links and full licenses: THIRD_PARTY_NOTICES file, in the package and on GitHub.
+Par DanyBOMB : règles, Lichess, skins et audio	By DanyBOMB: rules, Lichess, skins and audio
+Par les auteurs de Stockfish : le moteur des bots, modifié	By the Stockfish authors: the bots' engine, modified
+Les pièces, sauf les chats, d'après des images de Wikipédia	The pieces, except the cats, based on Wikipedia images
+Les problèmes et les noms des ouvertures	The puzzles and the opening names
+Les polices de caractères	The fonts
+Le pion est une marque de Chess.com, LLC	The pawn is a trademark of Chess.com, LLC
+Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.	Unofficial project, not affiliated with Nintendo, Chess.com or Lichess.
+Effets sonores	Sound effects
+Les pièces, les menus et la voix des chats	Pieces, menus and cat voices
+Musique	Music
+La valse des menus	The menu waltz
+Coupé	Off
+Voix des chats	Cat voices
+Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz and others

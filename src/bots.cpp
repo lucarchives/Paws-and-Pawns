@@ -188,6 +188,13 @@ constexpr Strength Strengths[4] = {{3, 5000, 84, 6}, {5, 16000, 62, 8}, {8, 6000
 std::string playerKey(const std::string& player, int level) { return player + "@" + std::to_string(level); }
 bool isPlayerKey(const std::string& key) { return key.find('@') != std::string::npos; }
 
+std::string voiceOf(const std::string& key) {
+    if (!isPlayerKey(key)) return "v-" + std::string(botByKey(key).key);
+    const std::string player = key.substr(0, key.find('@'));
+    for (const FamousPlayer& known : famousPlayers()) if (player == known.key) return std::string("v-") + known.voice;
+    return "v-" + std::string(bots().front().key);
+}
+
 std::size_t beatenCount(const std::set<std::string>& beaten) {
     return static_cast<std::size_t>(std::count_if(beaten.begin(), beaten.end(), [](const std::string& key) { return !isPlayerKey(key); }));
 }

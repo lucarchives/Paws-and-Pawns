@@ -8,15 +8,24 @@
 #include <cmath>
 
 int Focus::update(App& app, const Input& input) {
-    if (input.direction()) id = app.navigate(id, input.action);
+    if (input.direction()) {
+        const int before = id;
+        id = app.navigate(id, input.action);
+        if (id != before) app.audio.play("cran");
+    }
     if (input.pressed || input.tapped) {
         const int touched = app.hit(input.x, input.y);
         if (touched >= 0) {
             id = touched;
-            if (input.tapped) return id;
+            if (input.tapped) {
+                app.audio.play("valide");
+                return id;
+            }
         }
     }
-    return input.action == Action::Confirm ? id : -1;
+    if (input.action != Action::Confirm) return -1;
+    app.audio.play("valide");
+    return id;
 }
 
 SDL_Rect ScrollList::item(int index) const {
@@ -35,13 +44,15 @@ void ScrollList::ensureVisible(int count) {
     offset = std::clamp(offset, 0.0F, std::max(0.0F, static_cast<float>(count * itemHeight - 8 - view.h)));
 }
 
-int ScrollList::update(App&, const Input& input, int count, bool keys) {
+int ScrollList::update(App& app, const Input& input, int count, bool keys) {
     if (count == 0) return -1;
     focus = std::clamp(focus, 0, count - 1);
     const SDL_Point point{input.x, input.y};
     const bool inside = SDL_PointInRect(&point, &view);
     if (keys && (input.action == Action::Up || input.action == Action::Down)) {
+        const int before = focus;
         focus = std::clamp(focus + (input.action == Action::Up ? -1 : 1), 0, count - 1);
+        if (focus != before) app.audio.play("cran");
         ensureVisible(count);
     }
     if (inside && (input.dragY != 0 || input.wheel != 0)) {
@@ -389,6 +400,7 @@ void strip(App& app, int y, const std::string& line1, const std::string& line2, 
 }
 
 void waiting(App& app, const std::string& headline, double part) {
+    if (app.top() != nullptr) app.top()->quiet = true;  // l'échiquier vient juste après
     const Theme& t = app.theme();
     constexpr float Bend = 0.16F, Margin = 70, Step = (1200 - 2 * Margin) / 10;
     const SDL_Color ink = tile(app, {0, 0, ScreenWidth, ScreenHeight}, t.deep);
@@ -403,6 +415,12 @@ void waiting(App& app, const std::string& headline, double part) {
     }
     app.gfx.middle(percent(static_cast<int>(part * 100)), ScreenWidth / 2, 622, 60, t.accent, Align::Center);
     hints(app, {40, 675, 1200, 28}, {{Action::Back, "Arrêter"}}, ink);
+}
+
+void lastSeconds(App& app, long left, int& second) {
+    const int now = left > 0 && left < 10000 ? static_cast<int>(left / 1000) : -1;
+    if (now >= 0 && now != second) app.audio.play("croque");
+    second = now;
 }
 
 void minusTag(App& app, const SDL_Rect& rect, const std::string& label, int level, SDL_Color ground) {
@@ -465,8 +483,10 @@ bool SortPanel::update(App& app, const Input& input) {
         if (id >= SortZone && id < SortZone + 6) chosen = focus = id - SortZone;
         else if (id != SortZone + 9) open = false;
     }
-    if (input.action == Action::Up) focus = (focus + 5) % 6;
-    if (input.action == Action::Down) focus = (focus + 1) % 6;
+    if (input.action == Action::Up || input.action == Action::Down) {
+        focus = (focus + (input.action == Action::Up ? 5 : 1)) % 6;
+        app.audio.play("cran");
+    }
     if (input.action == Action::Confirm) chosen = focus;
     if (input.action == Action::Back || input.action == Action::Minus) open = false;
     if (chosen < 0) return true;
@@ -474,8 +494,10 @@ bool SortPanel::update(App& app, const Input& input) {
     if (chosen < 3) {
         s.sorting = chosen;
         open = false;
+        app.audio.play("valide");
     } else {
         s.shownLevels[chosen - 3] = !s.shownLevels[chosen - 3];
+        app.toggled(s.shownLevels[chosen - 3]);
         // Tout cacher n'aurait pas de sens.
         if (std::none_of(s.shownLevels.begin(), s.shownLevels.end(), [](bool on) { return on; })) s.shownLevels.fill(true);
     }

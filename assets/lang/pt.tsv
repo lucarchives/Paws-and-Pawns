@@ -1723,8 +1723,6 @@ Automatique	Automático
 Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Versão {0}, por lucarchives. A partir de Chess NX de DanyBOMB (MIT) e Stockfish 11. Software livre, GPLv3.
 Suit la langue de la console	Segue o idioma da consola
 Choisie dans l'application	Escolhido na aplicação
-Sons	Som
-Coups, prises, échecs et fin de partie	Lances, capturas, xeques e fim de partida
 Notation des coups	Notação dos lances
 Exemple : {0}	Exemplo: {0}
 Coordonnées	Coordenadas
@@ -1867,3 +1865,23 @@ Expert	Especialista
 Maître	Mestre
 Dernière version	Última versão
 Renoncer	Desistir
+Crédits	Créditos
+Les auteurs et les licences	Autores e licenças
+Voir	Ver
+Merci	Obrigado
+Par lucarchives	Por lucarchives
+Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Ligações e licenças completas: ficheiro THIRD_PARTY_NOTICES, no pacote e no GitHub.
+Par DanyBOMB : règles, Lichess, skins et audio	Por DanyBOMB: regras, Lichess, skins e áudio
+Par les auteurs de Stockfish : le moteur des bots, modifié	Pelos autores do Stockfish: o motor dos bots, modificado
+Les pièces, sauf les chats, d'après des images de Wikipédia	As peças, exceto os gatos, a partir de imagens da Wikipédia
+Les problèmes et les noms des ouvertures	Os problemas e os nomes das aberturas
+Les polices de caractères	Os tipos de letra
+Le pion est une marque de Chess.com, LLC	O peão é uma marca da Chess.com, LLC
+Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.	Projeto não oficial, sem ligação à Nintendo, ao Chess.com ou ao Lichess.
+Effets sonores	Efeitos sonoros
+Les pièces, les menus et la voix des chats	Peças, menus e vozes dos gatos
+Musique	Música
+La valse des menus	A valsa dos menus
+Coupé	Desligado
+Voix des chats	Vozes dos gatos
+Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz e outros

@@ -182,6 +182,11 @@ void Online::archive(App& app) const {
     app.history.add(std::move(kept));
 }
 
+void Online::soundEnd(App& app) const {
+    const bool white = game.side == chess::Color::White;
+    app.audio.play(game.winner.empty() ? "nulle" : (game.winner == "white") == white ? "victoire" : "defaite", 1, 1, 500);
+}
+
 void Online::leave(App& app) {
     app.lichess->setActiveGame({});
     game = OnlineGame{};
@@ -207,6 +212,7 @@ void Online::process(App& app) {
             case EventType::ChallengeChanged:
                 notice = event.message;
                 app.toast(event.message);
+                app.audio.play("message");
                 break;
             case EventType::OperationSucceeded:
                 break;
@@ -232,6 +238,7 @@ void Online::process(App& app) {
                 } else {
                     app.lichess->setActiveGame({});
                     app.toast(say("Partie Lichess en cours contre {0}", {listed.opponent}));
+                    app.audio.play("message");
                 }
                 break;
             }
@@ -253,7 +260,7 @@ void Online::process(App& app) {
                     }
                     game.finished = true;
                     archive(app);
-                    app.audio.play(AudioCue::GameEnd);
+                    soundEnd(app);
                     break;
                 }
                 if (event.id != game.id) break;
@@ -272,9 +279,12 @@ void Online::process(App& app) {
                 if (!game.sync(json, full, app.now(), error)) app.toast(error);
                 if (game.finished && !wasFinished) {
                     archive(app);
-                    app.audio.play(AudioCue::GameEnd);
+                    soundEnd(app);
                 }
-                if (game.opponentOffersDraw && !wasOffered) app.toast("L'adversaire propose la nulle (X pour répondre)");
+                if (game.opponentOffersDraw && !wasOffered) {
+                    app.toast("L'adversaire propose la nulle (X pour répondre)");
+                    app.audio.play("message");
+                }
                 break;
             }
             case EventType::OpponentGone:

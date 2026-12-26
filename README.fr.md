@@ -74,6 +74,15 @@ Chaque chat garde le repère de sa pièce : croix, couronne, créneaux, mitre, c
 ![Entraînement, historique et parties célèbres](apercu/08-progresser.png)
 ![Finir et revoir une partie](apercu/09-bilan.png)
 
+### Écouter
+
+- **Une voix par bot**, tirée d'enregistrements de vrais chats. Votre adversaire vous salue, ricane quand il gagne une
+  pièce, et paraît surpris ou déçu quand la partie tourne mal pour lui. Les grands joueurs empruntent ces voix.
+- **Une valse dans les menus**, et pas de musique pendant une partie ou un exercice.
+- **Deux volumes séparés** pour les effets sonores et la musique.
+
+![Réglages avec les deux volumes, et crédits](apercu/11-reglages.png)
+
 ### Dans votre langue, à vos couleurs
 
 L'application existe en **13 langues** et suit celle de la console. Elle propose neuf thèmes de couleur, dont Clair et
@@ -158,7 +167,9 @@ corrections de personnes dont c'est la langue sont les bienvenues. Chaque langue
 Créé par **lucarchives**. Paws and Pawns est basé
 sur [Chess NX v2](https://github.com/DanyBOMB/Chess-NX) de DanyBOMB (MIT). L'application utilise aussi
 [Stockfish](https://github.com/official-stockfish/Stockfish) et les problèmes et ouvertures de
-[Lichess](https://database.lichess.org/). Images, polices et données ont leurs propres licences, listées dans
+[Lichess](https://database.lichess.org/). Les voix des chats sont des enregistrements de
+[Wikimedia Commons](https://commons.wikimedia.org/), par Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et
+d'autres. Images, sons, polices et données ont leurs propres licences, listées dans
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
 
 Paws and Pawns est un logiciel libre sous [GPLv3](COPYING). Si vous partagez le `.nro`, partagez aussi son code source.

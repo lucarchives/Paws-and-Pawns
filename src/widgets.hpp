@@ -156,6 +156,7 @@ void corner(App& app, int x, int y, const std::string& large, const std::string&
 void clockTag(App& app, const SDL_Rect& rect, const PlayerInfo& player);
 // Pièces prises par side, et son avance matérielle.
 void captures(App& app, int x, int y, int width, chess::Color side, const chess::Position& position);
+void lastSeconds(App& app, long left, int& second);  // une bouchée par seconde, sous dix secondes
 SDL_Color groundOf(const App& app, const std::string& bot);  // ambre, ou rose derrière un pelage roux
 // Le jugement d'un coup : son chat, son mot, sa couleur.
 void verdict(App& app, const SDL_Rect& rect, Quality quality);

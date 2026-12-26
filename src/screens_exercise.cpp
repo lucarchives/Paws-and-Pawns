@@ -360,6 +360,10 @@ private:
         app.settings.setLevelStars(level, stars);
         app.settings.save();
         const std::string score = say("{0} du premier coup sur 5.", {plural(firstTry, "problème trouvé", "problèmes trouvés")}) + " ";
+        // Une note par étoile, de plus en plus haute.
+        static constexpr float notes[3] = {1, 1.26F, 1.498F};
+        for (int i = 0; i < stars; ++i) app.audio.play("etoile", 1, notes[i], 150 + i * 260);
+        app.audio.play(stars == 0 ? "nulle" : "niveau", 1, 1, 200 + stars * 260);
         if (stars == 0) {
             return app.ask("Niveau à refaire", score + tr("Il en faut 3 pour passer au suivant."), {"Réessayer", "Retour au parcours"}, [&app, level](int choice) {
                 if (choice == 0) app.replace(makeLevelScreen(level));
@@ -414,14 +418,16 @@ private:
                 wrongAt_ = app.now();
                 board_.cancel();
                 board_.reject(move.to);
-                app.audio.play(AudioCue::Notify);
+                app.audio.play("faux");
                 return score(app, false);
             }
             puzzle_.moves.resize(record_.size());
             puzzle_.moves.push_back(move);
         }
         advance(app);
-        if (done()) score(app, true);
+        if (!done()) return;
+        score(app, true);
+        app.audio.play("juste", 1, 1, 260);
     }
 
     void help(App& app) {
@@ -431,6 +437,7 @@ private:
         score(app, false);
         if (++helpStep_ == 1) {
             board_.hint = expected.from;
+            app.audio.play("indice");
         } else {
             advance(app);
             if (done()) score(app, true);

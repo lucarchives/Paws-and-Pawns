@@ -144,6 +144,7 @@ private:
         if (input.action == Action::X) {
             board_.hint = moves_[record_.size()].from;
             missed_ = true;
+            app.audio.play("indice");
             return;
         }
         if (input.action == Action::Minus) {
@@ -157,13 +158,14 @@ private:
         missed_ = true;
         wrongAt_ = app.now();
         board_.reject(move->to);
-        app.audio.play(AudioCue::Notify);
+        app.audio.play("faux");
         if (++tries_ >= 2) board_.hint = moves_[record_.size()].from;
     }
 
     void answered(App& app) {
         ++done_;
         found_ += !missed_;
+        if (!missed_) app.audio.play("juste", 0.7F, 1, 200);
         missed_ = false;
         tries_ = 0;
         board_.cancel();
@@ -188,6 +190,7 @@ private:
         if (percent <= before) return;
         app.settings.famousBest[game_.player] = percent;
         app.settings.save();
+        app.audio.play("niveau", 1, 1, 400);
         if (before >= 0) app.toast("Nouveau record !");
     }
 

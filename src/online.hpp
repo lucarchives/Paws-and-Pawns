@@ -46,6 +46,7 @@ public:
     void open(App& app, const std::string& id);
     void leave(App& app);
     void archive(App& app) const;  // range la partie finie dans l'historique
+    void soundEnd(App& app) const;
 
     OnlineGame game;
     std::vector<Listed> games;

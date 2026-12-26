@@ -75,6 +75,15 @@ Cada gato conserva la señal de su pieza: cruz, corona, almenas, mitra, cuerpo s
 ![Entrenamiento, historial y partidas célebres](apercu/08-progresser.png)
 ![Terminar y analizar una partida](apercu/09-bilan.png)
 
+### Escuchar
+
+- **Una voz para cada bot**, hecha con grabaciones de gatos de verdad. Tu rival te saluda, se ríe por lo bajo cuando gana
+  una pieza y suena sorprendido o decepcionado cuando las cosas le van mal. Los jugadores famosos toman prestadas estas voces.
+- **Un vals en los menús**, y sin música durante una partida o un ejercicio.
+- **Dos volúmenes separados** para los efectos de sonido y la música.
+
+![Ajustes con los dos volúmenes, y créditos](apercu/11-reglages.png)
+
 ### En tu idioma, con tus colores
 
 La aplicación está disponible en **13 idiomas** y sigue el de la consola. Ofrece nueve temas de color, entre ellos Claro y
@@ -157,7 +166,9 @@ tabulación y su traducción. `python3 tools/textes.py verifie` indica lo que fa
 Creado por **lucarchives**. Paws and Pawns se basa
 en [Chess NX v2](https://github.com/DanyBOMB/Chess-NX) de DanyBOMB (MIT). También utiliza
 [Stockfish](https://github.com/official-stockfish/Stockfish) y los problemas y aperturas de
-[Lichess](https://database.lichess.org/). Las imágenes, las fuentes y los datos tienen sus propias licencias, indicadas en
+[Lichess](https://database.lichess.org/). Las voces de los gatos son grabaciones de
+[Wikimedia Commons](https://commons.wikimedia.org/), de Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz y
+otros autores. Las imágenes, los sonidos, las fuentes y los datos tienen sus propias licencias, indicadas en
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
 
 Paws and Pawns es software libre bajo la [GPLv3](COPYING). Si compartes el `.nro`, comparte también su código fuente.

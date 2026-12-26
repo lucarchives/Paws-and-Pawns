@@ -138,7 +138,7 @@ public:
         if (finished()) {
             if (touched || input.action == Action::Confirm) return next(app);
         } else {
-            if (input.action == Action::X) help();
+            if (input.action == Action::X) help(app);
             exercise(app, input);
         }
         board_.show(app, record_);
@@ -212,11 +212,12 @@ private:
         return moves;
     }
 
-    void help() {
+    void help(App& app) {
         if (played_ % 2 == 1) return;
         const chess::Move move = expected().front();
         if (board_.hint >= 0) board_.arrow = move;
         board_.hint = move.from;
+        app.audio.play("indice");
     }
 
     void play(App& app, const chess::Move& move) {
@@ -228,7 +229,9 @@ private:
         board_.marked.clear();
         board_.wrong = -1;
         wrong_ = false;
-        if (finished()) solved_[step_] = true;
+        if (!finished()) return;
+        solved_[step_] = true;
+        app.audio.play("juste", 1, 1, 260);
     }
 
     void exercise(App& app, const Input& input) {
@@ -251,7 +254,7 @@ private:
         wrong_ = true;
         turnAt_ = app.now();
         board_.reject(move->to);
-        app.audio.play(AudioCue::Notify);
+        app.audio.play("faux");
     }
 
     void next(App& app) {
@@ -263,6 +266,7 @@ private:
         }
         app.settings.coursesDone.insert(course_.key);
         app.settings.save();
+        app.audio.play("niveau", 1, 1, 150);
         const Course* following = courseAt(indexOf(course_) + 1);
         if (following == nullptr) {
             app.toast("Leçon terminée. C'était la dernière !");
