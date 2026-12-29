@@ -18,7 +18,9 @@ de partidas, todo sin conexión. Chess.com y Lichess necesitan Wi-Fi.
 
 > [!IMPORTANT]
 > **Paws and Pawns está en desarrollo y todavía no hay ninguna versión publicada.** Las capturas muestran la
-> interfaz en inglés. Ya puedes [compilar la aplicación](#compilación) por tu cuenta.
+> interfaz en inglés. Ya puedes [compilar la aplicación](#compilación) por tu cuenta. Las últimas novedades (sesión del
+> día, habilidades, logros, finales, ratones y aviso antes de un error grave) aún no están en el código fuente: llegarán
+> con la próxima actualización.
 
 ## Los gatos
 
@@ -55,24 +57,34 @@ Cada gato conserva la señal de su pieza: cruz, corona, almenas, mitra, cuerpo s
 
 - **36 lecciones de aperturas**, con sus variantes dentro de cada apertura. Durante una lección también puedes jugar las
   otras respuestas del rival y ver adónde llevan.
-- **24 lecciones interactivas**, de las bases a los finales, y 16 partidas célebres comentadas.
+- **30 lecciones interactivas**, de las bases a los finales, y 16 partidas célebres comentadas. Las seis primeras
+  enseñan a mover cada pieza, atrapando ratones.
+- **8 finales contra Stockfish**: para ganarlos, o para aguantar hasta las tablas.
 - **Problemas**: 100 niveles y 4676 posiciones sin conexión, además de los problemas de Lichess por tema.
+  Si te equivocas, el gato juega la respuesta que castiga tu jugada, y el problema vuelve al día siguiente.
 - **Orden por dificultad**, indicada por tres gatos que crecen.
 - **Entrenamiento en directo**: jugadas posibles, amenazas, mejores jugadas y jugadas anticipadas; cada ayuda se puede
   desactivar.
 
 ![Aperturas y variantes](apercu/06-ouvertures.png)
-![Lecciones, problemas y dificultad](apercu/07-apprendre.png)
+![Lecciones, ratones que atrapar, finales y problemas](apercu/07-apprendre.png)
 
 ### Progresar
 
+- **Sesión del día**: unos minutos con tus errores, una apertura, problemas y una lección o un final.
+- **12 habilidades**, como la horquilla, la clavada o el enroque, que suben de nivel cuando las usas en tus partidas y
+  problemas. La aplicación también muestra los temas que más fallas.
+- **12 logros** con ocho grados, de Gatito a León. Los últimos conseguidos aparecen en tu perfil.
+- **Aviso antes de un error grave** en el entrenamiento: cuando una jugada pierde mucho, el gato te deja deshacerla. Se
+  puede desactivar.
 - **Análisis completo** calculado en la consola: jugadas brillantes, errores, ocasiones perdidas, errores graves,
   precisión y mejor jugada.
 - **Mis errores**: los fallos de tus partidas se convierten en problemas, que vuelven hasta que los comprendas.
 - **Perfil e historial**: Elo estimado, mejores aperturas, resultados contra cada bot y exportación PGN.
 - **Perfiles de Chess.com**: puntuaciones y archivos de cada mes, con el análisis de la partida que elijas.
 
-![Entrenamiento, historial y partidas célebres](apercu/08-progresser.png)
+![Sesión del día, errores, aviso, entrenamiento e historial](apercu/08-progresser.png)
+![Habilidades, temas por mejorar y logros](apercu/12-competences.png)
 ![Terminar y analizar una partida](apercu/09-bilan.png)
 
 ### Escuchar
@@ -87,7 +99,7 @@ Cada gato conserva la señal de su pieza: cruz, corona, almenas, mitra, cuerpo s
 ### En tu idioma, con tus colores
 
 La aplicación está disponible en **13 idiomas** y sigue el de la consola. Ofrece nueve temas de color, entre ellos Claro y
-OLED.
+OLED. Además de los gatos, puedes elegir ratones, gatos contra ratones o piezas clásicas.
 
 ![Temas OLED y Claro](apercu/10-themes.png)
 

@@ -18,7 +18,9 @@ ouvertures, problèmes et bilan de partie, le tout hors ligne. Chess.com et Lich
 
 > [!IMPORTANT]
 > **Paws and Pawns est en développement et n'a pas encore de version publiée.** Vous pouvez déjà
-> [compiler l'application](#compilation) vous-même. Les captures montrent l'interface en anglais.
+> [compiler l'application](#compilation) vous-même. Les captures montrent l'interface en anglais. Les dernières
+> nouveautés (séance du jour, compétences, succès, finales, souris et avertissement avant une gaffe) ne sont pas encore
+> dans le code source : elles arrivent avec la prochaine mise à jour.
 
 ## Les chats
 
@@ -55,23 +57,33 @@ Chaque chat garde le repère de sa pièce : croix, couronne, créneaux, mitre, c
 
 - **36 leçons d'ouvertures**, avec leurs variantes rangées dans chaque ouverture. Pendant une leçon, vous pouvez
   aussi jouer les autres réponses de l'adversaire et voir où elles mènent.
-- **24 leçons interactives**, des bases aux finales, et 16 parties célèbres commentées.
+- **30 leçons interactives**, des bases aux finales, et 16 parties célèbres commentées. Les six premières apprennent
+  à déplacer chaque pièce, en attrapant des souris.
+- **8 finales contre Stockfish** : à gagner, ou à tenir jusqu'à la nulle.
 - **Problèmes** : 100 niveaux et 4 676 positions hors ligne, plus les problèmes Lichess par thème.
+  Si vous vous trompez, le chat joue la réponse qui punit votre coup, et le problème revient le lendemain.
 - **Tri par difficulté**, montrée par trois chats qui grandissent.
 - **Entraînement en direct** : coups possibles, menaces, meilleurs coups et coups anticipés, chacun désactivable.
 
 ![Ouvertures et variantes](apercu/06-ouvertures.png)
-![Leçons, problèmes et difficulté](apercu/07-apprendre.png)
+![Leçons, souris à attraper, finales et problèmes](apercu/07-apprendre.png)
 
 ### Progresser
 
+- **Séance du jour** : quelques minutes avec vos erreurs, une ouverture, des problèmes et une leçon ou une finale.
+- **12 compétences**, comme la fourchette, le clouage ou le roque, qui montent de niveau quand vous les utilisez en
+  partie et en problème. L'application montre aussi les thèmes que vous ratez le plus.
+- **12 succès** à huit grades, de Chaton à Lion. Les derniers gagnés s'affichent sur votre profil.
+- **Avertissement avant une gaffe** à l'entraînement : quand un coup perd beaucoup, le chat vous laisse l'annuler. Il se
+  désactive.
 - **Bilan complet** calculé sur la console : coups brillants, erreurs, occasions manquées, gaffes, précision et
   meilleur coup.
 - **Mes erreurs** : les fautes de vos parties deviennent des problèmes, qui reviennent jusqu'à être compris.
 - **Profil et historique** : Elo estimé, meilleures ouvertures, résultats contre chaque bot et export PGN.
 - **Profils Chess.com** : classements et archives mensuelles, avec le bilan de la partie choisie.
 
-![Entraînement, historique et parties célèbres](apercu/08-progresser.png)
+![Séance du jour, erreurs, avertissement, entraînement et historique](apercu/08-progresser.png)
+![Compétences, thèmes à travailler et succès](apercu/12-competences.png)
 ![Finir et revoir une partie](apercu/09-bilan.png)
 
 ### Écouter
@@ -86,7 +98,7 @@ Chaque chat garde le repère de sa pièce : croix, couronne, créneaux, mitre, c
 ### Dans votre langue, à vos couleurs
 
 L'application existe en **13 langues** et suit celle de la console. Elle propose neuf thèmes de couleur, dont Clair et
-OLED.
+OLED. En plus des chats, vous pouvez choisir des souris, chats contre souris ou des pièces classiques.
 
 ![Thèmes OLED et Clair](apercu/10-themes.png)
 

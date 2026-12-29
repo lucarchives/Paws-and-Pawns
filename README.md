@@ -18,7 +18,8 @@ full game reviews, all offline. Chess.com and Lichess features need Wi-Fi.
 
 > [!IMPORTANT]
 > **Paws and Pawns is in development and there is no release yet.** You can already
-> [build the app](#build) yourself.
+> [build the app](#build) yourself. The newest features shown here (daily session, skills, achievements, endgames,
+> mice and blunder warning) are not in the source code yet: they will come with the next update.
 
 ## The cats
 
@@ -55,22 +56,31 @@ Each cat keeps the mark of its chess piece: cross, crown, battlements, mitre, se
 
 - **36 opening lessons**, with their variations inside each opening. During a lesson you can also play the
   opponent's other replies, and see where they lead.
-- **24 interactive lessons**, from the basics to endgames, and 16 famous games with comments.
+- **30 interactive lessons**, from the basics to endgames, and 16 famous games with comments. The first six teach how
+  each piece moves, by catching mice.
+- **8 endgames against Stockfish**: win them, or hold the draw, to the last move.
 - **Puzzles**: 100 levels and 4,676 offline positions, plus Lichess puzzles by theme.
+  When you go wrong, the cat plays the reply that refutes your move, and the puzzle comes back the next day.
 - **Sort by difficulty**, shown by three cats that grow up.
 - **Live training**: legal moves, threats, best moves and premoves, each of which can be switched off.
 
 ![Openings and variations](apercu/06-ouvertures.png)
-![Lessons, puzzles and difficulty](apercu/07-apprendre.png)
+![Lessons, mice to catch, endgames and puzzles](apercu/07-apprendre.png)
 
 ### Improve
 
+- **Daily session**: a few minutes that mix your mistakes, an opening, puzzles and a lesson or an endgame.
+- **12 skills**, such as the fork, the pin or castling, that level up when you use them in your games and puzzles.
+  The app also shows the themes you miss most.
+- **12 achievements** with eight grades, from Kitten to Lion. The latest ones appear on your profile.
+- **Blunder warning** in training: when a move loses a lot, the cat lets you take it back. You can switch it off.
 - **Full game review** on the console: brilliant moves, mistakes, missed chances, blunders, accuracy and best move.
 - **My mistakes**: the errors of your games become puzzles, which come back until you have understood them.
 - **Profile and history**: estimated Elo, best openings, results against each bot, and PGN export.
 - **Chess.com profiles**: ratings and monthly archives, with a review of any game.
 
-![Training, history and famous games](apercu/08-progresser.png)
+![Daily session, mistakes, blunder warning, training and history](apercu/08-progresser.png)
+![Skills, themes to improve and achievements](apercu/12-competences.png)
 ![Finishing and reviewing a game](apercu/09-bilan.png)
 
 ### Listen
@@ -85,7 +95,7 @@ Each cat keeps the mark of its chess piece: cross, crown, battlements, mitre, se
 ### In your language, in your colours
 
 The app is available in **13 languages** and follows the console language. It offers nine colour themes, including
-Light and OLED black.
+Light and OLED black. Besides the cats, you can choose mice, cats against mice, or classic pieces.
 
 ![OLED and Light themes](apercu/10-themes.png)
 
