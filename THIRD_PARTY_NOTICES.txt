@@ -1,0 +1,64 @@
+Paws and Pawns reprend et modifie du code de Chess NX v2 (DanyBOMB), licence MIT :
+règles, client Lichess, lecture JSON, skins et audio.
+https://github.com/DanyBOMB/Chess-NX
+
+Stockfish 11 (third_party/stockfish), par les auteurs cités dans AUTHORS, GPLv3 (Copying.txt).
+Modifié en décembre 2026 pour Paws and Pawns ; les changements sont commentés « Paws and Pawns » dans le code.
+https://github.com/official-stockfish/Stockfish/tree/sf_11
+
+Pièces d'échecs (assets/images/pieces) :
+Green Chess, d'après des images de Wikipédia, CC BY-SA 3.0. Le jeu d'origine est dans
+tools/classique ; dans l'application, ses pièces noires ont reçu un contour clair (décembre 2026). Les neuf
+autres en sont dérivés par tools/make_art.py et restent sous CC BY-SA 3.0.
+https://greenchess.net/info.php?item=downloads
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Police Alumni Sans (assets/fonts) : SIL Open Font License 1.1, voir assets/fonts/OFL-AlumniSans.txt.
+https://github.com/googlefonts/alumni
+Police Onest (assets/fonts) : SIL Open Font License 1.1, voir assets/fonts/OFL-Onest.txt.
+https://github.com/googlefonts/onest
+
+Problèmes (assets/data/puzzles.txt) : extrait de la base Lichess, CC0.
+https://database.lichess.org/#puzzles
+
+Exercices « Lichess Practice » : non inclus, lus en ligne sur lichess.org ; ils
+appartiennent à leurs auteurs. https://lichess.org/practice
+
+Ouvertures (assets/data/openings.tsv) : lichess-org/chess-openings, CC0.
+https://github.com/lichess-org/chess-openings
+
+Pion de Chess.com (assets/images/menu/chesscom.png) : marque de Chess.com, LLC, qui n'est couverte
+ni par la GPL ni par une autre licence de ce projet. Repris sans modification du dessin, pour désigner
+l'accès à Chess.com. Source : https://www.chess.com/article/view/chess-com-brand-resources
+
+Chats, portraits, signes et pièces « Chats » (assets/dessins.txt), logo et icône : dessinés pour ce projet.
+Plateaux (assets/images/boards) : dessinés par tools/make_art.py pour ce projet.
+
+Sons (assets/audio) : la valse et les bruitages sont calculés par tools/sons pour ce projet. Les voix de chats
+sont de vrais enregistrements de Wikimedia Commons (tools/sons/voix), découpés, nettoyés, accordés et parfois
+raccourcis. Les sons tirés d'un enregistrement CC BY-SA restent sous cette licence.
+- « Felis silvestris catus meows », Tobias Puderer, CC BY-SA 3.0 : le chat de l'application (p1 à p5).
+  https://commons.wikimedia.org/wiki/File:Felis_silvestris_catus_meows.ogg
+- « Weibliche Britisch Kurzhaar will Futter C1277 MIAUEN », PantheraLeo1359531, CC BY 4.0 : Gaspard, Hugo, Malik,
+  Raphaël et Magnar (b2 à b5).
+  https://commons.wikimedia.org/wiki/File:Weibliche_Britisch_Kurzhaar_will_Futter_C1277_MIAUEN.wav
+- « Meow », Dan Crosby, CC BY-SA 3.0 : Zoé et Yuki (l1).
+  https://commons.wikimedia.org/wiki/File:Meow.ogg
+- « Gruñido gato (Chacha) », Luisalvaz, CC BY-SA 4.0 : le chat qui grogne (n1), prêt dans tools/sons mais
+  pas encore utilisé par l'application.
+  https://commons.wikimedia.org/wiki/File:Gru%C3%B1ido_gato_(Chacha).ogg
+- Domaine public ou CC0 : Heismark (h1 à h4, i1, i2, o1 à o3), freemaster2 (s1), Tsester (g1), Zabuhailo (feule),
+  Adam Cuerden et X! (ronron).
+https://creativecommons.org/licenses/by-sa/3.0/
+https://creativecommons.org/licenses/by-sa/4.0/
+https://creativecommons.org/licenses/by/4.0/
+
+Bibliothèques, non modifiées et liées à l'application : SDL2, SDL2_image et SDL2_ttf (licence zlib), FreeType
+(FreeType License), HarfBuzz (MIT), libpng, zlib et libcurl. La version Switch y ajoute libnx (ISC), Mesa et libdrm
+(MIT), libjpeg-turbo, libwebp (BSD) et bzip2. La version web y ajoute l'environnement d'Emscripten (MIT) ; le
+navigateur y remplace libcurl.
+https://www.libsdl.org/  https://github.com/switchbrew/libnx  https://emscripten.org/
+
+Le logo, l'icône et les sons de Chess NX ne sont pas repris, car leur licence n'est pas précisée.
+
+Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.
