@@ -87,9 +87,6 @@ void ScrollList::drawBar(App& app, int count, bool dark) const {
     app.gfx.fill({view.x + view.w + 8, y, 6, height}, dark ? app.theme().soft : app.theme().onBack);
 }
 
-// La ligne des coups a déjà ses deux flèches : « Reculer » et « Avancer » quittent la barre du bas.
-static bool steppable = false;
-
 void MoveList::drawRibbon(App& app, const GameRecord& record) {
     const Theme& t = app.theme();
     const int first = record.at(0).sideToMove == chess::Color::Black ? 1 : 0, y = view.y + view.h / 2, count = static_cast<int>(record.size());
@@ -97,15 +94,6 @@ void MoveList::drawRibbon(App& app, const GameRecord& record) {
         app.gfx.middle("Les coups s'afficheront ici", view.x + 12, y, 19, t.soft, Align::Left, Plain, view.w - 24);
         return;
     }
-    const SDL_Rect whole = view;
-    const int left = std::max(8, whole.x), right = std::min(ScreenWidth - 8, whole.x + whole.w);
-    back = {left, y - 22, 54, 44}, forth = {right - 54, y - 22, 54, 44};
-    for (const SDL_Rect& arrow : {back, forth}) {
-        const bool before = arrow.x == back.x, able = before ? record.view() > 0 : !record.atEnd();
-        tile(app, arrow, able ? t.raisedToo : t.deep);
-        chevron(app, arrow.x + arrow.w / 2.0F, static_cast<float>(y), 10, able ? t.onDeep : withAlpha(t.soft, 110), before);
-    }
-    view = {back.x + back.w + 4, whole.y, forth.x - back.x - back.w - 8, whole.h};  // les coups, entre les deux
     const Gfx::Clipped clipped(app.gfx, view);
     // Tout est mesuré d'abord : le coup affiché doit rester en vue.
     std::vector<std::pair<int, int>> spans;
@@ -149,8 +137,6 @@ void MoveList::drawRibbon(App& app, const GameRecord& record) {
 
 std::optional<std::size_t> MoveList::update(App&, const Input& input, const GameRecord& record) {
     const SDL_Point point{input.x, input.y - down};
-    if (ribbon && input.tapped && SDL_PointInRect(&point, &back) && record.view() > 0) return record.view() - 1;
-    if (ribbon && input.tapped && SDL_PointInRect(&point, &forth) && !record.atEnd()) return record.view() + 1;
     if (!SDL_PointInRect(&point, &view)) return std::nullopt;
     if (ribbon) {
         offset = std::max(0.0F, offset - input.dragX - input.wheel * 60);
@@ -172,9 +158,7 @@ void MoveList::draw(App& app, const GameRecord& record) {
     down = app.lowered();
     ribbon = tall() && view.h < 112;
     shown.clear();
-    back = forth = {};
     if (tall() && view.h < 44) return;
-    steppable = ribbon;
     if (ribbon) return drawRibbon(app, record);
     const int first = record.at(0).sideToMove == chess::Color::Black ? 1 : 0;
     const int rows = (static_cast<int>(record.size()) + first + 1) / 2;
@@ -919,42 +903,60 @@ void footer(App& app, const std::vector<Hint>& items, int x, int width) {
 
 void keys(App& app, const std::vector<Hint>& items, bool first) {
     const Theme& t = app.theme();
+    // « Reculer » et « Avancer » gardent leur place, à gauche : au doigt, on appuie plusieurs fois de suite au même endroit.
+    // Au dernier coup, « Avancer » reste là, éteint : rien d'autre ne vient se glisser sous le doigt.
+    std::vector<Hint> kept = items;
+    const std::string main = first && !items.empty() ? items.front().second : std::string{};
+    const auto named = [&](const char* name) { return std::find_if(kept.begin(), kept.end(), [&](const Hint& hint) { return hint.second == name; }); };
+    int steps = 0;
+    if (const auto back = named("Reculer"); back != kept.end()) {
+        steps = 2;
+        std::rotate(kept.begin(), back, back + 1);
+        if (const auto on = named("Avancer"); on != kept.end()) std::rotate(kept.begin() + 1, on, on + 1);
+        else kept.insert(kept.begin() + 1, {Action::None, "Avancer"});
+    }
+    // Les deux pas ont toujours la même largeur, les autres boutons se partagent le reste.
+    const auto spot = [&](int i) {
+        const int count = static_cast<int>(kept.size());
+        if (steps == 0) return SidePanel.x + SidePanel.w * i / count;
+        const int step = SidePanel.w / std::max(count, tall() ? 5 : 7);
+        return i <= steps ? SidePanel.x + step * i : SidePanel.x + step * steps + (SidePanel.w - step * steps) * (i - steps) / (count - steps);
+    };
     noticeSpot = {SidePanel.x, place.keys, SidePanel.w, ScreenHeight - place.keys};
     if (Web) {
         // Un dessin, un mot. À la verticale, la sortie est en haut à gauche, avec son nom.
         app.lower(0);
-        std::vector<Hint> kept = items;
         if (tall()) {
             auto out = std::find_if(kept.begin(), kept.end(), [](const Hint& hint) { return hint.second == "Quitter"; });
             if (out == kept.end()) out = std::find_if(kept.begin(), kept.end(), [](const Hint& hint) { return hint.first == Action::Back; });
             if (out != kept.end()) backButton(app, out->second, false, out->first), kept.erase(out);
-            if (steppable) kept.erase(std::remove_if(kept.begin(), kept.end(), [](const Hint& hint) { return hint.second == "Reculer" || hint.second == "Avancer"; }), kept.end());
-            steppable = false;
         }
         const int count = static_cast<int>(kept.size()), top = place.keys, height = ScreenHeight - SafeBottom - top;
         if (tall()) app.gfx.fill({0, top, ScreenWidth, ScreenHeight - top}, count == 0 ? t.deep : t.raised);  // sans bouton, pas de barre vide
         for (int i = 0; i < count; ++i) {
             const auto& [action, label] = kept[static_cast<std::size_t>(i)];
-            const int x0 = SidePanel.x + SidePanel.w * i / count, x1 = SidePanel.x + SidePanel.w * (i + 1) / count;
+            const int x0 = spot(i), x1 = i + 1 == count ? SidePanel.x + SidePanel.w : spot(i + 1);
             const SDL_Rect rect{x0, top, x1 - x0, ScreenHeight - top};
-            const SDL_Color ink = tile(app, rect, first && i == 0 ? t.accent : label == "Quitter" ? t.action : i % 2 == 0 ? t.raised : t.raisedToo);
+            SDL_Color ink = tile(app, rect, label == main ? t.accent : label == "Quitter" ? t.action : i % 2 == 0 ? t.raised : t.raisedToo);
+            if (action == Action::None) ink = withAlpha(ink, 90);
             const float x = rect.x + rect.w / 2.0F, y = top + height / 2.0F;
             const bool drawn = icon(app, label, x, y - 15, 14, ink);
             app.gfx.middle(label, rect.x + rect.w / 2, static_cast<int>(y) + (drawn ? 21 : 0), drawn ? 18 : 21, ink, Align::Center, Bold, rect.w - 8);
-            app.actionZone(rect, action);
+            if (action != Action::None) app.actionZone(rect, action);
         }
         return;
     }
-    const int count = static_cast<int>(items.size());
+    const int count = static_cast<int>(kept.size());
     for (int i = 0; i < count; ++i) {
-        const auto& [action, label] = items[i];
-        const int x0 = SidePanel.x + SidePanel.w * i / count, x1 = SidePanel.x + SidePanel.w * (i + 1) / count;
+        const auto& [action, label] = kept[static_cast<std::size_t>(i)];
+        const int x0 = spot(i), x1 = i + 1 == count ? SidePanel.x + SidePanel.w : spot(i + 1);
         const SDL_Rect rect{x0, KeysTop, x1 - x0, ScreenHeight - KeysTop};
-        const SDL_Color ground = action == Action::Back || label == "Quitter" ? t.action : first && i == 0 ? t.accent : i % 2 == 0 ? t.raised : t.raisedToo;
-        const SDL_Color ink = tile(app, rect, ground);
-        app.gfx.glyph(glyphOf(action), rect.x + rect.w / 2.0F, rect.y + 30.0F, 32, ink, Title);
+        const SDL_Color ground = action == Action::Back || label == "Quitter" ? t.action : label == main ? t.accent : i % 2 == 0 ? t.raised : t.raisedToo;
+        SDL_Color ink = tile(app, rect, ground);
+        if (action == Action::None) ink = withAlpha(ink, 90);
+        app.gfx.glyph(glyphOf(action == Action::None ? Action::R : action), rect.x + rect.w / 2.0F, rect.y + 30.0F, 32, ink, Title);
         app.gfx.middle(label, rect.x + rect.w / 2, rect.y + 60, 18, ink, Align::Center, Plain, rect.w - 10);
-        app.actionZone(rect, action);
+        if (action != Action::None) app.actionZone(rect, action);
     }
 }
 

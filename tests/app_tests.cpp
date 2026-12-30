@@ -2618,6 +2618,13 @@ void testEndgames() {
         until([&] { return screen()->record()->size() == size + 2 || !app->settings.endgameBest.empty(); });
         wait(200);
         if (i == 2) shot("r03-finale-en-cours");
+        if (i == 2) {
+            const std::size_t played = screen()->record()->size();
+            for (int k = 0; k < 2; ++k) press(Action::L);
+            require(screen()->record()->view() == played - 2, "revoir les coups d'une finale");
+            for (int k = 0; k < 4; ++k) press(Action::R);
+            require(screen()->record()->size() == played && screen()->record()->atEnd(), "avancer trop loin ne change pas de position");
+        }
     }
     require(app->settings.endgameBest.count("deux-tours") == 1 && app->settings.endgameBest["deux-tours"] > 0, "mat trouvé contre Stockfish");
     shot("r04-finale-reussie");

@@ -142,7 +142,8 @@ private:
             const std::string move = lastMove(app, foe), name = shortName(profile_.name);
             stage(app, scene, ground, std::string("bot/") + profile_.key, move.empty() ? upper(name) : move + " !");
             const bool roomy = place.stage - SafeTop > 130;
-            app.gfx.middle(name, 20, base - (roomy ? 74 : 38), 38, ink, Align::Left, Title, 150);
+            if (roomy) app.gfx.middle(name, 20, base - 74, 38, ink, Align::Left, Title, 150);
+            else if (!clock_.on()) app.gfx.middle(name, ScreenWidth - 20, base - 38, 38, ink, Align::Right, Title, 150);  // « Quitter » prend la gauche
             if (roomy) app.gfx.middle(std::to_string(profile_.elo), 20, base - 44, 20, ink, Align::Left, Bold, 120);
             captures(app, 16, base - 32, 176, foe, record_.shown());
             if (clock_.on()) clockTag(app, {ScreenWidth - 138, base - 56, 122, 46}, info(foe, over));
@@ -637,7 +638,8 @@ private:
             ground = {info.r, info.g, info.b, 255};
             verdict(app, scene, move->quality);
             const bool black = setup_.bot && setup_.human == Color::Black;
-            corner(app, scene.x + besideButton(app, "Quitter"), first, scoreText(black ? -move->after : move->after), setup_.bot ? "pour vous" : "pour les Blancs", inkOn(app, ground), Align::Left, 138);
+            const int beside = besideButton(app, "Quitter"), wide = tall() ? std::min(138, scene.w / 2 - scene.h * 46 / 100 - beside) : 138;  // jusqu'au chat
+            corner(app, scene.x + beside, first, scoreText(black ? -move->after : move->after), setup_.bot ? "pour vous" : "pour les Blancs", inkOn(app, ground), Align::Left, wide);
         } else {
             const bool mine = humanToMove();
             const std::string foe = setup_.bot ? lastMove(app, setup_.human == Color::White ? Color::Black : Color::White) : std::string{};
@@ -661,7 +663,8 @@ private:
             return 312;
         }
         app.gfx.middle(say(qualityInfo(move->quality).sentence, {app.san(record_.sans()[*index])}), Left, 286, 19, t.onDeep, Align::Left, Bold, Right - Left);
-        const int room = std::clamp(AidsTop() - 420, 42, 66);  // deux ou trois lignes, selon l'écran
+        const int room = std::min(std::clamp(AidsTop() - 420, 42, 66), AidsTop() - 302);  // deux ou trois lignes, selon l'écran
+        if (room < 22) return 302;  // pas même une ligne entière
         int y = 302 + app.gfx.paragraph(move->comment, Left, 302, Right - Left, 17, t.onDeep, room) + 8;
         if (!isError(move->quality) || !move->best) return y;
         app.gfx.middle(say(humanToMove() ? "Meilleur : {0}. X pour l'annuler." : "Meilleur : {0}", {app.san(chess::toSan(record_.at(*index), *move->best))}),

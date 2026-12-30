@@ -118,15 +118,16 @@ public:
             if (input.direct || !board_.cancel()) app.leave("Quitter l'exercice ?");
             return;
         }
-        if (input.action == Action::L && index_ > 0) return open(index_ - 1);
-        if (input.action == Action::R && index_ + 1 < chapters_.size()) return open(index_ + 1);
+        // L et R changent d'exercice avant le premier coup ; ensuite, ils parcourent les coups joués.
+        if (input.action == Action::L && record_.size() == 0 && index_ > 0) return open(index_ - 1);
+        if (input.action == Action::R && record_.size() == 0 && index_ + 1 < chapters_.size()) return open(index_ + 1);
         if (input.action == Action::X && !record_.atEnd()) {
             record_.goTo(record_.size());
             return board_.show(app, record_);
         }
         if (input.action == Action::X) return open(index_);
-        if (input.action == Action::ZL || input.action == Action::ZR) browse(record_, input.action == Action::ZL ? Action::L : Action::R);  // L et R changent d'exercice
-        else if (const auto ply = moves_.update(app, input, record_)) record_.goTo(*ply);
+        if (browse(record_, input.action)) return board_.show(app, record_);
+        if (const auto ply = moves_.update(app, input, record_)) record_.goTo(*ply);
         if (input.action == Action::Y) advice_ = !advice_;
         const bool touched = input.tapped && app.hit(input.x, input.y) == NextZone;
         if (result_ != PracticeResult::Ongoing) {
@@ -207,8 +208,10 @@ public:
         const int from = line + (tall() ? 18 : 26);
         moves_.view = {PanelLeft - 12, from, PanelWidth + 24, tall() ? ended ? 0 : KeysTop - 6 - from : (ended ? 552 : 624) - from};
         moves_.draw(app, record_);
-        if (!record_.atEnd()) return keys(app, {{Action::X, "Dernier coup"}, {Action::ZL, "Reculer"}, {Action::ZR, "Avancer"}, {Action::Back, "Quitter"}}, true);
-        keys(app, {{Action::X, "Rejouer"}, {Action::Y, advice_ ? "Masquer" : "Aide"}, {Action::L, "Précédent"}, {Action::R, "Suivant"}, {Action::Back, "Quitter"}});
+        if (!record_.atEnd()) return keys(app, {{Action::X, "Dernier coup"}, {Action::L, "Reculer"}, {Action::R, "Avancer"}, {Action::Back, "Quitter"}}, true);
+        std::vector<Hint> commands{{Action::X, "Rejouer"}, {Action::Y, advice_ ? "Masquer" : "Aide"}, {Action::L, "Précédent"}, {Action::R, "Suivant"}, {Action::Back, "Quitter"}};
+        if (record_.size() > 0) commands = {{Action::L, "Reculer"}, {Action::X, "Rejouer"}, {Action::Y, advice_ ? "Masquer" : "Aide"}, {Action::Back, "Quitter"}};
+        keys(app, commands);
     }
 
 private:

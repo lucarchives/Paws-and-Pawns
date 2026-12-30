@@ -700,7 +700,7 @@ public:
         if (options_.empty()) app.gfx.paragraph(lesson_ != nullptr ? lesson_->idea : "Aucun coup connu à partir d'ici", PanelLeft - 8, from + 14, PanelWidth + 16, 20, ink, tall() ? list_.view.h - 14 : 200);
         moves_.view = {PanelLeft - 12, KeysTop - (tall() ? 54 : 82), PanelWidth + 24, packed ? 0 : tall() ? 50 : 76};
         moves_.draw(app, record_);
-        if (Web) keys(app, {{Action::L, "Reculer"}, {Action::X, "Départ"}, {Action::Y, "Retourner"}, {Action::Back, "Retour"}}, false);
+        if (Web) keys(app, {{Action::L, "Reculer"}, {record_.atEnd() ? Action::None : Action::R, "Avancer"}, {Action::X, "Départ"}, {Action::Y, "Retourner"}, {Action::Back, "Retour"}}, false);
         else keys(app, {{Action::Confirm, "Jouer"}, {Action::L, "Reculer"}, {Action::Minus, onBoard_ ? "Liste" : "Plateau"}, {Action::X, "Départ"}, {Action::Y, "Retourner"}, {Action::Back, "Retour"}}, true);
     }
 

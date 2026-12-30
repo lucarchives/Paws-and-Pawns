@@ -119,8 +119,8 @@ public:
             return;
         }
         if (input.action == Action::X && record_.atEnd()) return undo(app);
-        // R avance dans les coups passés ; au dernier, il change de position.
-        if (input.action == Action::X || input.action == Action::L || (input.action == Action::R && !record_.atEnd())) {
+        // R avance dans les coups passés. Il ne change de position qu'avant le premier coup : un appui de trop ne perd rien.
+        if (input.action == Action::X || input.action == Action::L || (input.action == Action::R && record_.size() > 0)) {
             browse(record_, input.action == Action::X ? Action::ZR : input.action);
             board_.arrow.reset();
             return board_.show(app, record_);
@@ -175,9 +175,9 @@ public:
         const int head = tall() ? 248 : 258;
         const int cats = difficulty(app, levelOf(endgame_.level), PanelRight, head - 2, 34, ink, t.deep);
         app.gfx.middle(endgame_.name, PanelLeft, head, tall() ? 38 : 44, ink, Align::Left, Title, PanelWidth - cats - 20);
-        app.gfx.middle(goalText(goal_), PanelLeft, head + (tall() ? 30 : 36), 19, t.accent, Align::Left, Bold, PanelWidth);
         const int ribbon = tall() && !ended && KeysTop - 82 - 302 >= 110 ? 54 : 0;  // la ligne des coups
         const int strips = tall() ? KeysTop - 82 - (ended ? 70 : ribbon) : 428;
+        if (strips > head + 42) app.gfx.middle(goalText(goal_), PanelLeft, head + (tall() ? 30 : 36), 19, t.accent, Align::Left, Bold, PanelWidth);
         const SDL_Rect box{PanelLeft, tall() ? 294 : 314, PanelWidth, tall() ? strips - 8 - 294 : 104};
         if (box.h >= 40) app.gfx.paragraph(endgame_.method, box.x + 18, box.y + (packed ? 8 : 14), box.w - 36, 18, tile(app, box, t.raised), box.h - (packed ? 12 : 20));
 
@@ -197,9 +197,10 @@ public:
         if (ended) goButton(app, tall() ? KeysTop - 70 : 560, failure ? "Recommencer" : onDone ? "Terminer" : "Une autre position", NextZone);
         moves_.view = tall() ? SDL_Rect{0, KeysTop - 54, ScreenWidth, ribbon > 0 ? 50 : 0} : SDL_Rect{PanelLeft - 12, 512, PanelWidth + 24, (ended ? 552 : 624) - 512};
         moves_.draw(app, record_);
-        std::vector<Hint> commands{{Action::X, "Annuler"}, {Action::Y, advice_ ? "Masquer" : "Aide"}, {Action::R, "Autre position"}, {Action::Back, "Quitter"}};
+        std::vector<Hint> commands{{Action::X, "Annuler"}, {Action::Y, advice_ ? "Masquer" : "Aide"}, {Action::Back, "Quitter"}};
         if (!record_.atEnd()) commands = {{Action::X, "Dernier coup"}, {Action::L, "Reculer"}, {Action::R, "Avancer"}, {Action::Back, "Quitter"}};
         else if (record_.size() > 0) commands.insert(commands.begin(), {Action::L, "Reculer"});
+        else commands.insert(commands.end() - 1, {Action::R, "Autre position"});
         keys(app, commands, !record_.atEnd());
     }
 
