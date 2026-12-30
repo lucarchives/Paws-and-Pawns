@@ -120,7 +120,7 @@ Cada gato conserva la señal de su pieza: cruz, corona, almenas, mitra, cuerpo s
 La aplicación está disponible en **13 idiomas** y sigue el de la consola o el navegador. Ofrece nueve temas de color, entre ellos Claro y
 OLED. Además de los gatos, puedes elegir ratones, gatos contra ratones o piezas clásicas.
 
-![Temas OLED y Claro](apercu/10-themes.png)
+![Seis de los nueve temas de color](apercu/10-themes.png)
 
 ## Instalación en Switch
 

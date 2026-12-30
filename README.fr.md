@@ -119,7 +119,7 @@ Chaque chat garde le repère de sa pièce : croix, couronne, créneaux, mitre, c
 L'application existe en **13 langues** et suit celle de la console ou du navigateur. Elle propose neuf thèmes de couleur, dont Clair et
 OLED. En plus des chats, vous pouvez choisir des souris, chats contre souris ou des pièces classiques.
 
-![Thèmes OLED et Clair](apercu/10-themes.png)
+![Six des neuf thèmes de couleur](apercu/10-themes.png)
 
 ## Installation sur Switch
 

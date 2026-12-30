@@ -116,7 +116,7 @@ Each cat keeps the mark of its chess piece: cross, crown, battlements, mitre, se
 The app is available in **13 languages** and follows the language of your console or browser. It offers nine colour themes, including
 Light and OLED black. Besides the cats, you can choose mice, cats against mice, or classic pieces.
 
-![OLED and Light themes](apercu/10-themes.png)
+![Six of the nine colour themes](apercu/10-themes.png)
 
 ## Install on Switch
 
