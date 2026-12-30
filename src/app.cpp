@@ -310,8 +310,8 @@ bool App::frame(const Input& raw) {
 }
 
 void App::paint() {
-    // Au menu d'un téléphone, le chat fait de la place à la notification.
-    const bool above = tall() && screens_.size() == 1;
+    // Au menu, le chat fait de la place à la notification.
+    const bool above = screens_.size() == 1;
     SafeTop = Notch + (above ? static_cast<int>(std::lround(NoticeHeight * noticeOpen())) : 0);
     noticeSpot = {};
     arrange();
@@ -338,18 +338,11 @@ void App::drawToast(bool home) {
         const int height = gfx.paragraphHeight(toast_, room, 18);
         gfx.paragraph(toast_, rect.x + 20, rect.y + (rect.h - height) / 2, room, 18, ink, 0, Align::Center, Bold);
     };
-    if (home && tall()) {  // toute la largeur, depuis le haut de l'écran
-        const int height = Notch + NoticeHeight, y = static_cast<int>(std::lround(height * (open - 1)));
-        gfx.fill({0, y, ScreenWidth, height}, t.accent);
-        gfx.fill({0, y + height - 4, ScreenWidth, 4}, t.deep);
-        return words({0, y + Notch, ScreenWidth, NoticeHeight - 4}, t.onAccent);
-    }
-    if (home) {  // à gauche, entre les oreilles du chat
-        const int width = std::min(500, gfx.textWidth(toast_, 21, Bold) + 56);
-        const SDL_Rect box{432 - width / 2, 24 - static_cast<int>(std::lround(84 * (1 - open))), width, 54};
-        gfx.fill({box.x - 4, box.y - 4, box.w + 8, box.h + 8}, t.deep);
-        gfx.fill(box, t.accent);
-        return words(box, t.onAccent);
+    if (home) {  // au-dessus du chat, sur toute sa largeur, depuis le haut de l'écran
+        const int width = tall() ? ScreenWidth : 864, height = Notch + NoticeHeight, y = static_cast<int>(std::lround(height * (open - 1)));
+        gfx.fill({0, y, width, height}, t.accent);
+        gfx.fill({0, y + height - 4, width, 4}, t.deep);
+        return words({0, y + Notch, width, NoticeHeight - 4}, t.onAccent);
     }
     const bool board = noticeSpot.w > 0 && noticeSpot.x == SidePanel.x;
     SDL_Rect whole = noticeSpot;

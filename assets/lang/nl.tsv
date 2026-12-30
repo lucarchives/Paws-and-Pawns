@@ -2009,16 +2009,14 @@ Succès	Prestaties
 {0}, terminé	{0}, klaar
 Celle-ci se gagne en jouant des parties	Deze verdient u door partijen te spelen
 À travailler	Te oefenen
-{0} en partie.	{0} in partijen.
-{0} contre Stockfish, {1} en problèmes.	{0} tegen Stockfish, {1} in puzzels.
-{0} en partie, {1} en problèmes.	{0} in partijen, {1} in puzzels.
+{0} fois contre un bot ou en ligne.	{0} in partijen, tegen een bot of online.
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	Analyseer uw partijen tegen een bot of online: de kat onthoudt wat het vaakst mislukt.
+jamais vu	nog niet
 S'entraîner	Oefenen
 À gagner	Te verdienen
 Points faibles	Zwakke punten
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Los puzzels op: de kat onthoudt wat het vaakst mislukt.
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	Dit mislukt het vaakst. “Op uw niveau” geeft er meer van.
 Votre thème le moins sûr, et déjà bien maîtrisé.	Uw minst zekere thema, en al goed onder de knie.
-à essayer	te proberen
 encore {0}	nog {0}
 Succès débloqué : {0} !	Prestatie ontgrendeld: {0}!
 {0} : vous passez {1} !	{0}: u bent nu {1}!
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	De tegenstander bewaakte dat veld.
 Cette pièce est défendue, mais une moins forte peut la prendre.	Dat stuk is gedekt, maar een zwakker stuk kan het slaan.
 Cette pièce est plus attaquée que défendue.	Dat stuk wordt vaker aangevallen dan gedekt.
 L'adversaire joue {0}.	De tegenstander speelt {0}.
+Miaou	Miauw
+Oh	Oh
+Hihi	Hihi

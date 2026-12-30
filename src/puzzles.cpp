@@ -106,13 +106,6 @@ bool PuzzleSet::find(const std::string& id, Puzzle& puzzle) const {
     return line != lines_.end() && read(static_cast<std::size_t>(line - lines_.begin()), puzzle);
 }
 
-int PuzzleSet::count(const std::vector<const char*>& themes, const std::unordered_set<std::string>& ids) const {
-    if (themes.empty() || ids.empty()) return 0;
-    return static_cast<int>(std::count_if(lines_.begin(), lines_.end(), [&](const Line& line) {
-        return ids.count(line.id) > 0 && std::any_of(themes.begin(), themes.end(), [&](const char* theme) { return containsWord(line.themes, theme); });
-    }));
-}
-
 bool PuzzleSet::pick(const std::string& theme, int rating,
                      const std::unordered_set<std::string>& solved,
                      std::mt19937& random, Puzzle& puzzle) const {

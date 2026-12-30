@@ -2009,16 +2009,14 @@ Succès	Достижения
 {0}, terminé	{0}, пройдено
 Celle-ci se gagne en jouant des parties	Этот навык растёт в партиях
 À travailler	Над чем поработать
-{0} en partie.	В партиях: {0}.
-{0} contre Stockfish, {1} en problèmes.	Против Stockfish: {0}, в задачах: {1}.
-{0} en partie, {1} en problèmes.	В партиях: {0}, в задачах: {1}.
+{0} fois contre un bot ou en ligne.	В партиях с ботом и онлайн: {0}.
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	Разбирайте свои партии с ботом и онлайн: кот замечает, что вам даётся хуже всего.
+jamais vu	пока нет
 S'entraîner	Тренироваться
 À gagner	Ещё получить
 Points faibles	Слабые места
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Решайте задачи: кот замечает, что вам даётся хуже всего.
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	Это даётся вам хуже всего. Режим «Ваш уровень» будет давать это чаще.
 Votre thème le moins sûr, et déjà bien maîtrisé.	Ваша самая неуверенная тема, и уже хорошо освоенная.
-à essayer	попробуйте
 encore {0}	ещё {0}
 Succès débloqué : {0} !	Открыто достижение: {0}!
 {0} : vous passez {1} !	{0}: теперь вы {1}!
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	Соперник держал это поле �
 Cette pièce est défendue, mais une moins forte peut la prendre.	Эта фигура защищена, но её может взять более слабая.
 Cette pièce est plus attaquée que défendue.	Нападающих на эту фигуру больше, чем защитников.
 L'adversaire joue {0}.	Соперник играет {0}.
+Miaou	Мяу
+Oh	Ой
+Hihi	Хи-хи

@@ -103,7 +103,7 @@ private:
         app.audio.play("juste");
         revealAt_ = app.now();
         const FinishedGame* game = app.history.find(setup_.game);
-        if (game != nullptr && !game->reviewed() && game->sided && game->kind != FinishedGame::Training) app.skills.addBrilliant(review_->side(game->human).count[static_cast<std::size_t>(Quality::Brilliant)]);
+        if (game != nullptr && !game->reviewed()) learnFrom(app, *game, record_, review_->verdict());
         if (setup_.game > 0) app.history.reviewed(setup_.game, review_->side(Color::White).accuracy, review_->side(Color::Black).accuracy);
         if (!setup_.mine) return;
         const int added = app.revisions.collect(record_, review_->verdict(), *setup_.mine, setup_.opponent, setup_.date);
@@ -202,12 +202,14 @@ private:
             board_.arrow.reset();
             askedHint_ = false;
         } else if (input.action == Action::X && turn && !over) {
+            // La pièce d'abord, puis la flèche du meilleur coup au deuxième appui.
+            if (board_.hint >= 0 && !board_.arrow) board_.arrow = hinted_, app.audio.play("indice");
             askedHint_ = true;
         }
         const Evaluation* now = live_->position(line_->size());
         if (askedHint_ && turn && board_.hint < 0) {
             const std::optional<chess::Move> best = line_->size() == 0 && from_ < review_->moves().size() ? review_->moves()[from_].best : now != nullptr ? now->best : std::nullopt;
-            if (best) board_.hint = best->from, app.audio.play("indice");
+            if (best) hinted_ = *best, board_.hint = best->from, app.audio.play("indice");
         }
         if (const auto move = board_.update(app, input, turn && !over)) return playLine(app, *move);
         if (!turn && !over && now != nullptr && now->best && app.now() - playedAt_ > 1100 && !board_.animating(app)) line_->play(*now->best);
@@ -242,7 +244,7 @@ private:
         const std::string played = from_ < record_.size() ? app.san(record_.sans()[from_]) : std::string{};
         app.gfx.middle(over ? endText(line_->status()) : turn ? (last ? tr("À vous de jouer") : wanted() ? say("Trouvez mieux que {0}", {played}) : tr("Jouez un autre coup")) : tr("L'adversaire répond..."),
                        PanelLeft, 324, 36, t.accent, Align::Left, Title, PanelWidth);
-        const std::string text = board_.hint >= 0 ? tr("Jouez la pièce en vert") : move != nullptr ? tr(move->comment) : last ? tr("Stockfish regarde votre coup...")
+        const std::string text = board_.arrow ? say("Meilleur : {0}", {app.san(chess::toSan(line_->last(), hinted_))}) : board_.hint >= 0 ? tr("Jouez la pièce en vert") : move != nullptr ? tr(move->comment) : last ? tr("Stockfish regarde votre coup...")
                                : tr("Stockfish répondra comme l'adversaire : vous verrez ce que la partie serait devenue.");
         int y = 352 + app.gfx.paragraph(text, PanelLeft, 348, PanelWidth, 20, ink, 54);
         // Les deux évaluations, l'une à côté de l'autre.
@@ -260,7 +262,7 @@ private:
         }
         tried_.view = {PanelLeft - 12, y, PanelWidth + 24, KeysTop - 6 - y};
         tried_.draw(app, *line_);
-        keys(app, {{Action::X, "Indice"}, {Action::Minus, "Annuler"}, {Action::Y, "Retourner"}, {Action::Back, "La partie"}});
+        keys(app, {{Action::X, board_.hint >= 0 ? "Montrer" : "Indice"}, {Action::Minus, "Annuler"}, {Action::Y, "Retourner"}, {Action::Back, "La partie"}});
     }
 
     // --- Dessin
@@ -507,6 +509,7 @@ private:
     MoveList tried_;
     Uint32 playedAt_ = 0;
     bool askedHint_ = false;
+    chess::Move hinted_{};  // le coup conseillé
     BoardView board_;
     MoveList moves_;
     double shown_ = 50;

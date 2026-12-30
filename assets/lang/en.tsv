@@ -1991,16 +1991,14 @@ Succès	Achievements
 {0}, terminé	{0}, complete
 Celle-ci se gagne en jouant des parties	This one is earned by playing games
 À travailler	To improve
-{0} en partie.	{0} in games.
-{0} contre Stockfish, {1} en problèmes.	{0} against Stockfish, {1} in puzzles.
-{0} en partie, {1} en problèmes.	{0} in games, {1} in puzzles.
+{0} fois contre un bot ou en ligne.	{0} in games, against a bot or online.
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	Review your games against a bot or online: the cat spots what you miss most.
+jamais vu	not yet
 S'entraîner	Practise
 À gagner	To earn
 Points faibles	Weak spots
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Solve puzzles: the cat spots what you miss most.
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	This is what you miss most. “At your level” will give you more of them.
 Votre thème le moins sûr, et déjà bien maîtrisé.	Your least certain theme, and already well mastered.
-à essayer	to try
 encore {0}	{0} more
 Succès débloqué : {0} !	Achievement unlocked: {0}!
 {0} : vous passez {1} !	{0}: you are now a {1}!
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	The opponent was guarding that square.
 Cette pièce est défendue, mais une moins forte peut la prendre.	That piece is defended, but a weaker one can take it.
 Cette pièce est plus attaquée que défendue.	That piece has more attackers than defenders.
 L'adversaire joue {0}.	The opponent plays {0}.
+Miaou	Meow
+Oh	Oh
+Hihi	Hee hee

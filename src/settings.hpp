@@ -53,7 +53,7 @@ struct Settings {
     std::array<int, 3> rushBest{};  // contre la montre : 3 min, 5 min, survie
     std::map<std::string, int> famousBest;  // partie célèbre : meilleur pourcentage de coups trouvés
     std::map<std::string, int> endgameBest;  // finale réussie : en combien de coups, 0 avec de l'aide
-    std::map<std::string, std::string> themeResults;  // par thème de problème : les derniers résultats, « 1 » trouvé, « 0 » raté
+    std::map<std::string, std::string> themeResults;  // par thème, dans les parties analysées : les dernières occasions, « 1 » trouvée, « 0 » ratée
     std::string pathStars;  // un chiffre de 0 à 3 par niveau du parcours
 
     void load(const std::string& directory);
@@ -63,8 +63,8 @@ struct Settings {
         return level < static_cast<int>(pathStars.size()) ? pathStars[level] - '0' : 0;
     }
     static constexpr std::size_t ThemeMemory = 20, ThemeNeeded = 5;
-    void noteTheme(const std::string& theme, bool solved);
-    int themePercent(const std::string& theme) const;  // -1 : trop peu de problèmes pour le dire
+    void noteTheme(const std::string& theme, bool found);
+    int themePercent(const std::string& theme) const;  // -1 : trop peu d'occasions pour le dire
     void setLevelStars(int level, int stars);  // garde le meilleur résultat
     void markSolved(const std::string& id);
 

@@ -2009,16 +2009,14 @@ Succès	実績
 {0}, terminé	{0}、達成
 Celle-ci se gagne en jouant des parties	これは対局で身につくスキルです
 À travailler	練習したいもの
-{0} en partie.	対局で{0}。
-{0} contre Stockfish, {1} en problèmes.	Stockfish相手に{0}、問題で{1}。
-{0} en partie, {1} en problèmes.	対局で{0}、問題で{1}。
+{0} fois contre un bot ou en ligne.	ボット戦とオンライン対局で{0}。
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	ボット戦やオンライン対局を振り返りましょう。よく間違えるところをネコが見つけます。
+jamais vu	まだなし
 S'entraîner	練習する
 À gagner	未獲得
 Points faibles	苦手なところ
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	問題を解いてみましょう。よく間違えるところをネコが見つけます。
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	いちばんよく間違えるテーマです。「実力に合わせて」でもっと出題されます。
 Votre thème le moins sûr, et déjà bien maîtrisé.	いちばん自信のないテーマですが、もう十分身についています。
-à essayer	未挑戦
 encore {0}	あと{0}
 Succès débloqué : {0} !	実績を獲得：{0}！
 {0} : vous passez {1} !	{0}が{1}になりました！
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	そのマスは相手が見張っていまし�
 Cette pièce est défendue, mais une moins forte peut la prendre.	この駒は守られていますが、より弱い駒に取られます。
 Cette pièce est plus attaquée que défendue.	この駒は、守りより攻めの数が多くなっています。
 L'adversaire joue {0}.	相手は{0}と指します。
+Miaou	ニャー
+Oh	わっ
+Hihi	ヒヒヒ

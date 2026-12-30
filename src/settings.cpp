@@ -79,7 +79,7 @@ void Settings::load(const std::string& directory) {
                 if (colon != std::string::npos) endgameBest[item.substr(0, colon)] = std::max(0, std::atoi(item.c_str() + colon + 1));
             }
         }
-        else if (key == "themes") {
+        else if (key == "themes_parties") {  // « themes » venait des problèmes : il ne compte plus
             std::istringstream items(value);
             for (std::string item; std::getline(items, item, ',');) {
                 const std::size_t colon = item.find(':');
@@ -142,7 +142,7 @@ bool Settings::save() const {
         for (const auto& [key, best] : famousBest) file << key << ':' << best << ',';
         file << "\nfinales=";
         for (const auto& [key, best] : endgameBest) file << key << ':' << best << ',';
-        file << "\nthemes=";
+        file << "\nthemes_parties=";
         for (const auto& [key, results] : themeResults) file << key << ':' << results << ',';
         file << "\nparcours=" << pathStars << '\n';
         file.flush();

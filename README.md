@@ -87,8 +87,8 @@ Each cat keeps the mark of its chess piece: cross, crown, battlements, mitre, se
 ### Improve
 
 - **Daily session**: a few minutes that mix your mistakes, an opening, puzzles and a lesson or an endgame.
-- **12 skills**, such as the fork, the pin or castling, that level up when you use them in your games and puzzles.
-  The app also shows the themes you miss most.
+- **12 skills**, such as the fork, the pin or castling, that level up when you use them in your games against
+  bots and online. From your reviewed games, the app also shows the themes you miss most.
 - **12 achievements** with eight grades, from Kitten to Lion. The latest ones appear on your profile.
 - **Blunder warning** in training: when a move loses a lot, the cat lets you take it back. You can switch it off.
 - **Full game review** on your device: brilliant moves, mistakes, missed chances, blunders, accuracy and best move, with the reason behind every move, good or bad.

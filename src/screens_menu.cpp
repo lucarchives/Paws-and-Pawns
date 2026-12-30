@@ -69,10 +69,18 @@ void greet(App& app, const std::string& bot, int delay) {
 namespace {
 
 // Ce que le grand chat porte, une chose par rubrique. Quand on en change, il secoue la tête : la sienne tombe, la suivante arrive d'en haut et rebondit.
+// Ce que le chat fait quand on le touche : de combien il se déplace, en unités de son dessin.
+struct Antics {
+    float dip = 0, sway = 0;   // il s'enfonce, il se dandine
+    float thing = 0, spin = 0; // ce qu'il porte s'envole au-dessus de sa tête et tourne
+    float sink = 0;            // sa tête descend, et le sourire reste
+    bool laughing = false;     // les yeux rieurs
+};
+
 class Costume {
 public:
     // Le chat, sa tenue, puis ce que face() dessine dessus ; (x, y, s) comme pour Gfx::cat. Renvoie s'il porte ses lunettes.
-    template <class Face> void draw(App& app, const std::string& wanted, float x, float y, float s, Face&& face) {
+    template <class Face> void draw(App& app, const std::string& wanted, float x, float y, float s, Face&& face, const Antics& antics = {}) {
         const Uint32 now = app.now();
         if (app.motion.fresh(frame_)) worn_ = wanted, wornAt_ = 0, falls_.clear();
         else if (worn_ != wanted) {
@@ -84,11 +92,22 @@ public:
         const float since = wornAt_ == 0 ? 9.0F : (now - wornAt_) / 1000.0F;
         const float hit = since - Hit, dent = hit > 0 && !worn_.empty() ? std::sin(hit * 21) * std::exp(-hit * 9) : 0;
         const float shake = since < 0.3F ? std::sin(since * 40) * 9 * (1 - since / 0.3F) : 0;
-        const float cx = x + shake * s, cy = y + std::max(-6.0F, dent * 20) * s;
+        const float cx = x + (shake + antics.sway) * s, cy = y + (std::max(-6.0F, dent * 20) + antics.dip) * s, head = cy + antics.sink * s;
         const Gfx::Squashed body(app.gfx, {cx + 432 * s, cy + 740 * s}, 1, 1 + app.gesture().y + (app.asleep() ? 0.006F * std::sin(now * 0.0022F) : 0));  // endormi, il respire
-        app.gfx.cat(worn_ == "accueil/monture" ? "accueil/lunettes" : "accueil/normal", cx, cy, s, app.theme().back, app.eyesShut());
-        face(cx, cy);
-        if (!worn_.empty()) drawThing(app, worn_, cx, cy - (1 - landing(since)) * 330 * s, s);
+        const bool glasses = worn_ == "accueil/monture";
+        app.gfx.cat(antics.laughing ? glasses ? "accueil/rire-lunettes" : "accueil/rire" : glasses ? "accueil/lunettes" : "accueil/normal", cx, head, s, app.theme().back, !antics.laughing && app.eyesShut());
+        if (antics.sink <= 0) face(cx, cy);
+        if (!worn_.empty()) {
+            const float up = head - ((1 - landing(since)) * 330 + antics.thing) * s;
+            const Look look = lookOf(worn_);
+            if (antics.spin != 0) {
+                const Gfx::Spun spun(app.gfx, {cx + look.cx * s, up + look.cy * s}, look.spin < 0 ? -antics.spin : antics.spin);
+                drawThing(app, worn_, cx, up, s);
+            } else {
+                drawThing(app, worn_, cx, up, s);
+            }
+        }
+        if (antics.sink > 0) face(cx, cy);  // le sourire flotte devant
         for (const Fall& fall : falls_) {
             const float u = (now - fall.at) / 1000.0F;
             const Look look = lookOf(fall.name);
@@ -146,7 +165,9 @@ public:
         if (focus_ != before) moved(app);
         if (input.tapped) {
             const int id = app.hit(input.x, input.y);
-            if (id >= FamilyId) {
+            if (id == CatId) {
+                pet(app, focus_);
+            } else if (id >= FamilyId) {
                 // Une famille fermée se déplie ; celles d'une seule entrée s'ouvrent.
                 const Family& family = families()[id - FamilyId];
                 focus_ = family.entries.front();
@@ -171,8 +192,7 @@ public:
         const SavedGame* waiting = app.saved.latest();
         const int focus = first_ ? (waiting != nullptr ? Resume : BotGame) : focus_ == Resume && waiting == nullptr ? BotGame : focus_;
         drawCat(app, focus);
-        const SDL_Rect cat{0, 0, Side, ScreenHeight};
-        app.zone(cat, focus);
+        app.zone({0, 0, Side, ScreenHeight}, CatId);
 
         const SDL_Color ink = tile(app, {Side, 0, ScreenWidth - Side, ScreenHeight}, t.card);
         app.gfx.image("logo", {892, 18, 54, 54});
@@ -253,7 +273,7 @@ private:
                  FamousGames, DailyPuzzle, RandomPuzzle, MyGames };  // les quatre dernières : accueil vertical
 
     // --- À la verticale : cinq rubriques, choisies dans la barre du bas ; le chat dit laquelle.
-    static constexpr int TabId = 200, TabCount = 5, PetId = 210;
+    static constexpr int TabId = 200, TabCount = 5, CatId = 210;
 
     void updateTall(App& app, const Input& input) {
         app.daily.plan(app, today());
@@ -269,9 +289,8 @@ private:
             app.audio.stop("entree-");
             static constexpr int sounds[TabCount] = {BotGame, Practise, Courses, ChessCom, -1};
             if (sounds[tab_] >= 0) app.audio.play("entree-" + std::to_string(sounds[tab_]), 1, 1, 200);
-        } else if (id == PetId) {  // une caresse
-            app.audio.play("miaou", 0.7F);
-            app.feel(App::Mood::Happy);
+        } else if (id == CatId) {
+            pet(app, tab_);
         } else if (id == FamousGames) {
             app.push(makeFamousGamesScreen());
         } else if (id == DailyPuzzle) {
@@ -395,20 +414,20 @@ private:
     void drawTallCat(App& app, float y, float s) {
         const Theme& t = app.theme();
         const float x = (ScreenWidth - 864 * s) / 2;
-        app.zone({static_cast<int>(x), static_cast<int>(y), static_cast<int>(864 * s), static_cast<int>(692 * s)}, PetId);
+        app.zone({static_cast<int>(x), static_cast<int>(y), static_cast<int>(864 * s), static_cast<int>(692 * s)}, CatId);
         static const char* things[TabCount] = {"piece/wp", "accueil/bandeau", "accueil/monture", "accueil/casquette", "accueil/couronne"};
         static const char* words[TabCount] = {"Jouer", "Progresser", "Apprendre", "Chess.com", "Profil"};
-        const float open = app.motion.turn(said_, tab_);
-        const std::string word = upper(tr(words[said_.shown]));
+        const float open = app.motion.turn(said_, saying(app, tab_)) * bite(app);
+        const std::string word = upper(tr(said_.shown >= Spoken ? spoken(said_.shown) : words[said_.shown]));
         const Jaw jaw = said_.shown == 2 ? Jaw::Flat : Jaw::Grin;
         const bool grin = jaw == Jaw::Grin;
         const float bend = grin ? 0.2F : 0.12F;
         costume_.draw(app, things[tab_], x, y, s, [&](float cx, float cy) {
             const SDL_FRect mouth{cx + 82 * s, cy + (grin ? 414 : 446) * s, 700 * s, (grin ? 278 : 226) * s};
             const Gfx::Squashed squashed(app.gfx, {cx + 432 * s, mouth.y + mouth.h * 0.35F}, 0.75F + 0.25F * open, 0.2F + 0.8F * open);
-            app.gfx.mouth(mouth, jaw, t.jaw, bend);
+            app.gfx.mouth(mouth, jaw, lips(t, antics(app, tab_)), bend);
             app.gfx.teeth(word, mouth, jaw, t.teeth, bend, grin ? 0.05F : 0.075F, letters(word) < 7 ? 0.13F : 0.06F);
-        });
+        }, antics(app, tab_));
     }
 
     static int drawTallWaiting(App& app, const SavedGame& game, int y, int x, bool live) {
@@ -501,7 +520,7 @@ private:
 
     void drawCat(App& app, int wanted) {
         const Theme& t = app.theme();
-        const float open = app.motion.turn(said_, wanted);
+        const float open = app.motion.turn(said_, saying(app, wanted)) * bite(app);
         const int focus = said_.shown;
         const Jaw jaw = focus == Courses ? Jaw::Flat : focus == Puzzles ? Jaw::Pout : Jaw::Grin;
         const bool grin = jaw == Jaw::Grin;
@@ -512,15 +531,79 @@ private:
         app.pose.glasses = thing == "accueil/monture";
         app.pose.worn = app.pose.glasses ? "" : thing;
         app.pose.mouth = mouth;
-        const std::string word = upper(tr(focus == Today ? "Séance" : focus == Profile ? "Profil" : entries()[focus]));
+        const std::string word = upper(tr(focus >= Spoken ? spoken(focus) : focus == Today ? "Séance" : focus == Profile ? "Profil" : entries()[focus]));
         const SDL_Rect side{0, 0, Side, ScreenHeight};
         const Gfx::Clipped clipped(app.gfx, side);
-        costume_.draw(app, thing, 0, 0, 1, [&](float cx, float cy) {
-            const SDL_FRect moved{mouth.x + cx, mouth.y + cy, mouth.w, mouth.h};
-            const Gfx::Squashed squashed(app.gfx, {432 + cx, moved.y + moved.h * 0.35F}, 0.75F + 0.25F * open, 0.2F + 0.8F * open);
-            app.gfx.mouth(moved, jaw, t.jaw, bend);
+        const float s = 1 - SafeTop / 740.0F;  // une notification s'ouvre : il se fait petit dessous
+        costume_.draw(app, thing, 432 * (1 - s), static_cast<float>(SafeTop), s, [&](float cx, float cy) {
+            const SDL_FRect moved{mouth.x * s + cx, mouth.y * s + cy, mouth.w * s, mouth.h * s};
+            const Gfx::Squashed squashed(app.gfx, {432 * s + cx, moved.y + moved.h * 0.35F}, 0.75F + 0.25F * open, 0.2F + 0.8F * open);
+            app.gfx.mouth(moved, jaw, lips(t, antics(app, wanted)), bend);
             app.gfx.teeth(word, moved, jaw, t.teeth, bend, grin ? 0.05F : 0.075F, letters(word) < 7 ? 0.15F : grin ? 0.075F : 0.06F);
-        });
+        }, antics(app, wanted));
+    }
+
+    // --- Toucher le chat : six réactions, l'une après l'autre, jamais deux fois la même de suite.
+    enum Act { Meow, Jump, Laugh, Toss, Bite, Vanish, ActCount };
+    static constexpr int Spoken = 1000;  // au-delà, ce qu'il dit n'est pas une entrée du menu
+
+    void pet(App& app, int place) {
+        if (acting(app, place) && app.now() - actAt_ < 450) return;  // des appuis répétés ne le coupent pas à chaque fois
+        act_ = (act_ + 1) % (app.motion.still ? static_cast<int>(Toss) : static_cast<int>(ActCount));  // sans animations, il ne fait que parler
+        actAt_ = std::max<Uint32>(1, app.now());
+        actPlace_ = place;
+        switch (act_) {
+            case Meow: app.audio.play("miaou", 0.7F), app.feel(App::Mood::Happy); break;
+            case Jump: app.audio.play("v-malo-surpris", 0.7F), app.feel(App::Mood::Startled); break;
+            case Laugh: app.audio.play("v-malo-ricane", 0.7F), app.feel(App::Mood::Laughing); break;
+            case Toss: app.audio.play("cabriole", 0.7F); break;
+            case Bite: for (const int delay : {70, 330}) app.audio.play("croque", 0.8F, 1, delay); break;
+            default: app.audio.play("bond", 0.7F); break;
+        }
+    }
+    // Changer d'entrée le ramène à ce qu'il annonce.
+    bool acting(const App& app, int place) const { return actAt_ != 0 && actPlace_ == place && app.now() - actAt_ < 2200; }
+    float since(const App& app) const { return (app.now() - actAt_) / 1000.0F; }
+
+    int saying(const App& app, int place) const { return acting(app, place) && act_ <= Laugh && since(app) < 1.1F ? Spoken + act_ : place; }
+    static const char* spoken(int said) {
+        static const char* const words[] = {"Miaou", "Oh", "Hihi"};
+        return words[said - Spoken];
+    }
+    // Resté seul, le sourire se détache du fond sans avaler ses dents : sa couleur, sinon celle du chat, sinon celle de ses yeux.
+    static SDL_Color lips(const Theme& t, const Antics& a) {
+        if (a.sink <= 0) return t.jaw;
+        const auto apart = [](SDL_Color one, SDL_Color two) { return std::abs(one.r - two.r) + std::abs(one.g - two.g) + std::abs(one.b - two.b) > 150; };
+        const SDL_Color alone = apart(t.jaw, t.back) ? t.jaw : apart(t.cat, t.teeth) && apart(t.cat, t.back) ? t.cat : t.accent;
+        return mix(t.jaw, alone, std::min(1.0F, a.sink / 420));
+    }
+    // Deux coups de dents.
+    float bite(const App& app) const {
+        if (actAt_ == 0 || act_ != Bite || app.motion.still || since(app) > 0.52F) return 1;
+        return std::fabs(std::cos(since(app) / 0.26F * 3.14159265F));
+    }
+    Antics antics(const App& app, int place) const {
+        Antics a;
+        if (!acting(app, place) || app.motion.still) return a;
+        const float pi = 3.14159265F, u = since(app);
+        const auto arc = [&](float time) { return u < time ? std::sin(pi * u / time) : 0.0F; };
+        switch (act_) {
+            case Meow: a.thing = u < 0.7F ? 34 * std::fabs(std::sin(pi * u / 0.35F)) : 0; break;
+            case Jump: a.thing = 130 * arc(0.56F); break;
+            case Laugh:
+                a.laughing = u < 1.1F;
+                a.sway = a.laughing ? 13 * std::sin(u * pi * 9) * (1 - u / 1.1F) : 0;
+                break;
+            case Toss: {
+                const float k = u / 0.75F, landed = u - 0.75F;
+                if (k < 1) a.thing = 1040 * k * (1 - k), a.spin = 360 * k;
+                else a.dip = std::max(-6.0F, 20 * std::sin(landed * 21) * std::exp(-landed * 9));
+                break;
+            }
+            case Vanish: a.sink = 760 * (Motion::ease(u / 0.45F) - Motion::ease((u - 1.35F) / 0.45F)); break;
+            default: break;
+        }
+        return a;
     }
 
     // Une chose par famille : elle ne change pas d'une entrée à l'autre de la même.
@@ -563,6 +646,8 @@ private:
     Uint32 tabAt_ = 0, unfoldedAt_ = 0, foldFrame_ = 0;
     Costume costume_;
     Motion::Turn<int> said_;  // l'entrée qu'il est en train de dire
+    int act_ = -1, actPlace_ = 0;
+    Uint32 actAt_ = 0;
     bool first_ = true;
 };
 

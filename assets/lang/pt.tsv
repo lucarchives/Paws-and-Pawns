@@ -2009,16 +2009,14 @@ Succès	Conquistas
 {0}, terminé	{0}, concluído
 Celle-ci se gagne en jouant des parties	Esta ganha-se a jogar partidas
 À travailler	A treinar
-{0} en partie.	{0} em partidas.
-{0} contre Stockfish, {1} en problèmes.	{0} contra o Stockfish, {1} em problemas.
-{0} en partie, {1} en problèmes.	{0} em partidas, {1} em problemas.
+{0} fois contre un bot ou en ligne.	{0} em partidas, contra um bot ou em linha.
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	Analise as suas partidas contra um bot ou em linha: o gato repara no que falha mais.
+jamais vu	ainda não
 S'entraîner	Treinar
 À gagner	A ganhar
 Points faibles	Pontos fracos
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Resolva problemas: o gato repara no que falha mais.
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	É o que falha mais. «Ao seu nível» vai propô-lo mais vezes.
 Votre thème le moins sûr, et déjà bien maîtrisé.	O seu tema menos seguro, e já bem dominado.
-à essayer	a experimentar
 encore {0}	mais {0}
 Succès débloqué : {0} !	Conquista desbloqueada: {0}!
 {0} : vous passez {1} !	{0}: agora é {1}!
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	O adversário vigiava essa casa.
 Cette pièce est défendue, mais une moins forte peut la prendre.	Essa peça está defendida, mas uma mais fraca pode tomá-la.
 Cette pièce est plus attaquée que défendue.	Essa peça tem mais atacantes do que defensores.
 L'adversaire joue {0}.	O adversário joga {0}.
+Miaou	Miau
+Oh	Oh
+Hihi	Hihi

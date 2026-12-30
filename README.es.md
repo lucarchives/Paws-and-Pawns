@@ -90,8 +90,8 @@ Cada gato conserva la señal de su pieza: cruz, corona, almenas, mitra, cuerpo s
 ### Progresar
 
 - **Sesión del día**: unos minutos con tus errores, una apertura, problemas y una lección o un final.
-- **12 habilidades**, como la horquilla, la clavada o el enroque, que suben de nivel cuando las usas en tus partidas y
-  problemas. La aplicación también muestra los temas que más fallas.
+- **12 habilidades**, como la horquilla, la clavada o el enroque, que suben de nivel cuando las usas en tus partidas
+  contra bots y en línea. A partir de tus análisis, la aplicación también muestra los temas que más fallas.
 - **12 logros** con ocho grados, de Gatito a León. Los últimos conseguidos aparecen en tu perfil.
 - **Aviso antes de una pifia** en el entrenamiento: cuando una jugada pierde mucho, el gato te deja deshacerla. Se
   puede desactivar.

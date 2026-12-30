@@ -2009,16 +2009,14 @@ Succès	成就
 {0}, terminé	{0}，已完成
 Celle-ci se gagne en jouant des parties	這一項要靠對局獲得
 À travailler	待加強
-{0} en partie.	對局中{0}。
-{0} contre Stockfish, {1} en problèmes.	對Stockfish{0}，棋題中{1}。
-{0} en partie, {1} en problèmes.	對局中{0}，棋題中{1}。
+{0} fois contre un bot ou en ligne.	在人機對局和線上對局中{0}。
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	覆盤你的人機對局和線上對局，貓會記下你最常錯過的。
+jamais vu	尚未出現
 S'entraîner	去練習
 À gagner	待獲得
 Points faibles	弱項
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	多做棋題，貓會記下你最常做錯的。
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	這是你最常做錯的。“適合你的水平”會多出這類題。
 Votre thème le moins sûr, et déjà bien maîtrisé.	這是你最沒把握的主題，但也已經掌握得很好了。
-à essayer	去試試
 encore {0}	還差{0}
 Succès débloqué : {0} !	解鎖成就：{0}！
 {0} : vous passez {1} !	{0}：你現在是{1}！
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	那個格子有對方看守。
 Cette pièce est défendue, mais une moins forte peut la prendre.	它有保護，但更弱的子可以吃它。
 Cette pièce est plus attaquée que défendue.	攻擊它的子比保護它的多。
 L'adversaire joue {0}.	對手走{0}。
+Miaou	喵喵
+Oh	哎呀
+Hihi	嘻嘻

@@ -44,6 +44,9 @@ struct SideReview {
     std::array<double, 3> phase{-1, -1, -1};  // ouverture, milieu, finale ; -1 : sans coup
 };
 
+// Le coup laisse-t-il volontairement une pièce à prendre, sans compensation matérielle immédiate ?
+bool isSacrifice(const chess::Position& before, const chess::Move& move);
+
 // Chances de gain en pourcentage pour une évaluation en centipions.
 double winChance(int score);
 std::string scoreText(int score);  // "+1.4", "M3"

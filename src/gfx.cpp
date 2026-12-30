@@ -452,7 +452,9 @@ void Gfx::cat(const std::string& name, float x, float y, float scale, SDL_Color 
             for (int i = 0; i <= 12; ++i) {
                 const float u = i / 12.0F;
                 const SDL_FPoint at{x + (left + wide * (0.08F + 0.84F * u)) * scale, y + (top + high * (0.5F + 0.9F * u * (1 - u))) * scale};
-                if (i > 0) line(before.x, before.y, at.x, at.y, thick, eye);
+                // Chaque bout mord un peu sur le suivant : sans quoi leur jointure se voit.
+                const float ox = (at.x - before.x) * 0.18F, oy = (at.y - before.y) * 0.18F;
+                if (i > 0) line(before.x - ox, before.y - oy, at.x + ox, at.y + oy, thick, eye);
                 before = at;
             }
         }

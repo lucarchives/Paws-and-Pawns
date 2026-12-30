@@ -33,25 +33,6 @@ int bestCapture(const Position& position, Move* best = nullptr, bool piecesOnly 
     return top;
 }
 
-// Le coup laisse-t-il volontairement une pièce à prendre, sans compensation matérielle immédiate ?
-bool isSacrifice(const Position& before, const Move& move) {
-    if (move.promotion != PieceType::Empty) return false;
-    const PieceType captured = before.squares[move.to].type;
-    const int gained = captured == PieceType::Empty ? 0 : chess::pieceValue(captured);
-    Position after = before;
-    chess::Undo undo;
-    chess::makeMove(after, move, undo);
-    Move taking;
-    const int lost = bestCapture(after, &taking, true);
-    if (lost - gained < 110) return false;
-    if (taking.to == move.to) return true;
-    // Autre pièce : elle ne devait pas être déjà perdue avant le coup.
-    Position passed = before;
-    passed.sideToMove = after.sideToMove;
-    passed.enPassantSquare = -1;
-    return !chess::isInCheck(before, before.sideToMove) && bestCapture(passed, nullptr, true) < 180;
-}
-
 int phaseOf(const Position& position, std::size_t ply) {
     int officers = 0;
     for (const chess::Piece& piece : position.squares) {
@@ -72,6 +53,24 @@ double mean(const std::vector<double>& values) {
 }
 
 }  // namespace
+
+bool isSacrifice(const Position& before, const Move& move) {
+    if (move.promotion != PieceType::Empty) return false;
+    const PieceType captured = before.squares[move.to].type;
+    const int gained = captured == PieceType::Empty ? 0 : chess::pieceValue(captured);
+    Position after = before;
+    chess::Undo undo;
+    chess::makeMove(after, move, undo);
+    Move taking;
+    const int lost = bestCapture(after, &taking, true);
+    if (lost - gained < 110) return false;
+    if (taking.to == move.to) return true;
+    // Autre pièce : elle ne devait pas être déjà perdue avant le coup.
+    Position passed = before;
+    passed.sideToMove = after.sideToMove;
+    passed.enPassantSquare = -1;
+    return !chess::isInCheck(before, before.sideToMove) && bestCapture(passed, nullptr, true) < 180;
+}
 
 const QualityInfo& qualityInfo(Quality quality) {
     static const QualityInfo list[QualityCount] = {

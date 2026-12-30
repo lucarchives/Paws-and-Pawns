@@ -157,9 +157,7 @@ private:
         const Skill& skill = skillList()[static_cast<std::size_t>(chosen)];
         const Skills& mine = app.skills;
         const int level = mine.level(chosen), total = mine.total(chosen);
-        const std::string counted = chosen == SkillPrecision || skill.themes.empty() ? say("{0} en partie.", {std::to_string(total)})
-            : chosen == SkillEndgame ? say("{0} contre Stockfish, {1} en problèmes.", {std::to_string(mine.games(chosen)), std::to_string(mine.puzzles(chosen))})
-                                     : say("{0} en partie, {1} en problèmes.", {std::to_string(mine.games(chosen)), std::to_string(mine.puzzles(chosen))});
+        const std::string counted = say("{0} fois contre un bot ou en ligne.", {std::to_string(total)});
         column(app, level > 0 ? "chat/joi" : "chat/vus", {level > 0 ? upper(tr(skillRank(level))) : "?", level > 0 ? Jaw::Grin : Jaw::Flat}, skill.name, tr(skill.detail) + " " + counted);
         if (tall()) sheetTop = sheet_.begin(app, SafeBottom + 84);
         for (int i = 0; i < SkillCount; ++i) drawSkill(app, i);
@@ -214,7 +212,7 @@ private:
         const int weak = weakest(app);
         if (focus_.id < 0) focus_.id = weak < 0 ? 0 : weak;
         if (weak < 0) {
-            column(app, "chat/vus", {"?", Jaw::Flat}, "Points faibles", "Résolvez des problèmes : le chat repère ce que vous ratez le plus.");
+            column(app, "chat/vus", {"?", Jaw::Flat}, "Points faibles", "Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.");
         } else {
             const PuzzleTheme& theme = *themes()[static_cast<std::size_t>(weak)];
             const int value = app.settings.themePercent(theme.key);
@@ -223,24 +221,24 @@ private:
         }
         if (tall()) {
             const int from = sheet_.begin(app);
-            card(app, {16, from, 528, 62 + 7 * 72 + 8}, 0, 0, 7, 72);
-            card(app, {16, from + 584, 528, 62 + 4 * 72 + 8}, 1, 7, 4, 72);
-            card(app, {16, from + 952, 528, 62 + 3 * 72 + 8}, 2, 11, 3, 72);
-            return sheet_.end(app, from + 1246);
+            card(app, {16, from, 528, 62 + 6 * 72 + 8}, 0, 0, 6, 72);
+            card(app, {16, from + 512, 528, 62 + 4 * 72 + 8}, 1, 6, 4, 72);
+            card(app, {16, from + 880, 528, 62 + 3 * 72 + 8}, 2, 10, 3, 72);
+            return sheet_.end(app, from + 1174);
         }
-        card(app, {424, 84, 410, 572}, 0, 0, 7, 72);
-        card(app, {844, 84, 410, 316}, 1, 7, 4, 62);
-        card(app, {844, 410, 410, 246}, 2, 11, 3, 60);
+        card(app, {424, 84, 410, 572}, 0, 0, 6, 84);
+        card(app, {844, 84, 410, 316}, 1, 6, 4, 62);
+        card(app, {844, 410, 410, 246}, 2, 10, 3, 60);
         footer(app, {{Action::Confirm, "S'entraîner"}, {Action::L, "Onglet"}, {Action::Back, "Retour"}}, 424);
     }
 
-    // Tactique, mats, finales ; « Toutes les finales » n'est pas un thème à travailler.
+    // Tactique, mats, finales. Une déviation ne se reconnaît pas à coup sûr dans une partie, et « Toutes les finales » n'est pas un thème.
     static const std::vector<const PuzzleTheme*>& themes() {
         static const std::vector<const PuzzleTheme*> list = [] {
             std::vector<const PuzzleTheme*> found;
             for (const auto& [name, keys] : puzzleFamilies()) {
                 for (const std::string key : keys) {
-                    for (const PuzzleTheme& theme : puzzleThemes()) if (key == theme.key && key != "endgame") found.push_back(&theme);
+                    for (const PuzzleTheme& theme : puzzleThemes()) if (key == theme.key && key != "endgame" && key != "deflection") found.push_back(&theme);
                 }
             }
             return found;
@@ -272,7 +270,7 @@ private:
             app.gfx.middle(theme.name, row.x + 24, middle - 12, 20, word, Align::Left, Bold, row.w - 130);
             gauge(app, {row.x + 24, middle + 5, row.w - 142, 16}, value / 100.0F, focused ? word : value < 60 ? ink::Red : Good, withAlpha(word, 45));
             if (value >= 0) app.gfx.middle(percent(value), row.x + row.w - 24, middle, 38, word, Align::Right, Title, 90);
-            else app.gfx.middle(tried == 0 ? tr("à essayer") : say("encore {0}", {std::to_string(static_cast<int>(Settings::ThemeNeeded) - tried)}), row.x + row.w - 24, middle, 17, word, Align::Right, Plain, 90);
+            else app.gfx.middle(tried == 0 ? tr("jamais vu") : say("encore {0}", {std::to_string(static_cast<int>(Settings::ThemeNeeded) - tried)}), row.x + row.w - 24, middle, 17, word, Align::Right, Plain, 90);
             app.zone(row, first + i);
         }
     }

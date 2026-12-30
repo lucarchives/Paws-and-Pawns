@@ -2009,16 +2009,14 @@ Succès	Successi
 {0}, terminé	{0}, fatto
 Celle-ci se gagne en jouant des parties	Questo si ottiene giocando partite
 À travailler	Da allenare
-{0} en partie.	{0} in partita.
-{0} contre Stockfish, {1} en problèmes.	{0} contro Stockfish, {1} nei problemi.
-{0} en partie, {1} en problèmes.	{0} in partita, {1} nei problemi.
+{0} fois contre un bot ou en ligne.	{0} in partita, contro un bot o online.
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	Analizzi le Sue partite contro un bot o online: il gatto nota ciò che sbaglia di più.
+jamais vu	mai visto
 S'entraîner	Allenati
 À gagner	Da ottenere
 Points faibles	Punti deboli
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Risolva problemi: il gatto nota ciò che sbaglia di più.
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	È ciò che sbaglia di più. «Al Suo livello» glielo proporrà più spesso.
 Votre thème le moins sûr, et déjà bien maîtrisé.	Il Suo tema meno sicuro, e già ben padroneggiato.
-à essayer	da provare
 encore {0}	ancora {0}
 Succès débloqué : {0} !	Successo sbloccato: {0}!
 {0} : vous passez {1} !	{0}: ora è {1}!
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	L'avversario controllava quella casa.
 Cette pièce est défendue, mais une moins forte peut la prendre.	Quel pezzo è difeso, ma uno più debole può prenderlo.
 Cette pièce est plus attaquée que défendue.	Quel pezzo ha più attaccanti che difensori.
 L'adversaire joue {0}.	L'avversario gioca {0}.
+Miaou	Miao
+Oh	Oh
+Hihi	Ih ih

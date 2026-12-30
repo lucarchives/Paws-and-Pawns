@@ -663,6 +663,16 @@ void testReview() {
     require(line->size() == 0 && line->at(0).sideToMove == chess::Color::Black, "réessayer : le coup de la partie est repris");
     press(Action::X);
     shot("32-bilan-reessayer");
+    // Le deuxième appui montre la flèche du meilleur coup, sans le jouer ; un troisième n'y change rien.
+    wait(500);
+    const auto hints = [&] { return std::count(app->audio.heard.begin(), app->audio.heard.end(), "indice"); };
+    const auto before = hints();
+    press(Action::X);
+    shot("32-bilan-fleche");
+    require(hints() == before + 1 && line->size() == 0, "le deuxième indice montre la flèche");
+    wait(500);
+    press(Action::X);
+    require(hints() == before + 1 && line->size() == 0, "un troisième indice ne fait rien de plus");
     // Un autre coup que celui de la partie : Stockfish répond, et tout se reprend.
     tapMove("a7a6");
     require(line->size() == 1, "un autre coup se joue pendant le bilan");
@@ -691,6 +701,29 @@ void testReview() {
     wait(200);
     back();
     require(screen() == home, "annulation de l'analyse");
+    // Le premier bilan d'une partie contre un bot dit quoi travailler ; le relire n'ajoute rien.
+    FinishedGame played;
+    played.opponent = "malo";
+    played.date = "2026-12-10";
+    played.start = chess::toFen(chess::initialPosition());
+    played.result = chess::Result::WhiteWins;
+    played.reason = chess::EndReason::Checkmate;
+    for (const chess::Move& move : setup.record.moves()) played.moves += (played.moves.empty() ? "" : " ") + chess::toUci(move);
+    setup.game = app->history.add(played);
+    setup.mine = chess::Color::White;
+    app->settings.themeResults.clear();
+    for (const bool first : {true, false}) {
+        const auto known = app->settings.themeResults;
+        app->push(makeReviewScreen(setup));
+        wait(100);
+        waitReview();
+        const auto& results = app->settings.themeResults;
+        require((results != known) == first, first ? "le bilan nourrit « À travailler »" : "une seule fois par partie");
+        for (const auto& [theme, outcomes] : results) if (first) std::cout << "  " << theme << " : " << outcomes << '\n';
+        require(results.count("mateIn1") > 0 && results.at("mateIn1").back() == '1', "le mat final est compté");
+        app->pop();
+        app->frame({});
+    }
 }
 
 void testPuzzles() {
@@ -1428,6 +1461,29 @@ void testScreens() {
         app->frame({});
     };
     shot("a01-accueil");
+    // Toucher le chat : il réagit de six façons, et reste au menu ; sans animations, il ne fait que parler.
+    Screen* const home = screen();
+    const bool still = app->motion.still;
+    for (const bool moving : {false, true}) {
+        app->motion.still = !moving;
+        wait(100);
+        std::set<std::string> reactions;
+        for (int i = 0; i < 6; ++i) {
+            tap(210);
+            require(screen() == home, "toucher le chat n'ouvre rien");
+            reactions.insert(app->audio.heard.back());
+            const std::size_t heard = app->audio.heard.size();
+            tap(210);
+            require(app->audio.heard.size() == heard, "un second appui aussitôt ne le coupe pas");
+            wait(250);
+            inspect("chat touché " + std::to_string(i));
+            if (moving) shot("a01-chat-" + std::to_string(i + 1));
+            wait(300);
+        }
+        require(reactions.size() == (moving ? 6 : 3), "réactions différentes : " + std::to_string(reactions.size()));
+    }
+    app->motion.still = still;
+    wait(1500);
     open(makeBotsScreen(), "a02-bots");
     press(Action::R);
     shot("a03-joueurs");
@@ -2737,6 +2793,10 @@ void testSkillsPage() {
         for (auto& [theme, left] : wanted) if (left > 0 && puzzle.hasTheme(theme)) { --left; app->settings.markSolved(puzzle.id); break; }
     }
     for (int i = 0; i < 25; ++i) app->settings.noteTheme("pin", i % 5 < 2);
+    // Le reste, un peu de tout ; le clouage demeure le plus faible.
+    const std::pair<const char*, const char*> results[] = {{"fork", "1101101011"}, {"hangingPiece", "110111011111"}, {"skewer", "01101"}, {"discoveredAttack", "101"}, {"mateIn1", "11111011"},
+                                                           {"mateIn2", "0110101"}, {"backRankMate", "10110"}, {"rookEndgame", "0110101"}, {"promotion", "10111"}};
+    for (const auto& [theme, outcomes] : results) for (const char* c = outcomes; *c != 0; ++c) app->settings.noteTheme(theme, *c == '1');
     // Comme après une mise à jour : un historique déjà rempli, et rien de compté.
     app->settings.beatenBots = {"malo", "nora", "mina", "zoe", "tal@1200", "tal@1600", "morphy@1200"};
     app->settings.coursesDone = {"piece-tour", "piece-fou", "fourchette"};
@@ -2753,8 +2813,38 @@ void testSkillsPage() {
     wait(1500);  // l'accueil compte une partie par image
     require(!app->toasting(), "les succès déjà gagnés ne se fêtent pas");
     require(Achievements::count(*app, BeatBots) == 4 && Achievements::count(*app, BeatPlayers) == 2 && Achievements::count(*app, FollowPath) == 17 && Achievements::count(*app, KeepStreak) == 3, "les succès lisent la progression");
-    require(app->skills.games(SkillMate) == 6 && app->skills.games(SkillCastle) == 3, "l'historique est compté : " + std::to_string(app->skills.games(SkillMate)) + " mats, " + std::to_string(app->skills.games(SkillCastle)) + " roques");
+    require(app->skills.total(SkillMate) == 6 && app->skills.total(SkillCastle) == 3, "l'historique est compté : " + std::to_string(app->skills.total(SkillMate)) + " mats, " + std::to_string(app->skills.total(SkillCastle)) + " roques");
     require(app->skills.takeRaised().empty(), "le passé ne se fête pas");
+    // Les problèmes et l'entraînement servent à progresser : ils ne comptent ni ici, ni dans « À travailler ».
+    const int forks = app->skills.total(SkillFork), endings = app->skills.total(SkillEndgame);
+    int extra = 0;
+    for (std::size_t i = 0; i < app->puzzles.size() && extra < 40; ++i) {
+        Puzzle puzzle;
+        if (app->puzzles.read(i, puzzle) && puzzle.hasTheme("fork") && app->settings.solvedIds.count(puzzle.id) == 0) app->settings.markSolved(puzzle.id), ++extra;
+    }
+    app->settings.endgameBest["deux-tours"] = 9;
+    app->skills.update(*app);
+    require(extra == 40 && app->skills.total(SkillFork) == forks && app->skills.total(SkillEndgame) == endings, "un problème ou une finale d'exercice ne compte pas");
+    {
+        FinishedGame played = app->history.games().back();
+        const GameRecord record = recordOf(played);
+        Verdict verdict;
+        verdict.moves.resize(record.size());
+        verdict.moves[record.size() - 1].before = chess::MateScore - 1;  // un mat en un, trouvé
+        const auto known = app->settings.themeResults;
+        for (const auto kind : {FinishedGame::Training, FinishedGame::Hotseat}) {
+            played.kind = kind;
+            learnFrom(*app, played, record, verdict);
+            require(app->settings.themeResults == known, "ni l'entraînement ni une partie à deux ne disent quoi travailler");
+        }
+        for (const auto kind : {FinishedGame::Bot, FinishedGame::Lichess}) {
+            played.kind = kind;
+            const auto before = app->settings.themeResults;
+            learnFrom(*app, played, record, verdict);
+            require(app->settings.themeResults != before && app->settings.themeResults["mateIn1"].back() == '1', "une partie contre un bot ou en ligne, si");
+        }
+        app->settings.themeResults = known;
+    }
     enter(makeProfileScreen());
     shot("t01-profil");
     press(Action::R);
@@ -2816,13 +2906,13 @@ void testSkillsPage() {
     shot("t05-niveau-gagne");
     require(app->skills.takeRaised().empty(), "fêté une seule fois");
     // Une partie supprimée libère son numéro : la suivante compte quand même, et rien n'est compté deux fois.
-    const int mates = app->skills.games(SkillMate);
+    const int mates = app->skills.total(SkillMate);
     app->history.remove(app->history.games().back().id);
     app->skills.update(*app);
     finish(berger, chess::Color::White);
     app->skills.update(*app);
     app->skills.update(*app);
-    require(app->skills.games(SkillMate) == mates + 1, "la partie suivante compte");
+    require(app->skills.total(SkillMate) == mates + 1, "la partie suivante compte");
     // Un succès ne se fête qu'au menu, une fois, et seulement au déblocage, au Lynx et au Lion ; il est gardé même si le compte redescend.
     until([] { return !app->toasting(); });
     Screen* const home = screen();
@@ -2877,7 +2967,7 @@ void testSkillsPage() {
     Skills reread;
     reread.load(dataDirectory);
     reread.update(*app);
-    require(reread.games(SkillMate) == mates + 1 && reread.level(SkillFork) == app->skills.level(SkillFork), "enregistré");
+    require(reread.total(SkillMate) == mates + 1 && reread.level(SkillFork) == app->skills.level(SkillFork), "enregistré");
     // Les huit grades à la fois, du chaton au lion.
     for (const Achievement& one : achievementList()) require(one.steps.front() > 0 && std::is_sorted(one.steps.begin(), one.steps.end(), std::less_equal<int>()), std::string("paliers : ") + one.name);
     for (int grade = 1; grade <= GradeCount; ++grade) for (const char* kind : {"grade/", "grade/medaille-"}) require(app->gfx.drawing(kind + std::to_string(grade)) != nullptr, "dessin de grade");

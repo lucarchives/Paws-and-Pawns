@@ -243,6 +243,42 @@ void testSkills() {
     }
 }
 
+// Ce qu'une partie analysée dit de chaque thème : trouvé, ou laissé passer.
+void testThemesInGames() {
+    using Seen = std::vector<std::pair<std::string, bool>>;
+    struct Step { const char* move; Quality quality; int before, after; const char* best; };
+    const auto after = [](const std::string& fen, const std::vector<Step>& steps) {
+        GameRecord record(chess::positionFromFen(fen));
+        Verdict verdict;
+        for (const Step& step : steps) {
+            ReviewedMove judged;
+            judged.quality = step.quality;
+            judged.before = step.before;
+            judged.after = step.after;
+            if (step.best != nullptr) judged.best = chess::parseUci(step.best);
+            verdict.moves.push_back(judged);
+            record.play(*chess::parseUci(step.move));
+        }
+        return themesIn(record, verdict, chess::Color::White);
+    };
+    const char* const fork = "r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1";
+    require(after(fork, {{"b5c7", Quality::Best, 0, 300, "b5c7"}}) == Seen({{"fork", true}}), "fourchette trouvée");
+    require(after(fork, {{"b5a3", Quality::Blunder, 0, -500, "b5c7"}}) == Seen({{"fork", false}}), "fourchette laissée passer");
+    require(after(fork, {{"b5a3", Quality::Good, 0, 0, "b5c7"}}).empty(), "un autre bon coup n'est pas une occasion ratée");
+    require(after(fork, {{"b5a3", Quality::Inaccuracy, 0, -60, "b5c7"}}).empty(), "une imprécision ne dit rien");
+    require(after(fork, {{"b5c7", Quality::Theory, 0, 0, nullptr}}).empty(), "la théorie ne compte pas");
+    const char* const corridor = "6k1/5ppp/8/8/8/8/8/R3N1K1 w - - 0 1";
+    require(after(corridor, {{"a1a8", Quality::Best, chess::MateScore - 1, chess::MateScore, "a1a8"}}) == Seen({{"mateIn1", true}, {"backRankMate", true}}), "mat du couloir trouvé");
+    require(after(corridor, {{"a1a7", Quality::Miss, chess::MateScore - 1, 600, "a1a8"}}) == Seen({{"mateIn1", false}, {"backRankMate", false}}), "mat du couloir laissé passer");
+    require(after(corridor, {{"a1a7", Quality::Best, chess::MateScore - 3, chess::MateScore - 2, "a1a7"}}) == Seen({{"mateIn2", true}}), "un mat en deux se garde");
+    const std::vector<Step> held = {{"a1b1", Quality::Best, 0, 0, "a1b1"}, {"g8f8", Quality::Best, 0, 0, nullptr}, {"b1c1", Quality::Best, 0, 0, "b1c1"}, {"f8g8", Quality::Best, 0, 0, nullptr}, {"c1d1", Quality::Best, 0, 0, "c1d1"}};
+    std::vector<Step> lost = held;
+    lost[2].quality = Quality::Mistake;
+    const char* const rooks = "6k1/r4ppp/8/8/8/8/5PPP/R5K1 w - - 0 1";
+    require(after(rooks, held) == Seen({{"rookEndgame", true}}), "finale de tours tenue");
+    require(after(rooks, lost) == Seen({{"rookEndgame", false}}), "finale de tours abîmée");
+}
+
 // À quel point la détection retrouve les thèmes que Lichess donne à ses problèmes.
 void measureSkills() {
     PuzzleSet puzzles;
@@ -1156,6 +1192,7 @@ int main(int argc, char** argv) {
         setLanguage("fr", std::string(SOURCE_DIR) + "/assets");
         if (argc > 1 && std::string(argv[1]) == "competences") {
             testSkills();
+            testThemesInGames();
             measureSkills();
             return 0;
         }
@@ -1176,6 +1213,7 @@ int main(int argc, char** argv) {
         testMistakesPerGame();
         testProgressMemory();
         testSkills();
+        testThemesInGames();
         testFamousGames();
         testPgn();
         testRecord();

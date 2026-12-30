@@ -2009,16 +2009,14 @@ Succès	Logros
 {0}, terminé	{0}, completo
 Celle-ci se gagne en jouant des parties	Este se gana jugando partidas
 À travailler	Para trabajar
-{0} en partie.	{0} en partidas.
-{0} contre Stockfish, {1} en problèmes.	{0} contra Stockfish, {1} en problemas.
-{0} en partie, {1} en problèmes.	{0} en partidas, {1} en problemas.
+{0} fois contre un bot ou en ligne.	{0} en partidas, contra un bot o en línea.
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	Analice sus partidas contra un bot o en línea: el gato detecta lo que más falla.
+jamais vu	aún no
 S'entraîner	Entrenar
 À gagner	Por ganar
 Points faibles	Puntos débiles
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Resuelva problemas: el gato detecta lo que más falla.
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	Es lo que más falla. «A su nivel» se lo propondrá más a menudo.
 Votre thème le moins sûr, et déjà bien maîtrisé.	Su tema menos seguro, y ya bien dominado.
-à essayer	por probar
 encore {0}	faltan {0}
 Succès débloqué : {0} !	¡Logro desbloqueado: {0}!
 {0} : vous passez {1} !	{0}: ¡ya es {1}!
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	El rival vigilaba esa casilla.
 Cette pièce est défendue, mais une moins forte peut la prendre.	Esa pieza está defendida, pero otra más débil puede tomarla.
 Cette pièce est plus attaquée que défendue.	Esa pieza tiene más atacantes que defensores.
 L'adversaire joue {0}.	El rival juega {0}.
+Miaou	Miau
+Oh	Oh
+Hihi	Jiji

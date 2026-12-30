@@ -637,7 +637,7 @@ private:
             const FinishedGame* game = app.history.find(id_);
             if (game != nullptr) {
                 app.revisions.collect(review_->record(), review_->verdict(), game->human, opponentName(*game), game->date);
-                if (game->kind != FinishedGame::Training) app.skills.addBrilliant(review_->side(game->human).count[static_cast<std::size_t>(Quality::Brilliant)]);
+                learnFrom(app, *game, review_->record(), review_->verdict());
                 app.history.reviewed(id_, review_->side(Color::White).accuracy, review_->side(Color::Black).accuracy);
             }
             review_.reset();

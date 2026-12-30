@@ -89,8 +89,8 @@ Chaque chat garde le repère de sa pièce : croix, couronne, créneaux, mitre, c
 ### Progresser
 
 - **Séance du jour** : quelques minutes avec vos erreurs, une ouverture, des problèmes et une leçon ou une finale.
-- **12 compétences**, comme la fourchette, le clouage ou le roque, qui montent de niveau quand vous les utilisez en
-  partie et en problème. L'application montre aussi les thèmes que vous ratez le plus.
+- **12 compétences**, comme la fourchette, le clouage ou le roque, qui montent de niveau quand vous les utilisez dans
+  vos parties contre les bots et en ligne. D'après vos bilans, l'application montre aussi les thèmes que vous ratez le plus.
 - **12 succès** à huit grades, de Chaton à Lion. Les derniers gagnés s'affichent sur votre profil.
 - **Avertissement avant une gaffe** à l'entraînement : quand un coup perd beaucoup, le chat vous laisse l'annuler. Il se
   désactive.

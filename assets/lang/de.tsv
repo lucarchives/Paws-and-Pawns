@@ -2009,16 +2009,14 @@ Succès	Erfolge
 {0}, terminé	{0}, fertig
 Celle-ci se gagne en jouant des parties	Diesen gewinnt man durch gespielte Partien
 À travailler	Zu üben
-{0} en partie.	{0} in Partien.
-{0} contre Stockfish, {1} en problèmes.	{0} gegen Stockfish, {1} in Aufgaben.
-{0} en partie, {1} en problèmes.	{0} in Partien, {1} in Aufgaben.
+{0} fois contre un bot ou en ligne.	{0} in Partien, gegen einen Bot oder online.
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	Analysieren Sie Ihre Partien gegen einen Bot oder online: Die Katze merkt sich, was Ihnen am häufigsten misslingt.
+jamais vu	noch nie
 S'entraîner	Üben
 À gagner	Noch offen
 Points faibles	Schwächen
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Lösen Sie Aufgaben: Die Katze merkt sich, was Ihnen am häufigsten misslingt.
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	Das misslingt Ihnen am häufigsten. „Auf Ihrem Niveau“ bringt mehr davon.
 Votre thème le moins sûr, et déjà bien maîtrisé.	Ihr unsicherstes Thema, und schon gut beherrscht.
-à essayer	noch offen
 encore {0}	noch {0}
 Succès débloqué : {0} !	Erfolg freigeschaltet: {0}!
 {0} : vous passez {1} !	{0}: Sie sind jetzt {1}!
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	Der Gegner bewachte dieses Feld.
 Cette pièce est défendue, mais une moins forte peut la prendre.	Diese Figur ist gedeckt, aber eine schwächere kann sie schlagen.
 Cette pièce est plus attaquée que défendue.	Diese Figur wird öfter angegriffen als gedeckt.
 L'adversaire joue {0}.	Der Gegner spielt {0}.
+Miaou	Miau
+Oh	Oh
+Hihi	Hihi

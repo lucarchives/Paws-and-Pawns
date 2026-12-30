@@ -2009,16 +2009,14 @@ Succès	업적
 {0}, terminé	{0}, 완료
 Celle-ci se gagne en jouant des parties	이 기술은 대국을 두며 얻습니다
 À travailler	연습할 것
-{0} en partie.	대국에서 {0}.
-{0} contre Stockfish, {1} en problèmes.	Stockfish 상대로 {0}, 퍼즐에서 {1}.
-{0} en partie, {1} en problèmes.	대국에서 {0}, 퍼즐에서 {1}.
+{0} fois contre un bot ou en ligne.	봇 대국과 온라인 대국에서 {0}.
+Faites le bilan de vos parties contre un bot ou en ligne : le chat repère ce que vous ratez le plus.	봇 대국이나 온라인 대국을 분석해 보세요. 고양이가 가장 자주 놓치는 것을 찾아냅니다.
+jamais vu	아직 없음
 S'entraîner	연습하기
 À gagner	아직 못 얻음
 Points faibles	약한 부분
-Résolvez des problèmes : le chat repère ce que vous ratez le plus.	퍼즐을 푸세요. 고양이가 가장 자주 틀리는 것을 찾아냅니다.
 C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	가장 자주 틀리는 주제입니다. ‘내 수준에 맞게’에서 더 자주 나옵니다.
 Votre thème le moins sûr, et déjà bien maîtrisé.	가장 자신 없는 주제지만, 이미 잘하고 있습니다.
-à essayer	도전해 보기
 encore {0}	{0} 남음
 Succès débloqué : {0} !	업적 달성: {0}!
 {0} : vous passez {1} !	{0}: 이제 {1}입니다!
@@ -2210,3 +2208,6 @@ L'adversaire gardait cette case.	상대가 지키고 있던 칸입니다.
 Cette pièce est défendue, mais une moins forte peut la prendre.	이 기물은 보호받지만 더 약한 기물이 잡을 수 있습니다.
 Cette pièce est plus attaquée que défendue.	이 기물은 수비보다 공격이 더 많습니다.
 L'adversaire joue {0}.	상대의 수: {0}.
+Miaou	야옹
+Oh	앗
+Hihi	히히

@@ -526,9 +526,6 @@ private:
         }
         found_ += solved;
         if (queue_.empty() ? source_ != PuzzleSource::Local && !fromLichess() : !session_ || known) return;
-        for (const PuzzleTheme& theme : puzzleThemes()) {
-            if (theme.key[0] != 0 && std::string(theme.key) != "endgame" && puzzle_.hasTheme(theme.key)) app.settings.noteTheme(theme.key, solved);
-        }
         if (level_ >= 0) results_.push_back(solved);
         Settings& s = app.settings;
         const int before = s.puzzleRating;
