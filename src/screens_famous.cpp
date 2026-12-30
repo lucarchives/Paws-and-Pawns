@@ -230,7 +230,7 @@ public:
             const SDL_Rect rect = tall() ? SDL_Rect{16, from + i * 118, 528, 110} : SDL_Rect{26 + column * 309, 104 + row * 140, 301, 132};
             const bool focused = focus_.id == i && !tall();
             const SDL_Color ink = choice(app, rect, focused);
-            avatar(app, players[i].key, {rect.x, rect.y, 104, rect.h}, focused ? ink::Cream : (tall() ? i : row + column) % 2 == 0 ? ink::Pink : rgb(0xd3c6f2));
+            avatar(app, players[i].key, {rect.x, rect.y, 104, rect.h}, focused ? ink::Cream : (tall() ? i : row + column) % 2 == 0 ? app.theme().stage : mix(app.theme().dark, ink::Cream, 0.4F));
             const int x = rect.x + (tall() ? 122 : 116), width = tall() ? 390 : 175, best = bestOf(app, game);
             int used = 19 + app.gfx.paragraph(players[i].name, x, rect.y + 14, width, 30, ink, 58, Align::Left, Title);
             used += app.gfx.paragraph(say("contre {0}", {game.opponent}), x, rect.y + used, width, 16, ink, 44);

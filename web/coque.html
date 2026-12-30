@@ -47,6 +47,16 @@ var Module = {
     var couleur = '#' + (Module.sombre ? bas : haut).toString(16).padStart(6, '0');
     document.documentElement.style.background = document.body.style.background = couleur;
     document.querySelector('meta[name=theme-color]').content = couleur;
+    // iOS garde sous l'heure la couleur du lancement : il ne la relit que si un élément fixe apparaît en haut de la page.
+    // Une bande de la bonne couleur y passe donc deux images, une fois la page posée.
+    if (!/iPhone|iPod|iPad/.test(navigator.userAgent)) return;
+    clearTimeout(Module.bande);
+    Module.bande = setTimeout(function () {
+      var bande = document.createElement('div');
+      bande.style.cssText = 'position:fixed;top:0;left:0;right:0;height:16px;z-index:9;pointer-events:none;background:' + couleur;
+      document.body.appendChild(bande);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { bande.remove(); }); });
+    }, 150);
   },
   marges: { Top: 0, Bottom: 0 },
   locateFile: function (nom, dossier) { return dossier + nom + '?v=__VERSION__'; }

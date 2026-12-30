@@ -335,30 +335,30 @@ private:
                     for (const char* bot : {"bot/hugo", "bot/zoe", "bot/basile"}) app.gfx.draw(bot, x, y + half - 208 * size, size), x += step;
                 }
                 bigTile(app, {left, t.dark, tr("À deux"), tr("Sur cet écran"), "camp/deux", waitingFor(app, TwoPlayers)}, TwoPlayers);
-                bigTile(app, {right, t.ear, tr("En ligne"), tr("Avec Lichess"), "chat/loin"}, OnlineGame);
+                bigTile(app, {right, t.stage, tr("En ligne"), tr("Avec Lichess"), "chat/loin"}, OnlineGame);
                 break;
             }
             case 1:
                 bigTile(app, {wide, t.accent, tr("Séance du jour"), app.daily.finished() ? tr("Terminée, à demain !") : say("{0} petites étapes", {std::to_string(app.daily.steps.size())}) + ", " + remaining(app), "chat/fier"}, Today);
                 bigTile(app, {column(0), t.dark, tr("Entraînement"), "", "chat/base", waitingFor(app, Practise), true}, Practise);
                 bigTile(app, {column(1), t.card, tr("Problèmes"), "", "chat/dou", waitingFor(app, Puzzles), true}, Puzzles);
-                bigTile(app, {column(2), t.ear, tr("Finales"), "", "chat/las", {}, true}, Finals);
+                bigTile(app, {column(2), t.stage, tr("Finales"), "", "chat/las", {}, true}, Finals);
                 break;
             case 2:
                 bigTile(app, {wide, t.accent, tr("Leçons"), tr("Depuis la marche des pièces, sans rien connaître"), "chat/lun"}, Courses);
                 bigTile(app, {left, t.dark, tr("Ouvertures"), tr("Coup par coup"), "chat/vus", waitingFor(app, Openings)}, Openings);
-                bigTile(app, {right, t.ear, tr("Parties célèbres"), tr("À deviner"), "chat/fier"}, FamousGames);
+                bigTile(app, {right, t.stage, tr("Parties célèbres"), tr("À deviner"), "chat/fier"}, FamousGames);
                 break;
             case 3:
                 bigTile(app, {wide, t.accent, tr("Vos parties"), tr("Avec leur bilan. Votre pseudo suffit, sans mot de passe."), "chat/bas"}, ChessCom);
                 bigTile(app, {left, t.dark, tr("Problème du jour"), "", "chat/dou"}, DailyPuzzle);
-                bigTile(app, {right, t.ear, tr("Au hasard"), tr("Un problème"), "camp/hasard"}, RandomPuzzle);
+                bigTile(app, {right, t.stage, tr("Au hasard"), tr("Un problème"), "camp/hasard"}, RandomPuzzle);
                 break;
             default:
                 bigTile(app, {wide, t.accent, tr("Mon profil"), tr("Vos succès, vos compétences, vos parties"), "chat/fier"}, Profile);
                 bigTile(app, {column(0), t.dark, tr("Succès"), "", "chat/joi", {}, true}, Rewards);
                 bigTile(app, {column(1), t.card, tr("Compétences"), "", "chat/base", {}, true}, Abilities);
-                bigTile(app, {column(2), t.ear, tr("Réglages"), "", "chat/calme", {}, true}, Settings);
+                bigTile(app, {column(2), t.stage, tr("Réglages"), "", "chat/calme", {}, true}, Settings);
                 break;
         }
     }
@@ -881,13 +881,13 @@ public:
         const int go = bottomButtonTop(), choices = go - 392;
         const int half = choices / 2;
         const SDL_Rect high{0, 0, ScreenWidth, half}, low{0, half, ScreenWidth, choices - half};
-        app.gfx.fill(high, rgb(0x8f7cc4));
+        app.gfx.fill(high, app.theme().foe);
         app.gfx.fill(low, t.accent);
         const float scale = std::min(1.5F, (half - SafeTop / 2) / 205.0F), x = ScreenWidth / 2.0F - 100 * scale;
         {
             const Gfx::Clipped clipped(app.gfx, high);
             app.gfx.upsideDown(ScreenWidth / 2, half / 2);
-            talkingCat(app, black ? "court/blanc-vus" : "court/vus", x, 8 - 71 * scale, scale, rgb(0x8f7cc4), {tr("J2"), Jaw::Grin, 196, 66, 0.34F});
+            talkingCat(app, black ? "court/blanc-vus" : "court/vus", x, 8 - 71 * scale, scale, app.theme().foe, {tr("J2"), Jaw::Grin, 196, 66, 0.34F});
             app.gfx.upright();
         }
         {
@@ -921,13 +921,13 @@ public:
         const Theme& t = app.theme();
         // Les deux joueurs face à face.
         const bool black = app.settings.hotseatSide == 1;
-        app.gfx.fill({0, 0, 400, 360}, rgb(0x8f7cc4));
+        app.gfx.fill({0, 0, 400, 360}, app.theme().foe);
         app.gfx.fill({0, 360, 400, 360}, t.accent);
         const SDL_Rect low{0, 360, 400, 360}, high{0, 0, 400, 360};
         constexpr float Scale = 1.66F, X = 200 - 100 * Scale, Y = 44 - 77 * Scale;
         app.gfx.clip(&high);
         app.gfx.upsideDown(200, 180);
-        talkingCat(app, black ? "court/blanc-vus" : "court/vus", X, Y, Scale, rgb(0x8f7cc4), {tr("J2"), Jaw::Grin, 196, 66, 0.34F});
+        talkingCat(app, black ? "court/blanc-vus" : "court/vus", X, Y, Scale, app.theme().foe, {tr("J2"), Jaw::Grin, 196, 66, 0.34F});
         app.gfx.upright();
         app.gfx.clip(&low);
         talkingCat(app, black ? "court/vus" : "court/blanc-vus", X, 360 + Y, Scale, t.accent, {tr("J1"), Jaw::Grin, 196, 66, 0.34F});
@@ -1097,7 +1097,7 @@ public:
         heading("Pièces", pieces);
         for (int i = 0; i < static_cast<int>(pieceSets().size()); ++i) {
             const SDL_Rect rect{16 + i % 3 * 178, y + i / 3 * 118, 172, 112};
-            const SDL_Color ink = tile(app, rect, t.card);
+            const SDL_Color ink = tile(app, rect, darkColor(t.card) ? t.dark : t.card);  // une pièce noire doit s'y voir
             samples(app, pieceSets()[i].key, {rect.x + 22, rect.y + 14, 128, 62});
             app.gfx.middle(pieceSets()[i].name, rect.x + 86, rect.y + 93, 18, ink, Align::Center, Bold, 150);
             place(200 + i, rect, app.settings.pieces == pieceSets()[i].key);
@@ -1142,6 +1142,7 @@ public:
             if (card) {
                 app.gfx.glyph("+", rect.x + 54.0F, rect.y + 38.0F, 54, on ? ink : t.action, Title);
             } else {
+                if (darkColor(t.card) && !on) app.gfx.fill({rect.x + 3, rect.y + 6, 102, 62}, t.dark);  // une pièce noire doit s'y voir
                 samples(app, pieceSets()[i].key, {rect.x + 3, rect.y + 12, 102, 50});
             }
             app.gfx.middle(!card ? pieceSets()[i].name : on ? active : "Carte SD", rect.x + 54, rect.y + 84, 15, ink, Align::Center, Bold, 104);

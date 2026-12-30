@@ -251,7 +251,7 @@ public:
             const PlayerInfo player = info(app, color);
             const bool top = color == high;
             if (!top) below(app, 412);
-            playerStage(app, top ? sceneOf(220) : SDL_Rect{SidePanel.x, 412, SidePanel.w, tall() ? 116 : KeysTop - 412}, player, top ? rgb(0x8f7cc4) : t.accent, player.clock);
+            playerStage(app, top ? sceneOf(220) : SDL_Rect{SidePanel.x, 412, SidePanel.w, tall() ? 116 : KeysTop - 412}, player, top ? app.theme().foe : t.accent, player.clock);
         }
         if (!tall()) app.gfx.round({SidePanel.x, 220, SidePanel.w, 192}, 0, t.deep);
         else panel(app, 528);

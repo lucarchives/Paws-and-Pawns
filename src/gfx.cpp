@@ -304,12 +304,13 @@ void Gfx::scrap(int index, const SDL_FRect& from, const SDL_FRect& to) {
 
 void Gfx::scoop(int index, SDL_FPoint from, SDL_FPoint to, float radius, float scale) {
     if (papers_[index] == nullptr) return;
-    constexpr int Sides = 48;
+    constexpr int Sides = 96;
     std::vector<SDL_Vertex> vertices;
     std::vector<int> indices;
     const auto add = [&](float x, float y, Uint8 alpha) {
-        vertices.push_back({{to.x + x * scale, to.y + y * scale}, {255, 255, 255, alpha},
-                            {std::clamp((from.x + x) / ScreenWidth, 0.0F, 1.0F), std::clamp((from.y + y) / ScreenHeight, 0.0F, 1.0F)}});
+        // Hors de la page, le point revient au bord avec son image : elle ne se déforme pas.
+        const float px = std::clamp(from.x + x, 0.0F, static_cast<float>(ScreenWidth)), py = std::clamp(from.y + y, 0.0F, static_cast<float>(ScreenHeight));
+        vertices.push_back({{to.x + (px - from.x) * scale, to.y + (py - from.y) * scale}, {255, 255, 255, alpha}, {px / ScreenWidth, py / ScreenHeight}});
     };
     add(0, 0, 255);
     for (const auto& [reach, alpha] : {std::pair{radius - 1, Uint8{255}}, {radius, Uint8{0}}}) {
@@ -425,7 +426,11 @@ void Gfx::draw(const std::string& name, float x, float y, float scale, const std
     copy(sprite.texture, target);
 }
 
-void Gfx::draw(const std::string& name, float x, float y, float scale, Uint8 alpha) { draw(name, x, y, scale, {}, "", alpha); }
+void Gfx::draw(const std::string& name, float x, float y, float scale, Uint8 alpha) {
+    // Les pièces portent la robe : leur fourrure ou leur contour, et le collier des noires.
+    if (name.rfind("piece/", 0) != 0 && name.rfind("souris/", 0) != 0) return draw(name, x, y, scale, {}, "", alpha);
+    draw(name, x, y, scale, {{ink::Night, theme_->deep}, {ink::Amber, theme_->accent}}, std::string("p") + theme_->key, alpha);
+}
 
 SDL_Color Gfx::earOn(SDL_Color ground) const { return same(ground, theme_->ear) && !same(ground, theme_->back) ? ink::Red : theme_->ear; }
 SDL_Color Gfx::eyeOn(SDL_Color ground) const { return same(ground, theme_->eye) ? ink::Cream : theme_->eye; }
@@ -469,7 +474,8 @@ void Gfx::tinted(const std::string& name, const SDL_Rect& rect, SDL_Color night,
     if (found == nullptr) return;
     const float scale = std::min(rect.w / found->w, rect.h / found->h);
     draw(name, rect.x + (rect.w - found->w * scale) / 2 - found->x * scale, rect.y + (rect.h - found->h * scale) / 2 - found->y * scale, scale,
-         {{ink::Night, night}, {ink::Cream, cream}}, "t" + std::to_string(night.r * 65536 + night.g * 256 + night.b) + "," + std::to_string(cream.r * 65536 + cream.g * 256 + cream.b), 255);
+         {{ink::Night, night}, {ink::Cream, cream}, {ink::Amber, theme_->eye}, {ink::Pink, dark(theme_->ear) ? ink::Pink : theme_->ear}},
+         std::string("t") + theme_->key + std::to_string(night.r * 65536 + night.g * 256 + night.b) + "," + std::to_string(cream.r * 65536 + cream.g * 256 + cream.b), 255);
 }
 
 namespace {

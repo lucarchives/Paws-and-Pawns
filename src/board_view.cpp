@@ -519,7 +519,7 @@ bool BoardView::drawTurning(App& app, const chess::Position& shown) {
     for (const int square : {lastFrom_, lastTo_}) {
         if (square < 0) continue;
         const SDL_Point at = place(square);
-        painted[static_cast<std::size_t>(at.y * 8 + at.x)] = rgb(0xffd58a);
+        painted[static_cast<std::size_t>(at.y * 8 + at.x)] = app.theme().last;
     }
     const Gfx::Clipped clipped(app.gfx, rect);
     app.gfx.fill(rect, app.theme().back);
@@ -563,7 +563,13 @@ void BoardView::draw(App& app, bool showCursor) {
         shown.squares[selected_] = {};
     }
     const float unit = size / 90.0F;  // les signes sont dessinés pour une case de 90
-    static constexpr SDL_Color Last = rgb(0xffd58a), Fresh = rgb(0x8fdcb3), Planned = rgb(0x8fb4ff), Aimed = rgb(0xffc2b3), Threatened = rgb(0xffb3cb), Refused = rgb(0xff7a63);
+    // Une case marquée se détache toujours des cases sombres : si sa couleur s'y confond, elle fonce.
+    const auto seen = [&](SDL_Color color, SDL_Color deeper) {
+        const SDL_Color dark = gfx.darkSquare();
+        return std::abs(color.r - dark.r) + std::abs(color.g - dark.g) + std::abs(color.b - dark.b) < 85 ? deeper : color;
+    };
+    const SDL_Color Last = t.last, Fresh = seen(rgb(0x8fdcb3), rgb(0x3fb8a0)), Planned = seen(rgb(0x8fb4ff), rgb(0x6a8cf5)), Aimed = seen(rgb(0xffc2b3), rgb(0xff9b86)),
+                    Threatened = seen(rgb(0xffb3cb), rgb(0xff86b0)), Refused = seen(rgb(0xff7a63), Danger);
     gfx.board(rect);
     std::vector<int> painted;
     const auto paint = [&](int square, SDL_Color color) {

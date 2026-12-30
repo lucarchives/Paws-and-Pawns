@@ -119,8 +119,8 @@ private:
 
     // Le chat las, le chat pressé, et le chat mélangé comme les pièces du Chess960.
     static void drawMode(App& app, int mode, const SDL_Rect& rect) {
-        if (mode == 0) return catTile(app, rect, ink::Pink, "chat/las", upper(tr("Classique")), Jaw::Flat);
-        if (mode == 1) return catTile(app, rect, ink::Amber, "chat/eff", upper(tr("Blitz")), Jaw::Grin, "signe/eclairs");
+        if (mode == 0) return catTile(app, rect, app.theme().stage, "chat/las", upper(tr("Classique")), Jaw::Flat);
+        if (mode == 1) return catTile(app, rect, app.theme().accent, "chat/eff", upper(tr("Blitz")), Jaw::Grin, "signe/eclairs");
         app.gfx.fill(rect, ink::Cream);
         app.gfx.clip(&rect);
         const float view = rect.w / 264.0F, scale = view * 0.82F, x = rect.x + 50 * view, y = rect.y - 6 * view;

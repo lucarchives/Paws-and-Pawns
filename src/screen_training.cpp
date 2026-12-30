@@ -54,17 +54,17 @@ public:
         const int inside = box.w - 36;
         const SDL_Color ink = tile(app, box, t.card);
         if (app.settings.trainSide == 2) {
-            app.gfx.fill(face, ink::Pink);
+            app.gfx.fill(face, app.theme().stage);
             {
                 const Gfx::Clipped clipped(app.gfx, face);
-                app.gfx.cat("camp/deux", face.x + (face.w - 168) / 2.0F, face.y + 10, 0.84F, ink::Pink);
+                app.gfx.cat("camp/deux", face.x + (face.w - 168) / 2.0F, face.y + 10, 0.84F, app.theme().stage);
             }
             app.gfx.middle("Sans adversaire", box.x + 18, box.y + 32, 32, ink, Align::Left, Title, inside);
             app.gfx.paragraph("Vous déplacez les deux camps, pour essayer une idée ou refaire une partie.", box.x + 18, box.y + 58, inside, 18, ink, 140);
         } else {
             const BotProfile& bot = botByKey(app.settings.bot);
             const std::string name = bot.key;
-            namedCat(app, name.substr(0, name.find('@')), bot.name, face, ink::Pink, -13);
+            namedCat(app, name.substr(0, name.find('@')), bot.name, face, app.theme().stage, -13);
             app.gfx.middle(std::to_string(bot.elo), box.x + 20, box.y + 44, 52, ink);
             if (tall()) app.gfx.middle(bot.name, box.x + box.w - 20, box.y + 46, 30, ink, Align::Right, Title, 180);
             app.gfx.paragraph(bot.title, box.x + 20, box.y + 78, inside, 18, ink, tall() ? 50 : 76);

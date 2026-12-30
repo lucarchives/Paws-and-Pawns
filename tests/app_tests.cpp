@@ -1385,6 +1385,13 @@ void testThemes() {
     }
     const Theme& oled = app->theme();
     require(oled.back.r + oled.back.g + oled.back.b == 0, "le fond OLED est noir");
+    // Chaque robe se reconnaît en pleine partie, et ses pièces noires se détachent de son plateau.
+    const auto apart = [](SDL_Color x, SDL_Color y) { return std::abs(x.r - y.r) + std::abs(x.g - y.g) + std::abs(x.b - y.b); };
+    for (const Theme& one : themes()) {
+        require(apart(one.deep, one.dark) > 220 && apart(one.last, one.dark) > 60 && apart(one.last, one.light) > 60, std::string("plateau lisible, ") + one.key);
+        require(apart(one.stage, one.back) > 30 && apart(one.accent, one.card) > 60 && apart(one.accent, one.cat) > 60, std::string("scène et choix visibles, ") + one.key);
+        for (const Theme& two : themes()) require(&one == &two || apart(one.dark, two.dark) + apart(one.stage, two.stage) + apart(one.deep, two.deep) > 100, std::string("robes distinctes, ") + one.key + " " + two.key);
+    }
     for (const Theme& coat : themes()) {
         app->settings.theme = coat.key;
         app->applyTheme();

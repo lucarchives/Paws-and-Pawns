@@ -63,7 +63,7 @@ public:
             const std::size_t ply = record_.view();
             const bool moved = ply > 0 && !player.active;
             if (!top) below(app, 432);
-            playerStage(app, top ? sceneOf(210) : SDL_Rect{SidePanel.x, 432, SidePanel.w, tall() ? 116 : KeysTop - 432}, player, top ? rgb(0x8f7cc4) : t.accent,
+            playerStage(app, top ? sceneOf(210) : SDL_Rect{SidePanel.x, 432, SidePanel.w, tall() ? 116 : KeysTop - 432}, player, top ? app.theme().foe : t.accent,
                         moved ? app.san(record_.sans()[ply - 1]) : upper(tr(color == Color::White ? "Blancs" : "Noirs")));
         }
         std::vector<Hint> commands{{Action::L, "Reculer"}, {Action::R, "Avancer"}, {Action::Y, "Retourner"}, {Action::Back, "Retour"}};
@@ -251,7 +251,7 @@ private:
             const SDL_Rect arrow{k == 0 ? 16 : ScreenWidth - 80, Content.y, 64, 60};
             const bool able = k == 0 ? client.month() > 0 : client.month() < last;
             const SDL_Color ink = tile(app, arrow, t.deep);
-            chevron(app, arrow.x + 32.0F, arrow.y + 30.0F, 10, withAlpha(ink, able ? 255 : 90), k == 0);
+            chevron(app, arrow.x + 32.0F, arrow.y + 30.0F, 10, able ? ink : mix(t.deep, ink, 0.35F), k == 0);
             if (able) app.actionZone(arrow, k == 0 ? Action::L : Action::R);
         }
         app.gfx.middle(month, ScreenWidth / 2, Content.y + 20, 21, t.onBack, Align::Center, Bold, 380);

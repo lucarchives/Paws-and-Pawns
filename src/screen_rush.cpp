@@ -69,8 +69,8 @@ public:
         const int lost = std::min(Lives, static_cast<int>(missed_.size()));
         const bool timed = Modes[mode_].seconds > 0;
         // Trois yeux : chaque erreur en ferme un.
-        if (over_) stage(app, scene, record_broken_ ? t.accent : ink::Lilac, record_broken_ ? "court/joi" : "court/las", upper(tr(record_broken_ ? "Record !" : "Fini !")), record_broken_ ? Jaw::Grin : Jaw::Flat);
-        else stage(app, scene, failedAt_ != 0 || (timed && left_ < 20000) ? ink::Red : ink::Pink, "court/trois-" + std::to_string(lost), timed ? clockText(left_) : std::to_string(solved_), failedAt_ != 0 ? Jaw::Pout : Jaw::Grin);
+        if (over_) stage(app, scene, record_broken_ ? t.accent : app.theme().dark, record_broken_ ? "court/joi" : "court/las", upper(tr(record_broken_ ? "Record !" : "Fini !")), record_broken_ ? Jaw::Grin : Jaw::Flat);
+        else stage(app, scene, failedAt_ != 0 || (timed && left_ < 20000) ? ink::Red : app.theme().stage, "court/trois-" + std::to_string(lost), timed ? clockText(left_) : std::to_string(solved_), failedAt_ != 0 ? Jaw::Pout : Jaw::Grin);
 
         below(app, 300);
         const SDL_Color ink = panel(app, 300);
@@ -235,7 +235,7 @@ public:
             const int step = tall() ? std::min(270, (Content.h - 40) / 3) : 0;
             const SDL_Rect rect = tall() ? SDL_Rect{16, Content.y + i * step, 250, step - 8} : SDL_Rect{26 + i * 412, 96, 404, 330};
             const SDL_Rect caption = tall() ? SDL_Rect{266, rect.y, 278, rect.h} : SDL_Rect{rect.x, 426, 404, 146}, whole = tall() ? SDL_Rect{16, rect.y, 528, rect.h} : SDL_Rect{rect.x, 96, 404, 476};
-            catTile(app, rect, i == 0 ? ink::Pink : i == 1 ? ink::Amber : ink::Cream, i == 2 ? "chat/trois" : i == 0 ? "chat/eff" : "chat/dou", upper(words[i]), Jaw::Grin, i == 0 ? "signe/eclairs" : "");
+            catTile(app, rect, i == 0 ? app.theme().stage : i == 1 ? app.theme().accent : ink::Cream, i == 2 ? "chat/trois" : i == 0 ? "chat/eff" : "chat/dou", upper(words[i]), Jaw::Grin, i == 0 ? "signe/eclairs" : "");
             const SDL_Color ink = pick(app, caption, focus_.id == i, t.deep);
             app.gfx.paragraph(Modes[i].detail, caption.x + 22, caption.y + (tall() ? 22 : 14), caption.w - 44, tall() ? 20 : 18, ink, caption.h - 74);
             app.gfx.middle("Record", caption.x + 22, caption.y + caption.h - 30, 19, ink, Align::Left, Plain, 200);

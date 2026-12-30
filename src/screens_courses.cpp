@@ -242,8 +242,8 @@ public:
         }
         board_.draw(app, !finished());
         const char* const word = !exercise ? "À retenir" : finished() ? "Bravo !" : wrong_ ? "Non !" : played_ > 0 ? "Bien vu !" : "À vous";
-        const SDL_Color ground = exercise && finished() ? t.accent : wrong_ ? ink::Red : ink::Pink;
-        stage(app, sceneOf(236), ground, exercise && finished() ? "court/jol-rouge" : wrong_ ? "court/eff" : ground.r == ink::Pink.r && ground.g == ink::Pink.g ? "court/lun-rouge" : "court/lun",
+        const SDL_Color ground = exercise && finished() ? t.accent : wrong_ ? ink::Red : app.theme().stage;
+        stage(app, sceneOf(236), ground, exercise && finished() ? "court/jol-rouge" : wrong_ ? "court/eff" : !(exercise && finished()) ? "court/lun-rouge" : "court/lun",
               upper(tr(word)), !exercise ? Jaw::Flat : wrong_ ? Jaw::Pout : Jaw::Grin);
 
         below(app, 236);

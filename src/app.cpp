@@ -77,7 +77,7 @@ void App::applyTheme() {
     for (const Theme& theme : themes()) {
         if (settings.theme == theme.key) gfx.setTheme(theme);
     }
-    if (now_ > 0 && !motion.still && before != &gfx.theme()) coat_ = before, coatAt_ = now_;
+    if (now_ > 0 && !motion.still && before != &gfx.theme()) coat_ = before, coatAt_ = 0;
 }
 
 SDL_FPoint App::gesture() {
@@ -215,10 +215,15 @@ bool App::frame(const Input& raw) {
     // Pendant un passage, la page se dessine à part ; c'est lui qui la montre.
     const bool passing = passage.running() && gfx.paper(1);
     const bool opening = !passing && !motion.still && now_ - openedAt_ < WakeMs && gfx.paper(1);
-    const float dyed = coat_ == nullptr || passing ? 1 : (now_ - coatAt_) / 420.0F;
+    // D'abord le choix se voit dans l'ancienne robe (0), puis tous les dessins se refont dans la nouvelle (1) : la couleur ne part qu'une fois prête (2).
+    if (coatAt_ == 2) coatAt_ = now_;
+    const float dyed = coat_ == nullptr || passing ? 1 : coatAt_ < 2 ? 0 : (now_ - coatAt_) / 420.0F;
     if (dyed >= 1) coat_ = nullptr;
-    if (coat_ != nullptr && !opening && gfx.paper(1)) {  // la page dans la robe d'avant, puis la même dans la nouvelle
-        const Theme& worn = theme();
+    const Theme& worn = theme();
+    const bool waiting = coat_ != nullptr && coatAt_ == 0 && !opening;
+    if (waiting) {
+        gfx.setCoat(*coat_);
+    } else if (coat_ != nullptr && !opening && gfx.paper(1)) {  // la page dans la robe d'avant, puis la même dans la nouvelle
         gfx.setCoat(*coat_);
         gfx.begin();
         paint();
@@ -249,13 +254,19 @@ bool App::frame(const Input& raw) {
         gfx.begin();
         drawFace(Motion::ease((u - 0.12F) / 0.26F), Motion::ease((u - 0.36F) / 0.26F));
         if (u > 0.78F) gfx.lens(1, Motion::ease((u - 0.78F) / 0.34F));
-    } else if (coat_ != nullptr) {  // la nouvelle couleur part de la bouche du chat
+    } else if (waiting) {
+        gfx.setCoat(worn);
+        coatAt_ = 1;
+    } else if (coat_ != nullptr) {  // la nouvelle couleur part du chat choisi, et gagne toute la page
         const SDL_FRect whole{0, 0, static_cast<float>(ScreenWidth), static_cast<float>(ScreenHeight)};
-        const SDL_FPoint from = pose.mouth.w > 0 ? SDL_FPoint{pose.mouth.x + pose.mouth.w / 2, pose.mouth.y} : SDL_FPoint{whole.w / 2, whole.h / 2};
+        const auto chosen = middleOf(static_cast<int>(&theme() - themes().data()));  // son numéro est celui de la robe
+        const SDL_FPoint from = chosen ? SDL_FPoint{static_cast<float>(chosen->x), static_cast<float>(chosen->y)} : SDL_FPoint{whole.w / 2, whole.h / 2};
+        const float far = std::hypot(std::max(from.x, whole.w - from.x), std::max(from.y, whole.h - from.y)) + 2;
         gfx.screen();
         gfx.begin();
         gfx.scrap(1, whole, whole);
-        gfx.scoop(0, from, from, std::max(2.0F, dyed * dyed * std::hypot(whole.w, whole.h)), 1);
+        gfx.scoop(0, from, from, std::max(2.0F, far * dyed * dyed * (3 - 2 * dyed)), 1);
+        if (coatAt_ == 1) coatAt_ = 2;
     }
     // La valse suit les quatre notes de l'ouverture.
     audio.music(!top()->quiet && now_ - openedAt_ > 1150);

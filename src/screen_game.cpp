@@ -163,7 +163,7 @@ private:
                 app.gfx.middle(player.name, shallow ? ScreenWidth - 20 : 20, y - (shallow ? 28 : 56), 36, inkOn(app, ground), shallow ? Align::Right : Align::Left, Title, 150);
                 captures(app, 16, y - 34, 180, color, record_.shown());
             };
-            side(high, scene, rgb(0x8f7cc4));
+            side(high, scene, app.theme().foe);
             side(low, {0, base + ScreenWidth, ScreenWidth, foot - 56}, t.accent);
         }
         const int y = base + ScreenWidth + (setup_.bot ? 0 : foot - 56);
@@ -267,7 +267,7 @@ private:
             const std::string move = lastMove(app, color);
             playerStage(app, rect, player, ground, clock_.on() ? player.clock : !move.empty() ? move : color == setup_.human ? tr("J1") : tr("J2"));
         };
-        show(high, {SidePanel.x, 0, SidePanel.w, 236}, rgb(0x8f7cc4));
+        show(high, {SidePanel.x, 0, SidePanel.w, 236}, app.theme().foe);
         show(low, {SidePanel.x, 386, SidePanel.w, KeysTop - 386}, t.accent);
         app.gfx.round({SidePanel.x, 236, SidePanel.w, 150}, 0, t.deep);
         const int used = app.gfx.paragraph(statusText(ended), Left, 246, 250, 44, t.accent, ended ? 82 : 56, Align::Left, Title);
@@ -304,7 +304,7 @@ private:
         }
         end.word = upper(tr(end.word));
         end.jaw = draw ? Jaw::Flat : Jaw::Grin;
-        end.ground = draw ? rgb(0x8f7cc4) : lost ? groundOf(app, profile_.key) : t.accent;
+        end.ground = draw ? app.theme().foe : lost ? groundOf(app, profile_.key) : t.accent;
         end.cat = lost ? std::string("bot/") + profile_.key : draw ? "chat/las" : !setup_.bot && white ? "blanc/joi" : "chat/joi";
         end.left = draw ? tr("Partie nulle") : lost ? say("{0} gagne", {shortName(profile_.name)}) : setup_.bot ? tr("Vous gagnez") : tr(white ? "Les Blancs gagnent" : "Les Noirs gagnent");
         end.leftText = setup_.bot ? say("« {0} »", {tr(line_)}) : tr(endText(status_));
@@ -632,7 +632,7 @@ private:
         const int first = tall() ? scene.h - 62 : 38;
         const auto index = judging_ ? judged() : std::nullopt;
         const ReviewedMove* move = index ? live_.move(*index) : nullptr;
-        SDL_Color ground = ink::Pink;
+        SDL_Color ground = app.theme().stage;
         if (move != nullptr) {
             const QualityInfo& info = qualityInfo(move->quality);
             ground = {info.r, info.g, info.b, 255};

@@ -185,7 +185,6 @@ void wear(App& app, const Theme& coat) {
     app.applyTheme();
     app.audio.stop("valide");
     app.audio.play("robe", 1, 1, 160);  // une fois arrêté sur une robe
-    app.applySkin();
     save(app);
 }
 

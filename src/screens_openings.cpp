@@ -140,7 +140,7 @@ public:
         share(318);
         board_.draw(app, false);
         const std::size_t ply = record_.size();
-        stage(app, sceneOf(216), ink::Pink, "court/lun-rouge", ply == 0 ? upper(tr("Départ")) : numbered(ply - 1, app.san(record_.sans()[ply - 1])));
+        stage(app, sceneOf(216), app.theme().stage, "court/lun-rouge", ply == 0 ? upper(tr("Départ")) : numbered(ply - 1, app.san(record_.sans()[ply - 1])));
         below(app, 216);
         const SDL_Color ink = panel(app, 216);
         const int head = tall() ? 244 : 260, width = label(app, family_.name, PanelLeft - 8, head, 296, tall() ? 40 : 52, ink, Title);
@@ -304,7 +304,7 @@ private:
                 const FamousPlayer& player = players[static_cast<std::size_t>(i)];
                 const SDL_Rect rect{16, y, 528, 96};
                 const SDL_Color ink = tile(app, rect, t.card);
-                avatar(app, player.key, {rect.x, rect.y, 96, rect.h}, i % 2 == 0 ? ink::Pink : rgb(0xd3c6f2));
+                avatar(app, player.key, {rect.x, rect.y, 96, rect.h}, i % 2 == 0 ? app.theme().stage : mix(app.theme().dark, ink::Cream, 0.4F));
                 app.gfx.middle(player.name, rect.x + 114, rect.y + 34, 36, ink, Align::Left, Title, 380);
                 app.gfx.middle(player.opening, rect.x + 114, rect.y + 67, 19, ink, Align::Left, Plain, 380);
                 chevron(app, rect.x + rect.w - 24, rect.y + rect.h / 2.0F, 9, ink);
@@ -434,7 +434,7 @@ private:
             const FamousPlayer& player = players[static_cast<std::size_t>(i)];
             const bool focused = focus_.id == PlayerId + i;
             const SDL_Color ink = choice(app, rect, focused);
-            avatar(app, player.key, {rect.x, rect.y, 90, rect.h}, focused ? ink::Cream : (i / 4 + i) % 2 == 0 ? ink::Pink : rgb(0xd3c6f2));
+            avatar(app, player.key, {rect.x, rect.y, 90, rect.h}, focused ? ink::Cream : (i / 4 + i) % 2 == 0 ? app.theme().stage : mix(app.theme().dark, ink::Cream, 0.4F));
             const int used = app.gfx.paragraph(player.name, rect.x + 100, rect.y + 8, 176, 26, ink, 48, Align::Left, Title);
             app.gfx.paragraph(player.opening, rect.x + 100, rect.y + 12 + used, 176, 15, ink, 78 - used);
             app.zone(rect, PlayerId + i);
@@ -534,7 +534,7 @@ private:
         share(354);
         board_.draw(app, true);
         const bool white = record_.shown().sideToMove == Color::White;
-        stage(app, sceneOf(196), rgb(0x8f7cc4), "court/cote", upper(tr("Et lui ?")));
+        stage(app, sceneOf(196), app.theme().foe, "court/cote", upper(tr("Et lui ?")));
         below(app, 196);
         const SDL_Color ink = panel(app, 196);
         const bool packed = tight(196);
@@ -573,7 +573,7 @@ private:
         board_.draw(app, theirs());
         const bool mine = ply > 0 && (ply % 2 == 1) == (lesson_.side == Color::White);
         const std::string word = ply == 0 ? upper(tr("Départ")) : numbered(ply - 1, app.san(record_.sans()[ply - 1]));
-        stage(app, sceneOf(250), ply == 0 || mine ? ink::Pink : rgb(0x8f7cc4), ply == 0 || mine ? "court/lun-rouge" : "court/cote", word);
+        stage(app, sceneOf(250), ply == 0 || mine ? app.theme().stage : app.theme().foe, ply == 0 || mine ? "court/lun-rouge" : "court/cote", word);
 
         below(app, 250);
         const SDL_Color ink = panel(app, 250);
@@ -670,7 +670,7 @@ public:
         board_.draw(app, onBoard_ && !Web);
         const Opening* opening = openingOf(app, record_);
         const std::size_t ply = record_.view();
-        stage(app, sceneOf(190), ink::Pink, options_.empty() ? "court/loin" : "court/vus",
+        stage(app, sceneOf(190), app.theme().stage, options_.empty() ? "court/loin" : "court/vus",
               ply == 0 ? upper(tr("À vous")) : numbered(ply - 1, app.san(record_.sans()[ply - 1])));
         below(app, 190);
         const SDL_Color ink = panel(app, 190);

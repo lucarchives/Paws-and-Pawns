@@ -94,7 +94,7 @@ public:
     // La suite de la page se dessine et se touche plus bas.
     void lower(int down) { down_ = down, gfx.shift(down); }
     int lowered() const { return down_; }
-    std::optional<SDL_Point> middleOf(int id) const;  // milieu de la zone la plus haute portant ce numéro, pour les tests
+    std::optional<SDL_Point> middleOf(int id) const;  // milieu de la zone la plus haute portant ce numéro
     void actionZone(const SDL_Rect& rect, Action action) { zone(rect, -static_cast<int>(action)); }
     // Une manette par joueur : à demander avant d'ouvrir un écran twoPads().
     bool pairPads() { return reader_.pair(); }

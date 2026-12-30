@@ -453,7 +453,17 @@ void column(App& app, const std::string& cat, const Speech& speech, const std::s
     app.gfx.paragraph(text, middle - 158, 606, 316, 18, ink, 100, Align::Center);
 }
 
+namespace {
+// Le chat de la robe ne se pose jamais sur sa propre couleur : celui d'OLED est du rouge des erreurs.
+SDL_Color behind(const App& app, SDL_Color ground, const std::string& cat) {
+    const SDL_Color fur = app.theme().cat;
+    const bool own = cat.rfind("bot/", 0) != 0 && cat.find("blanc") == std::string::npos;
+    return own && std::abs(ground.r - fur.r) + std::abs(ground.g - fur.g) + std::abs(ground.b - fur.b) < 60 ? app.theme().stage : ground;
+}
+}  // namespace
+
 void stage(App& app, const SDL_Rect& rect, SDL_Color ground, const std::string& cat, const std::string& word, Jaw jaw) {
+    ground = behind(app, ground, cat);
     app.gfx.round(rect, 0, ground);
     app.gfx.clip(&rect);
     const bool bot = cat.rfind("bot/", 0) == 0, tall = !bot && cat.rfind("court/", 0) != 0;
@@ -504,6 +514,7 @@ void namedCat(App& app, const std::string& bot, const std::string& name, const S
 }
 
 void catTile(App& app, const SDL_Rect& rect, SDL_Color ground, const std::string& cat, const std::string& word, Jaw jaw, const std::string& extra) {
+    ground = behind(app, ground, cat);
     app.gfx.fill(rect, ground);
     const Gfx::Clipped clipped(app.gfx, rect);
     const float view = rect.w / 264.0F, scale = view * 0.82F, x = rect.x + 50 * view, y = rect.y - 6 * view;
@@ -937,8 +948,9 @@ void keys(App& app, const std::vector<Hint>& items, bool first) {
             const auto& [action, label] = kept[static_cast<std::size_t>(i)];
             const int x0 = spot(i), x1 = i + 1 == count ? SidePanel.x + SidePanel.w : spot(i + 1);
             const SDL_Rect rect{x0, top, x1 - x0, ScreenHeight - top};
-            SDL_Color ink = tile(app, rect, label == main ? t.accent : label == "Quitter" ? t.action : i % 2 == 0 ? t.raised : t.raisedToo);
-            if (action == Action::None) ink = withAlpha(ink, 90);
+            const SDL_Color ground = label == main ? t.accent : label == "Quitter" ? t.action : i % 2 == 0 ? t.raised : t.raisedToo;
+            SDL_Color ink = tile(app, rect, ground);
+            if (action == Action::None) ink = mix(ground, ink, 0.35F);  // éteint, mais d'une couleur pleine : les traits d'un dessin se recouvrent
             const float x = rect.x + rect.w / 2.0F, y = top + height / 2.0F;
             const bool drawn = icon(app, label, x, y - 15, 14, ink);
             app.gfx.middle(label, rect.x + rect.w / 2, static_cast<int>(y) + (drawn ? 21 : 0), drawn ? 18 : 21, ink, Align::Center, Bold, rect.w - 8);
@@ -953,7 +965,7 @@ void keys(App& app, const std::vector<Hint>& items, bool first) {
         const SDL_Rect rect{x0, KeysTop, x1 - x0, ScreenHeight - KeysTop};
         const SDL_Color ground = action == Action::Back || label == "Quitter" ? t.action : label == main ? t.accent : i % 2 == 0 ? t.raised : t.raisedToo;
         SDL_Color ink = tile(app, rect, ground);
-        if (action == Action::None) ink = withAlpha(ink, 90);
+        if (action == Action::None) ink = mix(ground, ink, 0.35F);
         app.gfx.glyph(glyphOf(action == Action::None ? Action::R : action), rect.x + rect.w / 2.0F, rect.y + 30.0F, 32, ink, Title);
         app.gfx.middle(label, rect.x + rect.w / 2, rect.y + 60, 18, ink, Align::Center, Plain, rect.w - 10);
         if (action != Action::None) app.actionZone(rect, action);
@@ -1011,7 +1023,7 @@ SDL_Color groundOf(const App& app, const std::string& bot) {
     // Pas de fond ambre derrière un pelage roux ou un accessoire doré.
     static const std::set<std::string> golden = {"malo", "gaspard", "ines", "mina", "elena", "raphael", "magnar", "caissa",
                                                  "fischer", "polgar", "kasparov", "carlsen", "caruana", "gotham", "harmon", "spassky"};
-    return golden.count(bot.substr(0, bot.find('@'))) > 0 ? ink::Pink : app.theme().accent;
+    return golden.count(bot.substr(0, bot.find('@'))) > 0 ? app.theme().stage : app.theme().accent;
 }
 
 void verdict(App& app, const SDL_Rect& rect, Quality quality) {

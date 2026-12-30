@@ -44,7 +44,6 @@ struct MoveList {
     // Quand il ne reste qu'une ligne, les coups s'y suivent et défilent de gauche à droite.
     bool ribbon = false;
     std::vector<std::pair<SDL_Rect, std::size_t>> shown;
-    SDL_Rect back{}, forth{};  // un coup plus tôt, un coup plus tard : les deux bouts de la ligne
     // Coup touché, exprimé en demi-coups joués.
     std::optional<std::size_t> update(App& app, const Input& input, const GameRecord& record);
     // badge : nom de l'image à afficher devant un coup, ou nullptr.

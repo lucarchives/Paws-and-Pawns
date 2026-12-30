@@ -25,6 +25,8 @@ void drawPieces(App& app, const Endgame& endgame, int right, int y, int size) {
     const std::string all = endgame.pieces;
     const int step = tall() ? size * 9 / 10 : size * 3 / 4, gap = size / 3, width = static_cast<int>(all.size() - 1) * step + gap + size - step;
     int x = right - width;
+    // Sur une tuile foncée, les pièces noires ne se voient que posées sur une case.
+    if (darkColor(app.theme().card)) app.gfx.fill({x - 6, y - size / 2 - 3, width + 12, size + 6}, app.theme().dark);
     const Color own = endgame.starts.empty() || std::string(endgame.starts.front()).find(" w ") != std::string::npos ? Color::White : Color::Black;
     Color color = own;
     for (const char letter : all) {
@@ -167,7 +169,7 @@ public:
         if (success) stage(app, scene, t.accent, "court/joi", upper(tr("Bravo !")));
         else if (failure) stage(app, scene, ink::Red, "court/las", upper(tr("Raté")), Jaw::Pout);
         else if (warned) stage(app, scene, ink::Red, "court/eff", upper(tr("Aïe !")), Jaw::Pout);
-        else stage(app, scene, ink::Pink, mine ? "court/vus" : "court/bas", upper(tr(mine ? "À vous" : "Hum...")), mine ? Jaw::Grin : Jaw::Flat);
+        else stage(app, scene, app.theme().stage, mine ? "court/vus" : "court/bas", upper(tr(mine ? "À vous" : "Hum...")), mine ? Jaw::Grin : Jaw::Flat);
 
         below(app, 224);
         const SDL_Color ink = panel(app, 224);

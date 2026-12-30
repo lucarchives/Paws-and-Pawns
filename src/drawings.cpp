@@ -241,6 +241,11 @@ SDL_Surface* rasterize(const Drawing& drawing, float scale, const std::vector<st
     std::vector<Uint32> group;
     const auto blend = [](Uint32& below, SDL_Color color, float a) {
         if (a <= 0) return;
+        const Uint32 plain = static_cast<Uint32>(color.r) << 16 | static_cast<Uint32>(color.g) << 8 | color.b;
+        if (a >= 1 || below == 0) {  // presque tous les points : plein, ou sur du vide
+            below = static_cast<Uint32>(std::lround(std::min(a, 1.0F) * 255)) << 24 | plain;
+            return;
+        }
         const float under = (below >> 24) / 255.0F, whole = a + under * (1 - a);
         const auto channel = [&](int shift, Uint8 value) {
             const float old = static_cast<float>((below >> shift) & 255);
@@ -270,7 +275,9 @@ SDL_Surface* rasterize(const Drawing& drawing, float scale, const std::vector<st
             clipped = false;
             continue;
         }
-        const Mask shape = cover(moved(layer.kind == 'S' ? stroke(layer.outline, layer.width, layer.round) : layer.outline, -drawing.x, -drawing.y, scale), layer.kind == 'E');
+        // Le contour se trace à sa taille finale : ses ronds n'ont que les côtés qu'on peut voir.
+        Outline placed = moved(layer.outline, -drawing.x, -drawing.y, scale);
+        const Mask shape = cover(layer.kind == 'S' ? stroke(placed, layer.width * scale, layer.round) : std::move(placed), layer.kind == 'E');
         if (layer.kind == 'C' || layer.kind == 'E') {
             settle();
             if (clipped) {

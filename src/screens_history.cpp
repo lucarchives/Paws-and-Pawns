@@ -117,7 +117,7 @@ private:
         // Le portrait, coupé aussi par le bord de la liste.
         const SDL_Rect face{rect.x, rect.y, 100, rect.h};
         if (!game.opponent.empty() && game.kind != FinishedGame::Lichess) avatar(app, game.opponent, face, groundOf(app, game.opponent));
-        else plainCat(app, game.kind == FinishedGame::Lichess ? "chat/cote" : game.kind == FinishedGame::Training ? "chat/lun" : "chat/vus", face, ink::Pink);
+        else plainCat(app, game.kind == FinishedGame::Lichess ? "chat/cote" : game.kind == FinishedGame::Training ? "chat/lun" : "chat/vus", face, app.theme().stage);
         app.gfx.clip(&view);
         std::string name = opponentName(game);
         if (name.empty()) name = tr(game.kind == FinishedGame::Training ? "Entraînement" : "À deux");
@@ -154,7 +154,7 @@ private:
         const SDL_Color ink = tile(app, rect, app.theme().card);
         const SDL_Rect face{rect.x, rect.y, 92, rect.h};
         if (!game.opponent.empty() && game.kind != FinishedGame::Lichess) avatar(app, game.opponent, face, groundOf(app, game.opponent));
-        else plainCat(app, game.kind == FinishedGame::Lichess ? "chat/cote" : game.kind == FinishedGame::Training ? "chat/lun" : "chat/vus", face, ink::Pink);
+        else plainCat(app, game.kind == FinishedGame::Lichess ? "chat/cote" : game.kind == FinishedGame::Training ? "chat/lun" : "chat/vus", face, app.theme().stage);
         std::string name = opponentName(game);
         if (name.empty()) name = tr(game.kind == FinishedGame::Training ? "Entraînement" : "À deux");
         const int left = rect.x + 108, right = rect.x + rect.w - 16;
@@ -261,10 +261,10 @@ public:
         board_.draw(app, !solved_);
         const bool checking = thread_.joinable(), refused = !solved_ && !checking && (board_.wrong >= 0 || refused_);
         const SDL_Rect scene = sceneOf(264);
-        if (checking) stage(app, scene, ink::Pink, "court/bas", upper(tr("Hum...")), Jaw::Flat);
-        else if (solved_) stage(app, scene, missed_ ? ink::Lilac : t.accent, missed_ ? "court/lun" : "court/joi", upper(tr(revealed_ ? "Voilà" : "Bravo !")), missed_ ? Jaw::Flat : Jaw::Grin);
+        if (checking) stage(app, scene, app.theme().stage, "court/bas", upper(tr("Hum...")), Jaw::Flat);
+        else if (solved_) stage(app, scene, missed_ ? app.theme().dark : t.accent, missed_ ? "court/lun" : "court/joi", upper(tr(revealed_ ? "Voilà" : "Bravo !")), missed_ ? Jaw::Flat : Jaw::Grin);
         else if (refused) stage(app, scene, ink::Red, "court/eff", upper(tr("Non !")), Jaw::Pout);
-        else stage(app, scene, ink::Pink, "court/dou", upper(tr("Cherchez")));
+        else stage(app, scene, app.theme().stage, "court/dou", upper(tr("Cherchez")));
 
         below(app, 264);
         const SDL_Color ink = panel(app, 264);

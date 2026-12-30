@@ -311,7 +311,7 @@ private:
         const BotProfile& bot = botByKey(app.settings.bot);
         const SDL_Rect rect{PanelLeft, KeysTop - (tall() ? 76 : 80), PanelWidth, 70};
         const SDL_Color word = tile(app, rect, t.accent);
-        avatar(app, bot.key, {rect.x, rect.y, 78, rect.h}, ink::Pink);
+        avatar(app, bot.key, {rect.x, rect.y, 78, rect.h}, app.theme().stage);
         app.gfx.middle("Jouer la suite", rect.x + 96, rect.y + 27, 36, word, Align::Left, Title, 330);
         app.gfx.middle(say("Contre {0}", {bot.name}) + ", " + std::to_string(bot.elo), rect.x + 96, rect.y + 53, 17, word, Align::Left, Plain, 330);
         key(app, "Y", rect.x + rect.w - 40, rect.y + rect.h / 2, 19, t.deep, t.onDeep);
@@ -332,12 +332,12 @@ private:
         const SDL_Rect scene = sceneOf(Block);
         const bool learning = lesson_ != nullptr;
         const auto show = [&](SDL_Color ground, const char* cat, const char* word, Jaw jaw) { stage(app, scene, ground, cat, upper(tr(word)), jaw); };
-        if (loading_) failed_ ? show(ink::Red, "court/las", "Raté", Jaw::Pout) : show(ink::Pink, "court/bas", "Hum...", Jaw::Flat);
-        else if (done()) revealed_ ? show(ink::Lilac, "court/lun", "Voilà", Jaw::Flat) : show(app.theme().accent, learning ? "court/jol-rouge" : "court/joi", "Bravo !", Jaw::Grin);
+        if (loading_) failed_ ? show(ink::Red, "court/las", "Raté", Jaw::Pout) : show(app.theme().stage, "court/bas", "Hum...", Jaw::Flat);
+        else if (done()) revealed_ ? show(app.theme().dark, "court/lun", "Voilà", Jaw::Flat) : show(app.theme().accent, learning ? "court/jol-rouge" : "court/joi", "Bravo !", Jaw::Grin);
         else if (wrong()) show(ink::Red, "court/eff", "Non !", Jaw::Pout);
-        else if (board_.hint >= 0) show(ink::Pink, learning ? "court/lun-rouge" : "court/dou", "Indice", Jaw::Flat);
-        else if (record_.size() <= (puzzle_.opponentFirst ? 1U : 0U)) show(ink::Pink, learning ? "court/lun-rouge" : "court/dou", "Cherchez", Jaw::Grin);
-        else show(ink::Pink, learning ? "court/lun-rouge" : "court/vus", "Bien vu !", Jaw::Grin);
+        else if (board_.hint >= 0) show(app.theme().stage, learning ? "court/lun-rouge" : "court/dou", "Indice", Jaw::Flat);
+        else if (record_.size() <= (puzzle_.opponentFirst ? 1U : 0U)) show(app.theme().stage, learning ? "court/lun-rouge" : "court/dou", "Cherchez", Jaw::Grin);
+        else show(app.theme().stage, learning ? "court/lun-rouge" : "court/vus", "Bien vu !", Jaw::Grin);
     }
 
     // --- Révision des ouvertures

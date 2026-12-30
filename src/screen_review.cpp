@@ -231,7 +231,7 @@ private:
         const auto last = myLast();
         const ReviewedMove* move = last ? live_->move(*last) : nullptr;
         if (move != nullptr) verdict(app, scene, move->quality);
-        else stage(app, scene, ink::Pink, last ? "court/bas" : "court/dou", upper(tr(last ? "Hum..." : "Et si...")), last ? Jaw::Flat : Jaw::Grin);
+        else stage(app, scene, app.theme().stage, last ? "court/bas" : "court/dou", upper(tr(last ? "Hum..." : "Et si...")), last ? Jaw::Flat : Jaw::Grin);
         below(app, 276);
         const SDL_Color ink = panel(app, 290);
         const Evaluation* now = nullptr;
@@ -286,7 +286,7 @@ private:
     void drawGraph(App& app) {
         const Theme& t = app.theme();
         const SDL_Rect area = graph(KeysTop);
-        app.gfx.fill(area, summary_ ? ink::Night : t.raisedToo);
+        app.gfx.fill(area, summary_ ? t.deep : t.raisedToo);
         SDL_Rect traced = area;
         if (summary_) traced.w = std::max(1, static_cast<int>(area.w * revealed(app, 0.3F, 1.2F)));
         const Gfx::Clipped drawnSoFar(app.gfx, traced);
@@ -300,7 +300,7 @@ private:
             app.gfx.fill({area.x + x, area.y + area.h - h, 1, h}, ink::Cream);
         }
         for (int x = 4; x < area.w; x += 12) app.gfx.fill({area.x + x, area.y + area.h / 2 - 1, 4, 3}, ink::Red);
-        if (!summary_) app.gfx.fill({static_cast<int>(xOf(static_cast<int>(record_.view()))) - 3, area.y, 6, area.h}, ink::Amber);
+        if (!summary_) app.gfx.fill({static_cast<int>(xOf(static_cast<int>(record_.view()))) - 3, area.y, 6, area.h}, t.accent);
         for (int i = 0; i < count; ++i) {
             const Quality quality = review_->moves()[static_cast<std::size_t>(i)].quality;
             if (quality != Quality::Brilliant && quality != Quality::Great && quality != Quality::Blunder &&
@@ -334,7 +334,7 @@ private:
         const float scale = 340 / 236.0F;
         talkingCat(app, white ? (accuracy >= 75 ? "blanc/fier" : "blanc/vus") : accuracy >= 75 ? "noir/vus" : "noir/base", x + 18 * scale, -6 * scale, scale, t.back, {climbing(app, accuracy), jaw});
         app.gfx.clip(nullptr);
-        const SDL_Color ink = tile(app, name, white ? ink::Cream : ink::Night);
+        const SDL_Color ink = tile(app, name, white ? ink::Cream : t.deep);
         const std::string rating = player.detail.empty() ? std::string{} : ", " + tr(player.detail);
         app.gfx.middle(shortName(tr(player.name)) + rating, x + 170, name.y + 28, 44, ink, Align::Center, Title, 310);
     }
@@ -363,7 +363,7 @@ private:
                 const Gfx::Clipped clipped(app.gfx, area);
                 talkingCat(app, i == 0 ? (accuracy >= 75 ? "blanc/fier" : "blanc/vus") : accuracy >= 75 ? "noir/vus" : "noir/base", area.x + half / 2.0F - 100 * scale, area.y - 2 * scale, scale, t.back, {climbing(app, accuracy), jaw});
             }
-            const SDL_Color ink = tile(app, name, i == 0 ? ink::Cream : ink::Night);
+            const SDL_Color ink = tile(app, name, i == 0 ? ink::Cream : t.deep);
             app.gfx.middle(shortName(tr(player.name)) + (player.detail.empty() ? "" : ", " + tr(player.detail)), name.x + half / 2, name.y + 23, 32, ink, Align::Center, Title, half - 20);
         }
         const SDL_Rect box{0, head + cats, ScreenWidth, curve.y - head - cats};
@@ -454,7 +454,7 @@ private:
         const ReviewedMove* move = current();
         const SDL_Rect scene = sceneOf(276);
         if (move == nullptr) {
-            stage(app, scene, ink::Pink, "court/vus", upper(tr("Départ")));
+            stage(app, scene, app.theme().stage, "court/vus", upper(tr("Départ")));
         } else {
             verdict(app, scene, move->quality);
             const QualityInfo& info = qualityInfo(move->quality);

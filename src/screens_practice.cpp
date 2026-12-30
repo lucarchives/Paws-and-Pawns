@@ -169,10 +169,10 @@ public:
         board_.draw(app, ready && result_ == PracticeResult::Ongoing);
         const SDL_Rect scene = sceneOf(224);
         const bool failed = !ready && !app.library.loading() && !app.library.error().empty();
-        if (!ready) stage(app, scene, failed ? ink::Red : ink::Pink, failed ? "court/las" : "court/bas", upper(tr(failed ? "Raté" : "Hum...")), failed ? Jaw::Pout : Jaw::Flat);
+        if (!ready) stage(app, scene, failed ? ink::Red : app.theme().stage, failed ? "court/las" : "court/bas", upper(tr(failed ? "Raté" : "Hum...")), failed ? Jaw::Pout : Jaw::Flat);
         else if (success) stage(app, scene, t.accent, "court/joi", upper(tr("Bravo !")));
         else if (failure) stage(app, scene, ink::Red, "court/las", upper(tr("Raté")), Jaw::Pout);
-        else stage(app, scene, ink::Pink, mine ? "court/vus" : "court/bas", upper(tr(mine ? "À vous" : "Hum...")), mine ? Jaw::Grin : Jaw::Flat);
+        else stage(app, scene, app.theme().stage, mine ? "court/vus" : "court/bas", upper(tr(mine ? "À vous" : "Hum...")), mine ? Jaw::Grin : Jaw::Flat);
 
         below(app, 224);
         const SDL_Color ink = panel(app, 224);
