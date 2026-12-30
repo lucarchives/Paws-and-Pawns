@@ -29,6 +29,7 @@ void Settings::load(const std::string& directory) {
     std::filesystem::create_directories(directory_, ignored);
     std::ifstream file(directory_ + "/reglages.ini");
     std::string line;
+    if (file) tutorialSeen = true;  // l'application a déjà servi
     while (std::getline(file, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
         const std::size_t equal = line.find('=');
@@ -38,15 +39,19 @@ void Settings::load(const std::string& directory) {
         const int number = std::atoi(value.c_str());
         if (key == "theme") theme = value;
         else if (key == "sons" && number == 0) effects = music = 0;  // l'ancien réglage, tout ou rien
-        else if (key == "effets") effects = std::clamp(number, 0, VolumeSteps);
-        else if (key == "musique") music = std::clamp(number, 0, VolumeSteps);
+        else if (key == "effets") effects = std::clamp(2 * number, 0, VolumeSteps);  // du temps des cinq barres
+        else if (key == "musique") music = std::clamp(2 * number, 0, VolumeSteps);
+        else if (key == "volume_effets") effects = std::clamp(number, 0, VolumeSteps);
+        else if (key == "volume_musique") music = std::clamp(number, 0, VolumeSteps);
         else if (key == "notation_fr") localNotation = number != 0;
         else if (key == "langue") language = value;
+        else if (key == "tutoriel") tutorialSeen = number != 0;
         else if (key == "coordonnees") coordinates = number != 0;
         else if (key == "chesscom") chesscomUser = value;
         else if (key == "plateau") board = value;
         else if (key == "pieces") pieces = value;
         else if (key == "coups_possibles") legalMoves = number != 0;
+        else if (key == "animations") animations = number != 0;
         else if (key == "bot") bot = value;
         else if (key == "bots_battus") {
             std::istringstream names(value);
@@ -65,6 +70,21 @@ void Settings::load(const std::string& directory) {
             for (std::string item; std::getline(items, item, ',');) {
                 const std::size_t colon = item.find(':');
                 if (colon != std::string::npos) famousBest[item.substr(0, colon)] = std::clamp(std::atoi(item.c_str() + colon + 1), 0, 100);
+            }
+        }
+        else if (key == "finales") {
+            std::istringstream items(value);
+            for (std::string item; std::getline(items, item, ',');) {
+                const std::size_t colon = item.find(':');
+                if (colon != std::string::npos) endgameBest[item.substr(0, colon)] = std::max(0, std::atoi(item.c_str() + colon + 1));
+            }
+        }
+        else if (key == "themes") {
+            std::istringstream items(value);
+            for (std::string item; std::getline(items, item, ',');) {
+                const std::size_t colon = item.find(':');
+                if (colon == std::string::npos) continue;
+                for (const char c : item.substr(colon + 1)) if (c == '0' || c == '1') noteTheme(item.substr(0, colon), c == '1');
             }
         }
         else if (key == "parcours") {
@@ -103,11 +123,11 @@ bool Settings::save() const {
     const std::string temporary = path + ".tmp";
     {
         std::ofstream file(temporary, std::ios::trunc);
-        file << "langue=" << language << "\ntheme=" << theme << "\neffets=" << effects << "\nmusique=" << music << "\nnotation_fr=" << localNotation
+        file << "langue=" << language << "\ntheme=" << theme << "\nvolume_effets=" << effects << "\nvolume_musique=" << music << "\nnotation_fr=" << localNotation
              << "\ncoordonnees=" << coordinates << "\nchesscom=" << chesscomUser
              << "\nbot=" << bot << "\nplateau=" << board << "\npieces=" << pieces
              << "\nbot_cadence=" << packed(botPace) << "\na_deux_cadence=" << packed(hotseatPace)
-             << "\ncoups_possibles=" << legalMoves << "\nbot_couleur=" << botColor
+             << "\nanimations=" << animations << "\ntutoriel=" << tutorialSeen << "\ncoups_possibles=" << legalMoves << "\nbot_couleur=" << botColor
              << "\nrotation=" << autoRotate << "\nproblemes_niveau=" << puzzleRating
              << "\nproblemes_reussis=" << puzzlesSolved << "\nproblemes_rates=" << puzzlesFailed
              << "\nserie=" << puzzleStreak << "\nmeilleure_serie=" << bestStreak << "\nbots_battus=";
@@ -120,6 +140,10 @@ bool Settings::save() const {
         for (const std::string& name : coursesDone) file << name << ',';
         file << "\nchrono=" << rushBest[0] << ' ' << rushBest[1] << ' ' << rushBest[2] << "\ncelebres=";
         for (const auto& [key, best] : famousBest) file << key << ':' << best << ',';
+        file << "\nfinales=";
+        for (const auto& [key, best] : endgameBest) file << key << ':' << best << ',';
+        file << "\nthemes=";
+        for (const auto& [key, results] : themeResults) file << key << ':' << results << ',';
         file << "\nparcours=" << pathStars << '\n';
         file.flush();
         if (!file) return false;
@@ -134,6 +158,18 @@ void Settings::markSolved(const std::string& id) {
     if (id.empty() || !solvedIds.insert(id).second) return;
     std::ofstream file(directory_ + "/problemes_resolus.txt", std::ios::app);
     file << id << '\n';
+}
+
+void Settings::noteTheme(const std::string& theme, bool solved) {
+    std::string& results = themeResults[theme];
+    results += solved ? '1' : '0';
+    if (results.size() > ThemeMemory) results.erase(0, results.size() - ThemeMemory);
+}
+
+int Settings::themePercent(const std::string& theme) const {
+    const auto known = themeResults.find(theme);
+    if (known == themeResults.end() || known->second.size() < ThemeNeeded) return -1;
+    return static_cast<int>(std::count(known->second.begin(), known->second.end(), '1') * 100 / static_cast<long>(known->second.size()));
 }
 
 void Settings::setLevelStars(int level, int stars) {

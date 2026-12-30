@@ -9,7 +9,8 @@
 // Une partie complète : positions, coups, notation, et position affichée.
 class GameRecord {
 public:
-    explicit GameRecord(const chess::Position& start = chess::initialPosition())
+    GameRecord() : GameRecord(chess::initialPosition()) {}
+    explicit GameRecord(const chess::Position& start)
         : positions_{start}, keys_{chess::positionKey(start)} {}
 
     // Le coup doit être légal dans la dernière position.

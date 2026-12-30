@@ -14,6 +14,9 @@
 #ifdef PAWS_SWITCH
 #include <switch.h>
 #endif
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 namespace {
 
@@ -93,10 +96,14 @@ bool Gfx::initialize(const std::string& assetDirectory, bool hidden, std::string
 #ifdef PAWS_SWITCH
     const Uint32 flags = SDL_WINDOW_FULLSCREEN_DESKTOP;
 #else
-    const Uint32 flags = hidden ? SDL_WINDOW_HIDDEN : SDL_WINDOW_RESIZABLE;
+    const Uint32 flags = hidden ? SDL_WINDOW_HIDDEN : (SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
+#endif
+    int wide = ScreenWidth, high = ScreenHeight;
+#if defined(PAWS_WEB) && !defined(__EMSCRIPTEN__)
+    if (const char* text = SDL_getenv("PAWS_FENETRE")) std::sscanf(text, "%dx%d", &wide, &high);  // contrôles
 #endif
     window_ = SDL_CreateWindow("Paws and Pawns", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                               ScreenWidth, ScreenHeight, flags);
+                               wide, high, flags);
     if (window_ == nullptr) return fail(SDL_GetError());
     if (!hidden) {
         renderer_ = SDL_CreateRenderer(window_, -1,
@@ -141,7 +148,7 @@ void Gfx::shutdown() {
         if (texture != nullptr) SDL_DestroyTexture(texture);
     }
     images_.clear();
-    for (SDL_Texture** texture : {&disc_, &board_}) {
+    for (SDL_Texture** texture : {&disc_, &board_, &papers_[0], &papers_[1]}) {
         if (*texture != nullptr) SDL_DestroyTexture(*texture);
         *texture = nullptr;
     }
@@ -189,13 +196,14 @@ bool Gfx::applySkin(const TexturePackManager& packs, const BoardStyle& board,
     const std::string custom = packs.activeAssetPath("board.png");
     if (!custom.empty()) board_ = loadImage(custom, 800, error);
     else if (board.textured) board_ = loadImage(assets_ + "/images/boards/" + board.key + ".png", 800, error);
-    cats_ = pieces == "chats";
+    for (int color = 0; color < 2; ++color) drawn_[color] = drawnPieces(pieces, color == 0);
+    cats_ = !drawn_[0].empty();
     for (int color = 0; color < 2; ++color) {
         for (int i = 0; i < 6; ++i) {
             const std::string file = packs.activeAssetPath(std::string("Pieces/") + pieceFiles[color][i]);
             SDL_Texture* texture = file.empty() ? nullptr : loadImage(file, 150, error);
             if (texture != nullptr) cats_ = false;  // un skin complète le jeu classique
-            if (texture == nullptr && pieces != "chats") {
+            if (texture == nullptr && drawn_[0].empty()) {
                 texture = loadImage(assets_ + "/images/pieces/" + pieces + "/" + pieceFiles[color][i], 150, error);
             }
             if (texture == nullptr) continue;  // on garde l'ancienne image
@@ -213,6 +221,7 @@ void Gfx::image(const std::string& name, const SDL_Rect& rect, Uint8 alpha) {
         found = images_.emplace(name, loadImage(assets_ + "/images/" + name + ".png", 256, error)).first;
     }
     if (found->second == nullptr) return;
+    mark(rect.x, rect.y, rect.w, rect.h);
     SDL_SetTextureAlphaMod(found->second, alpha);
     SDL_RenderCopy(renderer_, found->second, nullptr, &rect);
 }
@@ -236,7 +245,112 @@ bool same(SDL_Color a, SDL_Color b) { return std::abs(a.r - b.r) + std::abs(a.g 
 
 }  // namespace
 
+// Retient les lignes occupées, dans la découpe en cours.
+void Gfx::mark(float x, float y, float w, float h) {
+    if (SDL_RenderIsClipEnabled(renderer_) == SDL_TRUE) {
+        SDL_Rect clip;
+        SDL_RenderGetClipRect(renderer_, &clip);
+        const float right = std::min(x + w, static_cast<float>(clip.x + clip.w)), bottom = std::min(y + h, static_cast<float>(clip.y + clip.h));
+        x = std::max(x, static_cast<float>(clip.x));
+        y = std::max(y, static_cast<float>(clip.y));
+        w = right - x;
+        h = bottom - y;
+    }
+    if (w <= 0 || h <= 0) return;
+    const int from = std::max(0, static_cast<int>(y)), to = std::min(ScreenHeight, static_cast<int>(std::ceil(y + h)));
+    for (int row = from; row < to; ++row) {
+        allRows[row] = true;
+        if (x + w > 400) rightRows[row] = true;
+    }
+}
+
+bool Gfx::paper(int index) {
+    int width = ScreenWidth, height = ScreenHeight;
+    SDL_SetRenderTarget(renderer_, nullptr);
+    SDL_GetRendererOutputSize(renderer_, &width, &height);
+    // Une feuille a la forme de la page, sans les marges d'un écran plus large ou plus haut.
+    const float scale = std::min(width / static_cast<float>(ScreenWidth), height / static_cast<float>(ScreenHeight));
+    width = std::min(width, static_cast<int>(std::lround(ScreenWidth * scale)));
+    height = std::min(height, static_cast<int>(std::lround(ScreenHeight * scale)));
+    if (width != paperWidth_ || height != paperHeight_) {  // portable <-> dock
+        for (SDL_Texture*& paper : papers_) {
+            if (paper != nullptr) SDL_DestroyTexture(paper);
+            paper = nullptr;
+        }
+        paperWidth_ = width;
+        paperHeight_ = height;
+    }
+    SDL_Texture*& paper = papers_[index];
+    if (paper == nullptr) {
+        paper = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, width, height);
+        if (paper == nullptr) return false;
+        SDL_SetTextureBlendMode(paper, SDL_BLENDMODE_NONE);
+        SDL_SetTextureScaleMode(paper, SDL_ScaleModeLinear);
+    }
+    if (SDL_SetRenderTarget(renderer_, paper) != 0) return false;
+    SDL_RenderSetLogicalSize(renderer_, ScreenWidth, ScreenHeight);
+    return true;
+}
+
+void Gfx::screen() { SDL_SetRenderTarget(renderer_, nullptr); }
+
+void Gfx::scrap(int index, const SDL_FRect& from, const SDL_FRect& to) {
+    if (papers_[index] == nullptr || from.w <= 0 || from.h <= 0) return;
+    const float kx = paperWidth_ / static_cast<float>(ScreenWidth), ky = paperHeight_ / static_cast<float>(ScreenHeight);
+    const SDL_Rect source{static_cast<int>(std::lround(from.x * kx)), static_cast<int>(std::lround(from.y * ky)),
+                          static_cast<int>(std::lround(from.w * kx)), static_cast<int>(std::lround(from.h * ky))};
+    SDL_RenderCopyF(renderer_, papers_[index], &source, &to);
+}
+
+void Gfx::scoop(int index, SDL_FPoint from, SDL_FPoint to, float radius, float scale) {
+    if (papers_[index] == nullptr) return;
+    constexpr int Sides = 48;
+    std::vector<SDL_Vertex> vertices;
+    std::vector<int> indices;
+    const auto add = [&](float x, float y, Uint8 alpha) {
+        vertices.push_back({{to.x + x * scale, to.y + y * scale}, {255, 255, 255, alpha},
+                            {std::clamp((from.x + x) / ScreenWidth, 0.0F, 1.0F), std::clamp((from.y + y) / ScreenHeight, 0.0F, 1.0F)}});
+    };
+    add(0, 0, 255);
+    for (const auto& [reach, alpha] : {std::pair{radius - 1, Uint8{255}}, {radius, Uint8{0}}}) {
+        for (int i = 0; i < Sides; ++i) add(reach * std::cos(6.2831853F * i / Sides), reach * std::sin(6.2831853F * i / Sides), alpha);
+    }
+    for (int i = 0; i < Sides; ++i) {
+        const int a = 1 + i, b = 1 + (i + 1) % Sides;
+        for (const int v : {0, a, b, a, b, b + Sides, a, b + Sides, a + Sides}) indices.push_back(v);
+    }
+    SDL_SetTextureBlendMode(papers_[index], SDL_BLENDMODE_BLEND);
+    SDL_RenderGeometry(renderer_, papers_[index], vertices.data(), static_cast<int>(vertices.size()), indices.data(), static_cast<int>(indices.size()));
+    SDL_SetTextureBlendMode(papers_[index], SDL_BLENDMODE_NONE);
+}
+
+void Gfx::lens(int index, float open) {
+    std::vector<SDL_FPoint> points;
+    const float w = tall() ? 160 + 340 * open : 400 + 560 * open, h = tall() ? ScreenHeight * 0.75F * open : 500 * open;
+    for (int i = 0; i < 96; ++i) {
+        const float angle = 6.2831853F * i / 96;
+        points.push_back({std::clamp(ScreenWidth / 2 + w * std::cos(angle), 0.0F, static_cast<float>(ScreenWidth)), std::clamp(ScreenHeight / 2 + h * std::sin(angle), 0.0F, static_cast<float>(ScreenHeight))});
+    }
+    // Les points ramenés au bord de l'écran se confondent dans les coins : star() n'en garde qu'un.
+    std::vector<SDL_FPoint> edge;
+    for (const SDL_FPoint& point : points) if (edge.empty() || std::hypot(point.x - edge.back().x, point.y - edge.back().y) > 0.2F) edge.push_back(point);
+    if (edge.size() < 3 || papers_[index] == nullptr) return;
+    const SDL_FPoint middle{ScreenWidth / 2.0F, ScreenHeight / 2.0F};
+    SDL_SetTextureBlendMode(papers_[index], SDL_BLENDMODE_BLEND);
+    fan(edge, &middle, {255, 255, 255, 255}, papers_[index]);
+    SDL_SetTextureBlendMode(papers_[index], SDL_BLENDMODE_NONE);
+}
+
 void Gfx::copy(SDL_Texture* texture, SDL_FRect target) {
+    if (squash_.w != 1 || squash_.h != 1) {
+        target = {squash_.x + (target.x - squash_.x) * squash_.w, squash_.y + (target.y - squash_.y) * squash_.h, target.w * squash_.w, target.h * squash_.h};
+    }
+    mark(target.x, target.y, target.w, target.h);
+    if (spin_ != 0) {
+        const SDL_FPoint pin{pin_.x - target.x, pin_.y - target.y};
+        SDL_RenderCopyExF(renderer_, texture, nullptr, &target, spin_, &pin, SDL_FLIP_NONE);
+        return;
+    }
     if (!turned_) {
         if (mirrored_) SDL_RenderCopyExF(renderer_, texture, nullptr, &target, 0, nullptr, SDL_FLIP_HORIZONTAL);
         else SDL_RenderCopyF(renderer_, texture, nullptr, &target);
@@ -248,7 +362,7 @@ void Gfx::copy(SDL_Texture* texture, SDL_FRect target) {
 }
 
 // Polygone convexe aux bords adoucis : un cœur plein, puis un liseré d'un pixel qui s'efface.
-void Gfx::polygon(const std::vector<SDL_FPoint>& points, SDL_Color color) {
+void Gfx::fan(const std::vector<SDL_FPoint>& points, const SDL_FPoint* middle, SDL_Color color, SDL_Texture* page) {
     const int count = static_cast<int>(points.size());
     float area = 0;
     for (int i = 0; i < count; ++i) {
@@ -256,7 +370,8 @@ void Gfx::polygon(const std::vector<SDL_FPoint>& points, SDL_Color color) {
         area += a.x * b.y - b.x * a.y;
     }
     const float turn = area < 0 ? -0.5F : 0.5F;
-    std::vector<SDL_Vertex> vertices(2 * count);
+    std::vector<SDL_Vertex> vertices(2 * count + 1);
+    vertices[2 * count] = {middle != nullptr ? *middle : points[0], color, {0, 0}};
     std::vector<int> indices;
     for (int i = 0; i < count; ++i) {
         const SDL_FPoint before = points[(i + count - 1) % count], at = points[i], after = points[(i + 1) % count];
@@ -267,10 +382,25 @@ void Gfx::polygon(const std::vector<SDL_FPoint>& points, SDL_Color color) {
         vertices[count + i] = {{at.x + x * k, at.y + y * k}, withAlpha(color, 0), {0, 0}};
         const int next = (i + 1) % count;
         for (const int v : {i, next, count + next, i, count + next, count + i}) indices.push_back(v);
-        if (i > 1) for (const int v : {0, i - 1, i}) indices.push_back(v);
+        if (middle != nullptr) for (const int v : {2 * count, i, next}) indices.push_back(v);
+        else if (i > 1) for (const int v : {0, i - 1, i}) indices.push_back(v);
     }
-    SDL_RenderGeometry(renderer_, nullptr, vertices.data(), 2 * count, indices.data(), static_cast<int>(indices.size()));
+    for (SDL_Vertex& vertex : vertices) {
+        vertex.tex_coord = {std::clamp(vertex.position.x / ScreenWidth, 0.0F, 1.0F), std::clamp(vertex.position.y / ScreenHeight, 0.0F, 1.0F)};
+    }
+    SDL_RenderGeometry(renderer_, page, vertices.data(), 2 * count + 1, indices.data(), static_cast<int>(indices.size()));
 }
+
+void Gfx::star(const std::vector<SDL_FPoint>& points, SDL_FPoint middle, SDL_Color color) {
+    // Sans les points confondus, qui fausseraient le liseré.
+    std::vector<SDL_FPoint> edge;
+    for (const SDL_FPoint& point : points) if (edge.empty() || std::hypot(point.x - edge.back().x, point.y - edge.back().y) > 0.2F) edge.push_back(point);
+    while (edge.size() > 1 && std::hypot(edge.front().x - edge.back().x, edge.front().y - edge.back().y) <= 0.2F) edge.pop_back();
+    if (edge.size() < 3) return;
+    fan(edge, &middle, color);
+}
+
+void Gfx::polygon(const std::vector<SDL_FPoint>& points, SDL_Color color) { fan(points, nullptr, color); }
 
 void Gfx::triangle(SDL_FPoint a, SDL_FPoint b, SDL_FPoint c, SDL_Color color) { polygon({a, b, c}, color); }
 
@@ -297,10 +427,32 @@ void Gfx::draw(const std::string& name, float x, float y, float scale, const std
 
 void Gfx::draw(const std::string& name, float x, float y, float scale, Uint8 alpha) { draw(name, x, y, scale, {}, "", alpha); }
 
-void Gfx::cat(const std::string& name, float x, float y, float scale, SDL_Color on) {
+SDL_Color Gfx::earOn(SDL_Color ground) const { return same(ground, theme_->ear) && !same(ground, theme_->back) ? ink::Red : theme_->ear; }
+SDL_Color Gfx::eyeOn(SDL_Color ground) const { return same(ground, theme_->eye) ? ink::Cream : theme_->eye; }
+
+void Gfx::cat(const std::string& name, float x, float y, float scale, SDL_Color on, bool shut) {
     const Theme& t = *theme_;
-    const SDL_Color ear = same(on, t.ear) && !same(on, t.back) ? ink::Red : t.ear;
-    const SDL_Color eye = same(on, t.eye) ? ink::Cream : t.eye;
+    const SDL_Color ear = earOn(on), eye = eyeOn(on);
+    // Les lunettes et les chats blancs gardent les yeux ouverts : leur crème n'est pas qu'un reflet.
+    const Drawing* closed = shut && name.find("lun") == std::string::npos && name.find("blanc") == std::string::npos ? drawings_.find(name) : nullptr;
+    if (closed != nullptr) {
+        draw(name, x, y, scale, {{ink::Night, t.cat}, {rgb(0x2a1541), t.cat}, {ink::Stripe, t.stripe}, {ink::Pink, ear}, {ink::Amber, t.cat}, {ink::Cream, t.cat}}, std::string("f") + t.key + number(ear.r + ear.g), 255);
+        // Une paupière par œil : un arc à la place de l'ambre.
+        for (const auto& layer : closed->layers) {
+            if (layer.kind != 'F' || !same(layer.color, ink::Amber)) continue;
+            float left = 1e6F, right = -1e6F, top = 1e6F, low = -1e6F;
+            for (const auto& contour : layer.outline) for (const auto& point : contour) left = std::min(left, point.x), right = std::max(right, point.x), top = std::min(top, point.y), low = std::max(low, point.y);
+            const float wide = right - left, high = low - top, thick = std::max(1.5F, wide * 0.09F * scale);
+            SDL_FPoint before{};
+            for (int i = 0; i <= 12; ++i) {
+                const float u = i / 12.0F;
+                const SDL_FPoint at{x + (left + wide * (0.08F + 0.84F * u)) * scale, y + (top + high * (0.5F + 0.9F * u * (1 - u))) * scale};
+                if (i > 0) line(before.x, before.y, at.x, at.y, thick, eye);
+                before = at;
+            }
+        }
+        return;
+    }
     draw(name, x, y, scale, {{ink::Night, t.cat}, {rgb(0x2a1541), dark(t.cat) ? t.cat : ink::Night}, {ink::Stripe, t.stripe}, {ink::Pink, ear},
                              {ink::Amber, eye}}, std::string("c") + t.key + number(ear.r + ear.g) + number(eye.r + eye.b), 255);
 }
@@ -347,6 +499,31 @@ std::pair<float, float> lips(Jaw jaw, float at, float bend) {
     return {0.06F * u * u, 1 - 0.1F * u * u * u * u};
 }
 
+// Le tour des lèvres, à l'échelle de l'écran, décalé de rim.
+Drawing::Outline lipLine(const SDL_FRect& rect, Jaw jaw, float bend, float rim, float scale) {
+    std::vector<Drawing::Point> top, bottom;
+    for (int i = 0; i <= 90; ++i) {
+        const float at = (1 - std::cos(3.1415927F * i / 90)) / 2;
+        const auto [up, low] = lips(jaw, at, bend);
+        top.push_back({(rim + at * rect.w) * scale, (rim + up * rect.h) * scale});
+        bottom.push_back({(rim + at * rect.w) * scale, (rim + low * rect.h) * scale});
+    }
+    top.insert(top.end(), bottom.rbegin(), bottom.rend());
+    top.push_back(top.front());
+    return {top};
+}
+
+// Une forme blanche, à teinter.
+SDL_Texture* stencil(SDL_Renderer* renderer, const std::vector<float>& alpha, int width, int height) {
+    std::vector<Uint32> pixels(alpha.size());
+    for (std::size_t i = 0; i < alpha.size(); ++i) pixels[i] = 0x00FFFFFFU | static_cast<Uint32>(std::min(1.0F, alpha[i]) * 255.0F) << 24;
+    SDL_Texture* texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, width, height);
+    if (texture == nullptr) return nullptr;
+    SDL_UpdateTexture(texture, nullptr, pixels.data(), width * 4);
+    SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+    return texture;
+}
+
 }  // namespace
 
 void Gfx::mouth(const SDL_FRect& rect, Jaw jaw, SDL_Color color, float bend) {
@@ -354,25 +531,11 @@ void Gfx::mouth(const SDL_FRect& rect, Jaw jaw, SDL_Color color, float bend) {
     Sprite& sprite = sprites_["bouche" + std::to_string(static_cast<int>(jaw)) + "|" + number(rect.w) + "|" + number(rect.h) + "|" + number(bend * 10)];
     sprite.lastUsed = SDL_GetTicks();
     if (sprite.texture == nullptr) {
-        std::vector<Drawing::Point> top, bottom;
-        for (int i = 0; i <= 90; ++i) {
-            const float at = (1 - std::cos(3.1415927F * i / 90)) / 2;
-            const auto [up, low] = lips(jaw, at, bend);
-            top.push_back({(rim + at * rect.w) * scale_, (rim + up * rect.h) * scale_});
-            bottom.push_back({(rim + at * rect.w) * scale_, (rim + low * rect.h) * scale_});
-        }
-        top.insert(top.end(), bottom.rbegin(), bottom.rend());
-        top.push_back(top.front());
-        Drawing::Outline shape{top};
+        Drawing::Outline shape = lipLine(rect, jaw, bend, rim, scale_);
         for (auto& part : stroke(shape, rim * 2 * scale_, true)) shape.push_back(std::move(part));
         const int width = static_cast<int>(std::ceil((rect.w + rim * 2) * scale_)), height = static_cast<int>(std::ceil((rect.h + rim * 2) * scale_));
-        const std::vector<float> alpha = coverage(shape, width, height);
-        std::vector<Uint32> pixels(alpha.size());
-        for (std::size_t i = 0; i < alpha.size(); ++i) pixels[i] = 0x00FFFFFFU | static_cast<Uint32>(std::min(1.0F, alpha[i]) * 255.0F) << 24;
-        sprite.texture = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, width, height);
+        sprite.texture = stencil(renderer_, coverage(shape, width, height), width, height);
         if (sprite.texture == nullptr) return;
-        SDL_UpdateTexture(sprite.texture, nullptr, pixels.data(), width * 4);
-        SDL_SetTextureBlendMode(sprite.texture, SDL_BLENDMODE_BLEND);
         sprite.width = width / scale_;
         sprite.height = height / scale_;
     }
@@ -388,12 +551,20 @@ std::pair<float, float> Gfx::lipsAt(const SDL_FRect& mouth, Jaw jaw, float bend,
 
 void Gfx::tooth(const SDL_FRect& mouth, Jaw jaw, float bend, float from, float to, float margin, SDL_Color color) {
     constexpr float Rim = 7;
+    const auto edges = [&](int i) {
+        const auto [up, low] = lipsAt(mouth, jaw, bend, from + (to - from) * i / 8);
+        // Le même écart partout, même là où le bord est en pente.
+        const auto [before, under] = lipsAt(mouth, jaw, bend, from + (to - from) * (i - 1) / 8);
+        const float run = (to - from) * mouth.w / 8;
+        const auto away = [&](float rise) { return (Rim + margin) * std::min(2.4F, std::hypot(rise, run) / run) - Rim; };
+        return std::pair{up + away(up - before), low - away(low - under)};
+    };
     const float left = mouth.x + from * mouth.w, width = (to - from) * mouth.w;
     float top = 1e6F, bottom = -1e6F;
     for (int i = 0; i <= 8; ++i) {
-        const auto [up, low] = lipsAt(mouth, jaw, bend, from + (to - from) * i / 8);
-        top = std::min(top, up + margin);
-        bottom = std::max(bottom, low - margin);
+        const auto [up, low] = edges(i);
+        top = std::min(top, up);
+        bottom = std::max(bottom, low);
     }
     if (bottom <= top) return;
     Sprite& sprite = sprites_["dent|" + number(mouth.w) + "|" + number(mouth.h) + "|" + number(from * 100) + "|" + number(to * 100) + "|" + number(bend * 10)];
@@ -401,28 +572,61 @@ void Gfx::tooth(const SDL_FRect& mouth, Jaw jaw, float bend, float from, float t
     if (sprite.texture == nullptr) {
         std::vector<Drawing::Point> upper, lower;
         for (int i = 0; i <= 8; ++i) {
-            const auto [up, low] = lipsAt(mouth, jaw, bend, from + (to - from) * i / 8);
+            const auto [up, low] = edges(i);
             const float x = Rim * 2 + (width - Rim * 4) * i / 8;
-            upper.push_back({x * scale_, (up + margin - top + Rim) * scale_});
-            lower.push_back({x * scale_, (std::max(low - margin - Rim, up + margin + Rim + 1) - top) * scale_});
+            upper.push_back({x * scale_, (up - top + Rim) * scale_});
+            lower.push_back({x * scale_, (std::max(low - Rim, up + Rim + 1) - top) * scale_});
         }
         upper.insert(upper.end(), lower.rbegin(), lower.rend());
         upper.push_back(upper.front());
         Drawing::Outline shape{upper};
         for (auto& part : stroke(shape, Rim * 2 * scale_, true)) shape.push_back(std::move(part));
         const int w = static_cast<int>(std::ceil(width * scale_)), h = static_cast<int>(std::ceil((bottom - top) * scale_));
-        const std::vector<float> alpha = coverage(shape, w, h);
-        std::vector<Uint32> pixels(alpha.size());
-        for (std::size_t i = 0; i < alpha.size(); ++i) pixels[i] = 0x00FFFFFFU | static_cast<Uint32>(std::min(1.0F, alpha[i]) * 255.0F) << 24;
-        sprite.texture = SDL_CreateTexture(renderer_, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, w, h);
+        sprite.texture = stencil(renderer_, coverage(shape, w, h), w, h);
         if (sprite.texture == nullptr) return;
-        SDL_UpdateTexture(sprite.texture, nullptr, pixels.data(), w * 4);
-        SDL_SetTextureBlendMode(sprite.texture, SDL_BLENDMODE_BLEND);
         sprite.width = w / scale_;
         sprite.height = h / scale_;
     }
     tint(sprite.texture, color);
     copy(sprite.texture, {left, top, sprite.width, sprite.height});
+}
+
+void Gfx::passing(const SDL_FRect& mouth, Jaw jaw, float bend, float margin, float left, float width, SDL_Color color) {
+    // L'ouverture entière est dessinée une fois ; chaque dent n'en montre que la tranche où elle se trouve.
+    Sprite& sprite = sprites_["ouverture" + std::to_string(static_cast<int>(jaw)) + "|" + number(mouth.w) + "|" + number(mouth.h) + "|" + number(margin) + "|" + number(bend * 10)];
+    sprite.lastUsed = SDL_GetTicks();
+    const int w = static_cast<int>(std::ceil(mouth.w * scale_)), h = static_cast<int>(std::ceil(mouth.h * scale_));
+    if (sprite.texture == nullptr) {
+        const Drawing::Outline shape = lipLine(mouth, jaw, bend, 0, scale_);
+        std::vector<float> alpha = coverage(shape, w, h);
+        const std::vector<float> gum = coverage(stroke(shape, margin * 2 * scale_, true), w, h);
+        for (std::size_t i = 0; i < alpha.size(); ++i) alpha[i] = std::min(1.0F, alpha[i]) * (1 - std::min(1.0F, gum[i]));
+        sprite.texture = stencil(renderer_, alpha, w, h);
+        if (sprite.texture == nullptr) return;
+        sprite.width = w / scale_, sprite.height = h / scale_;
+    }
+    tint(sprite.texture, color);
+    const int from = static_cast<int>(std::lround((left - mouth.x) * scale_)), to = from + static_cast<int>(std::lround(width * scale_));
+    const float corner = std::min(10.0F, width / 3) * scale_;
+    const auto strip = [&](int x, int wide, int y, int high, float down) {
+        const SDL_Rect part{x, y, wide, high};
+        const SDL_FRect target{mouth.x + x / scale_, mouth.y + (y + down) / scale_, wide / scale_, high / scale_};
+        SDL_RenderCopyF(renderer_, sprite.texture, &part, &target);
+    };
+    // Les coins ronds : au bord, chaque colonne se resserre d'en haut et d'en bas vers son milieu.
+    const auto edge = [&](int x, float inside) {
+        if (x < 0 || x >= w) return;
+        const auto [up, low] = lips(jaw, (x + 0.5F) / w, bend);
+        const int middle = std::clamp(static_cast<int>((up + low) / 2 * h), 1, h - 1);
+        const float gone = corner - inside, down = std::min(corner - std::sqrt(std::max(0.0F, corner * corner - gone * gone)), (low - up) * h / 2);
+        strip(x, 1, 0, middle, down);
+        strip(x, 1, middle, h - middle, -down);
+    };
+    const int round = static_cast<int>(std::ceil(corner));
+    for (int i = 0; i < round; ++i) edge(from + i, i + 0.5F), edge(to - 1 - i, i + 0.5F);
+    const int first = std::max(0, from + round), last = std::min(w, to - round);
+    if (last > first) strip(first, last - first, 0, h, 0);
+    mark(std::max(left, mouth.x), mouth.y, std::min(left + width, mouth.x + mouth.w) - std::max(left, mouth.x), mouth.h);
 }
 
 // Le mot est étiré colonne par colonne entre les deux lèvres.
@@ -518,15 +722,72 @@ void Gfx::clearLabels() {
     labels_.clear();
 }
 
+bool Gfx::fit() {
+#ifdef PAWS_WEB
+    int width = ScreenWidth, height = ScreenHeight;
+    SDL_GetRendererOutputSize(renderer_, &width, &height);
+    if (width <= 0 || height <= 0) return false;
+    const bool high = height > width;
+    const int w = high ? TallWidth : 1280, h = high ? std::clamp(TallWidth * height / width, 860, MaxHeight) : 720;
+    int top = 0, bottom = 0;
+#ifdef __EMSCRIPTEN__
+    if (high) {
+        const int across = std::max(1, EM_ASM_INT({ return window.innerWidth; }));
+        top = EM_ASM_INT({ return Module.marge ? Module.marge("Top") : 0; }) * w / across;
+        bottom = EM_ASM_INT({ return Module.marge ? Module.marge("Bottom") : 0; }) * w / across;
+    }
+#else
+    if (const char* text = high ? SDL_getenv("PAWS_MARGES") : nullptr) std::sscanf(text, "%d,%d", &top, &bottom);
+#endif
+    if (w == ScreenWidth && h == ScreenHeight && top == Notch && bottom == SafeBottom) return false;
+    ScreenWidth = w, ScreenHeight = h, SafeTop = Notch = top, SafeBottom = bottom;
+    SDL_RenderSetLogicalSize(renderer_, w, h);
+    return true;
+#else
+    return false;
+#endif
+}
+
+void Gfx::shift(int down) {
+    lowered_ = down;
+    if (down == 0) {
+        SDL_RenderSetLogicalSize(renderer_, ScreenWidth, ScreenHeight);  // recentre la page
+        return;
+    }
+    const SDL_Rect view{0, down, ScreenWidth, ScreenHeight - down};
+    SDL_RenderSetViewport(renderer_, &view);
+}
+
 void Gfx::begin() {
     updateScale();
     const SDL_Color color = theme_->back;
     SDL_SetRenderDrawColor(renderer_, color.r, color.g, color.b, 255);
     SDL_RenderClear(renderer_);
+    if constexpr (Web) {
+        // Autour de la page, sur un écran plus large ou plus haut : la couleur de la dernière page.
+        if (around_.a == 255) {
+            const SDL_Rect page{0, 0, ScreenWidth, ScreenHeight};
+            SDL_SetRenderDrawColor(renderer_, around_.r, around_.g, around_.b, 255);
+            SDL_RenderClear(renderer_);
+            SDL_SetRenderDrawColor(renderer_, color.r, color.g, color.b, 255);
+            SDL_RenderFillRect(renderer_, &page);
+        }
+        around_ = {0, 0, 0, 0};
+        edges_[0] = edges_[1] = color;
+    }
+    allRows.fill(false);
+    rightRows.fill(false);
 }
 
 void Gfx::present() {
     SDL_RenderPresent(renderer_);
+#ifdef __EMSCRIPTEN__
+    const unsigned edges[2] = {edges_[0].r * 65536U + edges_[0].g * 256U + edges_[0].b, edges_[1].r * 65536U + edges_[1].g * 256U + edges_[1].b};
+    if (edges[0] != told_[0] || edges[1] != told_[1]) {
+        told_[0] = edges[0], told_[1] = edges[1];
+        EM_ASM({ if (Module.teinte) Module.teinte($0, $1); }, edges[0], edges[1]);
+    }
+#endif
     const Uint32 now = SDL_GetTicks();
     if (sprites_.size() > 140) {
         for (auto it = sprites_.begin(); it != sprites_.end();) {
@@ -563,6 +824,12 @@ bool Gfx::screenshot(const std::string& path) {
 }
 
 void Gfx::fill(const SDL_Rect& rect, SDL_Color color) {
+    mark(rect.x, rect.y, rect.w, rect.h);
+    if (Web && color.a == 255 && rect.x <= 0 && rect.y <= 0 && rect.x + rect.w >= ScreenWidth && rect.y + rect.h >= ScreenHeight) around_ = color;
+    if (Web && color.a == 255 && rect.x <= 0 && rect.x + rect.w >= ScreenWidth) {
+        if (rect.y + lowered_ <= 0) edges_[0] = color;
+        if (rect.y + lowered_ + rect.h >= ScreenHeight) edges_[1] = color;
+    }
     SDL_SetRenderDrawColor(renderer_, color.r, color.g, color.b, color.a);
     SDL_RenderFillRect(renderer_, &rect);
 }
@@ -586,12 +853,19 @@ void Gfx::round(const SDL_Rect& rect, int radius, SDL_Color color) {
 }
 
 void Gfx::circle(int x, int y, int radius, SDL_Color color) {
+    mark(x - radius, y - radius, 2 * radius, 2 * radius);
     tint(disc_, color);
     const SDL_Rect target{x - radius, y - radius, 2 * radius, 2 * radius};
     SDL_RenderCopy(renderer_, disc_, nullptr, &target);
 }
 
 void Gfx::clip(const SDL_Rect* rect) { SDL_RenderSetClipRect(renderer_, rect); }
+
+SDL_Rect Gfx::clipped() const {
+    SDL_Rect rect{0, 0, ScreenWidth, ScreenHeight};
+    if (SDL_RenderIsClipEnabled(renderer_) == SDL_TRUE) SDL_RenderGetClipRect(renderer_, &rect);
+    return rect;
+}
 
 Gfx::Clipped::Clipped(Gfx& target, const SDL_Rect& rect) : gfx(target), was(SDL_RenderIsClipEnabled(target.renderer_) == SDL_TRUE) {
     SDL_RenderGetClipRect(gfx.renderer_, &before);
@@ -687,6 +961,35 @@ bool staysAhead(const std::string& character) {
 
 }  // namespace
 
+#ifdef __EMSCRIPTEN__
+// Dans un navigateur, les lettres qu'aucune de nos polices ne connaît (chinois, japonais, coréen) sont dessinées par
+// celles de l'appareil.
+EM_JS(void, browserFont, (int pixels, int heavy, const char* code), {
+    const first = {"ja": '"Hiragino Sans", "Yu Gothic", ', "ko": '"Apple SD Gothic Neo", "Malgun Gothic", ', "zh-Hans": '"PingFang SC", "Microsoft YaHei", ', "zh-Hant": '"PingFang TC", "Microsoft JhengHei", '}[UTF8ToString(code)] || "";
+    if (!Module.encre) Module.encre = document.createElement("canvas").getContext("2d", {willReadFrequently: true});
+    Module.police = (heavy ? "800 " : "600 ") + pixels + "px " + first + '"Hiragino Sans", "PingFang SC", "PingFang TC", "Apple SD Gothic Neo", "Noto Sans CJK SC", system-ui, sans-serif';
+    Module.encre.font = Module.police;
+});
+EM_JS(int, browserWidth, (const char* text), { return Math.ceil(Module.encre.measureText(UTF8ToString(text)).width); });
+EM_JS(void, browserDraw, (const char* text, int width, int height, int ascent, unsigned char* out, int pitch), {
+    const ink = Module.encre;
+    ink.canvas.width = width, ink.canvas.height = height;  // efface aussi, et oublie la police
+    ink.font = Module.police;
+    ink.fillStyle = "#fff";
+    ink.textBaseline = "alphabetic";
+    ink.fillText(UTF8ToString(text), 0, ascent);
+    const seen = ink.getImageData(0, 0, width, height).data;
+    for (let y = 0; y < height; ++y) for (let x = 0; x < width; ++x) {
+        const to = out + y * pitch + x * 4;
+        HEAPU8[to] = HEAPU8[to + 1] = HEAPU8[to + 2] = 255;
+        HEAPU8[to + 3] = seen[(y * width + x) * 4 + 3];
+    }
+});
+constexpr bool BrowserLetters = true;
+#else
+constexpr bool BrowserLetters = false;
+#endif
+
 // Découpe un texte par police : une seule pour tout le texte si possible, sinon caractère par caractère.
 std::vector<std::pair<TTF_Font*, std::string>> Gfx::runs(const std::string& value, int size, int face) {
     const int count = static_cast<int>(systemFonts_.size()) + 1;
@@ -700,7 +1003,7 @@ std::vector<std::pair<TTF_Font*, std::string>> Gfx::runs(const std::string& valu
     }
     std::vector<std::pair<TTF_Font*, std::string>> result;
     for (const auto& [text, code] : letters) {
-        TTF_Font* chosen = own;
+        TTF_Font* chosen = BrowserLetters ? nullptr : own;  // nullptr : au navigateur de la dessiner
         for (int source = 0; source < count; ++source) {
             TTF_Font* found = font(size, face, source);
             if (found == nullptr || TTF_GlyphIsProvided32(found, code) == 0) continue;
@@ -719,6 +1022,20 @@ SDL_Surface* Gfx::compose(const std::string& value, int size, int face, int& abo
     int width = 0, below = 0;
     above = 0;
     for (const auto& [source, text] : runs(value, size, face)) {
+#ifdef __EMSCRIPTEN__
+        if (source == nullptr) {
+            const int pixels = std::max(6, static_cast<int>(std::lround(size * scale_ * 0.9F))), rise = pixels;
+            browserFont(pixels, face != Plain, language().code);
+            SDL_Surface* drawn = SDL_CreateRGBSurfaceWithFormat(0, std::max(1, browserWidth(text.c_str())), pixels * 14 / 10, 32, SDL_PIXELFORMAT_ARGB8888);
+            if (drawn == nullptr) continue;
+            browserDraw(text.c_str(), drawn->w, drawn->h, rise, static_cast<unsigned char*>(drawn->pixels), drawn->pitch);
+            parts.emplace_back(drawn, rise);
+            width += drawn->w;
+            above = std::max(above, rise);
+            below = std::max(below, drawn->h - rise);
+            continue;
+        }
+#endif
         SDL_Surface* surface = TTF_RenderUTF8_Blended(source, text.c_str(), {255, 255, 255, 255});
         if (surface == nullptr) continue;
         const int ascent = TTF_FontAscent(source);
@@ -778,6 +1095,13 @@ int Gfx::measure(const std::string& value, int size, int face) {
     int total = 0;
     for (const auto& [source, text] : runs(value, size, face)) {
         int width = 0;
+#ifdef __EMSCRIPTEN__
+        if (source == nullptr) {
+            browserFont(std::max(6, static_cast<int>(std::lround(size * scale_ * 0.9F))), face != Plain, language().code);
+            total += browserWidth(text.c_str());
+            continue;
+        }
+#endif
         if (TTF_SizeUTF8(source, text.c_str(), &width, nullptr) == 0) total += width;
     }
     return place->second = static_cast<int>(std::lround(total / scale_));
@@ -792,6 +1116,7 @@ int Gfx::text(const std::string& value, int x, int y, int size, SDL_Color color,
 void Gfx::glyph(const std::string& value, float x, float y, int size, SDL_Color color, int face) {
     const Label& entry = label(value, size, face);
     if (entry.texture == nullptr) return;
+    mark(x - entry.middleX, y - entry.middleY, entry.width, entry.height);
     tint(entry.texture, color);
     const SDL_FRect target{x - entry.middleX, y - entry.middleY, static_cast<float>(entry.width), static_cast<float>(entry.height)};
     SDL_RenderCopyF(renderer_, entry.texture, nullptr, &target);
@@ -823,11 +1148,15 @@ int Gfx::write(const std::string& value, int x, int y, int size, SDL_Color color
     if (entry.texture == nullptr) return 0;
     if (align == Align::Center) x -= entry.width / 2;
     if (align == Align::Right) x -= entry.width;
+    mark(x, y + size / 6.0F, entry.width, size * 1.05F);
     tint(entry.texture, color);
     const SDL_Rect target{x, y + entry.top, entry.width, entry.height};
     SDL_RenderCopy(renderer_, entry.texture, nullptr, &target);
-    // Un texte coupé exprès par une liste qui défile n'est pas un défaut.
-    if (audit != nullptr && SDL_RenderIsClipEnabled(renderer_) == SDL_FALSE) audit->push_back({{x, y, entry.width, size * 5 / 4}, shown, shown != value});
+    // Dans une liste qui défile, seule compte la largeur : le haut et le bas y sont coupés exprès.
+    if (audit != nullptr) {
+        if (SDL_RenderIsClipEnabled(renderer_) == SDL_FALSE) audit->push_back({{x, y, entry.width, size * 5 / 4}, shown, shown != value});
+        else if (shown != value) audit->push_back({{0, 0, 0, 0}, shown, true});
+    }
     return entry.width;
 }
 
@@ -835,11 +1164,20 @@ std::vector<std::string> Gfx::wrap(const std::string& value, int width, int size
     // Morceaux insécables, avec l'espace qui les précède.
     std::vector<std::pair<std::string, bool>> pieces;
     bool space = false, glued = false, previous = false;
+    unsigned previousCode = 0;
     for (const auto& [text, code] : characters(value)) {
         if (code == ' ') {
             space = true;
             continue;
         }
+        // « », ! ? : ; et % ne se séparent pas de leur mot, même par une espace ordinaire.
+        if (space && !pieces.empty() && (previousCode == 0xAB || code == 0xBB || code == '!' || code == '?' || code == ':' || code == ';' || code == '%')) {
+            pieces.back().first += " " + text;
+            space = glued = previous = false;
+            previousCode = code;
+            continue;
+        }
+        previousCode = code;
         const bool wide = ideograph(code);
         const bool breaks = pieces.empty() || space || ((wide || previous) && !glued && !staysBehind(text));
         if (breaks) pieces.emplace_back(text, space);
@@ -886,18 +1224,18 @@ int Gfx::paragraph(const std::string& value, int x, int y, int width, int size, 
     return height;
 }
 
-void Gfx::piece(chess::Piece piece, const SDL_Rect& rect, Uint8 alpha, bool scared) {
+void Gfx::pieceAt(chess::Piece piece, const SDL_FRect& rect, Uint8 alpha, bool scared) {
     if (piece.type == chess::PieceType::Empty) return;
     const int type = static_cast<int>(piece.type) - 1;
     const bool white = piece.color == chess::Color::White;
     if (cats_) {
         const char* const letters = "pnbrqk";
-        const std::string name = std::string("piece/") + (white ? 'w' : 'b') + letters[type] + (scared && type == 5 ? "-peur" : "");
-        return draw(name, static_cast<float>(rect.x), static_cast<float>(rect.y), rect.w / 1000.0F, alpha);
+        const std::string name = drawn_[white ? 0 : 1] + (white ? 'w' : 'b') + letters[type] + (scared && type == 5 ? "-peur" : "");
+        return draw(name, rect.x, rect.y, rect.w / 1000.0F, alpha);
     }
     SDL_Texture* texture = pieces_[white ? 0 : 1][type];
     SDL_SetTextureAlphaMod(texture, alpha);
-    SDL_RenderCopy(renderer_, texture, nullptr, &rect);
+    copy(texture, rect);
 }
 
 void Gfx::squares(const SDL_Rect& rect, SDL_Color light, SDL_Color dark) {
@@ -909,8 +1247,41 @@ void Gfx::squares(const SDL_Rect& rect, SDL_Color light, SDL_Color dark) {
 }
 
 void Gfx::board(const SDL_Rect& rect) {
+    mark(rect.x, rect.y, rect.w, rect.h);
     if (board_ != nullptr) SDL_RenderCopy(renderer_, board_, nullptr, &rect);
     else squares(rect, lightSquare(), darkSquare());
+}
+
+void Gfx::turnedBoard(const SDL_Rect& rect, float degrees, float scale, const std::array<SDL_Color, 64>& painted) {
+    const float half = rect.w / 2.0F, angle = degrees * 0.01745329F, c = std::cos(angle) * scale, s = std::sin(angle) * scale, step = rect.w / 8.0F;
+    std::vector<SDL_Vertex> vertices;
+    std::vector<int> indices;
+    const auto quad = [&](float x0, float y0, float x1, float y1, SDL_Color color) {
+        const int first = static_cast<int>(vertices.size());
+        for (const SDL_FPoint at : {SDL_FPoint{x0, y0}, SDL_FPoint{x1, y0}, SDL_FPoint{x1, y1}, SDL_FPoint{x0, y1}}) {
+            const float x = at.x - half, y = at.y - half;
+            vertices.push_back({{rect.x + half + x * c - y * s, rect.y + half + x * s + y * c}, color, {at.x / rect.w, at.y / rect.w}});
+        }
+        for (const int v : {0, 1, 2, 0, 2, 3}) indices.push_back(first + v);
+    };
+    const auto flush = [&](SDL_Texture* texture) {
+        if (!indices.empty()) SDL_RenderGeometry(renderer_, texture, vertices.data(), static_cast<int>(vertices.size()), indices.data(), static_cast<int>(indices.size()));
+        vertices.clear(), indices.clear();
+    };
+    mark(rect.x, rect.y, rect.w, rect.h);
+    const float whole = static_cast<float>(rect.w);
+    quad(-10, -10, whole + 10, whole + 10, ink::Night);
+    flush(nullptr);
+    if (board_ != nullptr) {
+        quad(0, 0, whole, whole, {255, 255, 255, 255});
+        flush(board_);
+    }
+    for (int i = 0; i < 64; ++i) {
+        const int column = i % 8, row = i / 8;
+        const SDL_Color color = painted[static_cast<std::size_t>(i)].a > 0 ? painted[static_cast<std::size_t>(i)] : (row + column) % 2 == 1 ? darkSquare() : lightSquare();
+        if (board_ == nullptr || painted[static_cast<std::size_t>(i)].a > 0) quad(column * step, row * step, (column + 1) * step, (row + 1) * step, color);
+    }
+    flush(nullptr);
 }
 
 void Gfx::board(const SDL_Rect& rect, const BoardStyle& style) {

@@ -96,5 +96,31 @@ void LiveReview::refresh(const OpeningBook& book) {
         if (!slot.evaluation) break;
         known.push_back(*slot.evaluation);
     }
-    verdict_ = judge(record_, book, std::move(known));
+    verdict_ = judge(record_, book, std::move(known), &verdict_);
+}
+
+void MoveCheck::ask(const chess::Position& position, const chess::Move& move, bool compare, std::optional<int> before) {
+    cancel();
+    stop_ = done_ = false;
+    worker_ = std::thread([this, position, move, compare, before]() mutable {
+        GameRecord record(position);
+        const int sign = position.sideToMove == chess::Color::White ? 1 : -1;
+        if (compare && !before) before = evaluate(record, 0, Nodes, Milliseconds, 1, &stop_).score;
+        record.play(move);
+        const Evaluation after = evaluate(record, 1, Nodes, Milliseconds, 1, &stop_);
+        result_ = refute(position, move, after);
+        if (compare) result_.loss = winChance(sign * *before) - winChance(sign * after.score);
+        done_ = true;
+    });
+}
+
+std::optional<Refutation> MoveCheck::take() {
+    if (!worker_.joinable() || !done_) return std::nullopt;
+    worker_.join();
+    return std::move(result_);
+}
+
+void MoveCheck::cancel() {
+    stop_ = true;
+    if (worker_.joinable()) worker_.join();
 }

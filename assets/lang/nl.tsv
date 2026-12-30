@@ -1181,16 +1181,11 @@ Le seul coup qui garde tout l'avantage.	De enige zet die het hele voordeel behou
 Le seul coup qui tient vraiment la position.	De enige zet die de stelling echt houdt.
 Le mat est en vue, en {0}.	Mat is in zicht, in {0}.
 Gagne {0}.	Wint {0}.
-Solide, même s'il existait un peu mieux.	Solide, al was er iets beters.
-Rien à redire.	Niets op aan te merken.
 Un mat en {0} était possible.	Mat in {0} was mogelijk.
 Permet un mat en {0}.	Laat mat in {0} toe.
 Laisse {0} en prise en {1}.	Laat {0} in staan op {1}.
 On pouvait gagner {0} en {1}.	U kon {0} winnen op {1}.
-L'avantage s'envole.	Het voordeel vervliegt.
 L'adversaire prend l'avantage.	De tegenstander neemt het voordeel.
-La position devient un peu plus difficile.	De stelling wordt iets moeilijker.
-La position se dégrade nettement.	De stelling verslechtert duidelijk.
 Rejouer	Opnieuw
 Bilan	Analyse
 Retourner	Draaien
@@ -1325,11 +1320,9 @@ Analyse des coups...	Zetten analyseren...
 {0} dans « Mes erreurs »	{0} in ‘Mijn fouten’
 Aucun moment clé après celui-ci	Geen sleutelmoment hierna
 Aucun moment clé avant celui-ci	Geen sleutelmoment hiervoor
-Choisissez d'abord une erreur	Kies eerst een fout
 Trouvez mieux que {0}	Vind iets beters dan {0}
 Jouez la pièce en vert	Speel het groene stuk
 Oui, c'était le meilleur coup !	Ja, dat was de beste zet!
-Ce n'est pas le meilleur coup, essayez encore	Niet de beste zet, probeer opnieuw
 Bilan de la partie	Analyse van de partij
 Ouverture	Opening
 Milieu	Midden
@@ -1338,7 +1331,6 @@ Revoir les coups	Zetten doorlopen
 Bravo !	Bravo!
 Non !	Nee!
 Départ	Begin
-Bien joué	Goed gespeeld
 Position de départ	Beginstelling
 Avancez coup par coup, ou sautez d'un moment clé à l'autre avec haut et bas.	Ga zet voor zet vooruit, of spring met omhoog en omlaag tussen sleutelmomenten.
 Réessayer	Opnieuw
@@ -1495,7 +1487,6 @@ Entraînement de mémoire	Geheugentraining
 Problème {0} sur {1}, difficulté {2}	Puzzel {0} van {1}, moeilijkheid {2}
 Problème Lichess, difficulté {0}	Lichess-puzzel, moeilijkheid {0}
 Problème chess.com, non classé	Chess.com-puzzel, telt niet mee
-Raté {0} sur {1}	Gemist {0} van {1}
 Difficulté {0}	Moeilijkheid {0}
 Récupération du problème sur {0}	Puzzel ophalen van {0}
 A pour réessayer	A om opnieuw te proberen
@@ -1517,7 +1508,6 @@ Jouez la variante de mémoire	Speel de variant uit het hoofd
 Trouvez le meilleur coup	Vind de beste zet
 Bien vu, continuez	Goed gezien, ga door
 Coup {0} sur {1}	Zet {0} van {1}
-Jouez la pièce en vert, ou X pour voir le coup	Speel het groene stuk, of X om de zet te zien
 Vous avez les Blancs	U hebt wit
 Vous avez les Noirs	U hebt zwart
 Recommencer	Herstarten
@@ -1616,7 +1606,6 @@ erreurs comprises	fouten begrepen
 partie analysée	partij geanalyseerd
 parties analysées	partijen geanalyseerd
 {0} à analyser	{0} te analyseren
-Revoir celle-ci	Deze oefenen
 Une recherche est déjà en cours	Er loopt al een zoekopdracht
 Défier un joueur	Speler uitdagen
 Pseudo Lichess, partie amicale 10+0.	Lichess-naam, vriendschappelijk 10+0.
@@ -1720,14 +1709,14 @@ Par défaut, celle de la console	Standaard de taal van de console
 Langue	Taal
 Langue de la console	Taal van de console
 Automatique	Automatisch
-Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Versie {0}, door lucarchives. Naar Chess NX van DanyBOMB (MIT) en Stockfish 11. Vrije software, GPLv3.
+Version {0}, par lucarchives. Avec Stockfish 11. Logiciel libre, GPLv3.	Versie {0}, door lucarchives. Met Stockfish 11. Vrije software, GPLv3.
 Suit la langue de la console	Volgt de taal van de console
 Choisie dans l'application	Gekozen in de app
 Notation des coups	Zetnotatie
 Exemple : {0}	Voorbeeld: {0}
 Coordonnées	Coördinaten
 Lettres et chiffres dans les cases	Letters en cijfers in de velden
-Une patte sur les cases où la pièce peut aller	Een pootje op de velden waar het stuk heen kan
+Un signe sur les cases où la pièce peut aller	Een teken op de velden waar het stuk heen kan
 Cherche une nouvelle version sur GitHub	Zoekt een nieuwe versie op GitHub
 Modifier	Wijzigen
 Oui	Ja
@@ -1871,7 +1860,6 @@ Voir	Bekijken
 Merci	Bedankt
 Par lucarchives	Door lucarchives
 Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Links en volledige licenties: bestand THIRD_PARTY_NOTICES, in het pakket en op GitHub.
-Par DanyBOMB : règles, Lichess, skins et audio	Door DanyBOMB: regels, Lichess, skins en audio
 Par les auteurs de Stockfish : le moteur des bots, modifié	Door de makers van Stockfish: de engine van de bots, aangepast
 Les pièces, sauf les chats, d'après des images de Wikipédia	De stukken, behalve de katten, naar beelden van Wikipedia
 Les problèmes et les noms des ouvertures	De puzzels en de namen van de openingen
@@ -1882,6 +1870,343 @@ Effets sonores	Geluidseffecten
 Les pièces, les menus et la voix des chats	Stukken, menu's en kattenstemmen
 Musique	Muziek
 La valse des menus	De wals van de menu's
+Animations	Animaties
+Le chat change de page, les menus glissent	De kat wisselt van pagina, menu's schuiven
 Coupé	Uit
 Voix des chats	Kattenstemmen
 Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz en anderen
+Séance du jour	Dagelijkse sessie
+Un peu chaque jour, et ça rentre.	Elke dag een beetje, en het blijft hangen.
+Les pièces	De stukken
+Votre pseudo suffit, sans mot de passe.	Uw gebruikersnaam volstaat, zonder wachtwoord.
+Vos succès, vos compétences, vos parties	Uw prestaties, vaardigheden en partijen
+Bienvenue	Welkom
+Jouer contre un bot	Tegen een bot spelen
+Du plus doux au plus féroce, à vous de choisir	Van de zachtste tot de felste, u kiest
+Prendre une leçon	Een les volgen
+Depuis la marche des pièces, sans rien connaître	Vanaf hoe de stukken lopen, zonder voorkennis
+Revenir aux réglages	Terug naar Instellingen
+Aller au menu	Naar het menu
+Tout y est rangé, le chat vous attend	Alles staat er, de kat wacht op u
+Bots battus	Verslagen bots
+Battre un bot depuis le début, sans annuler de coup.	Versla een bot vanaf het begin, zonder een zet terug te nemen.
+Battre un grand joueur, quel que soit son niveau.	Versla een grote speler, op welk niveau dan ook.
+Finir une partie à deux sur la console.	Speel een partij met z'n tweeën uit op de console.
+Finir une partie en ligne sur Lichess.	Speel een online partij uit op Lichess.
+Résoudre un problème, quel que soit le mode.	Los een puzzel op, in welke modus dan ook.
+Gagner des étoiles dans le parcours de problèmes.	Verdien sterren op de puzzelroute.
+Battre son record de problèmes à la suite.	Breek uw record puzzels op rij.
+Réciter une ouverture, puis encore au moins un jour plus tard.	Zeg een opening op, en minstens een dag later nog eens.
+Terminer une leçon.	Maak een les af.
+Rejouer une partie célèbre jusqu'au bout.	Speel een beroemde partij tot het einde na.
+Finir la séance plusieurs jours de suite.	Rond de sessie meerdere dagen op rij af.
+Erreurs comprises	Begrepen fouten
+Réussir assez de fois une erreur ou un problème raté pour qu'il ne revienne plus.	Doe een fout of mislukte puzzel vaak genoeg goed, tot hij niet meer terugkomt.
+Chaton	Kitten
+Chat	Kat
+Matou	Kater
+Lynx	Lynx
+Guépard	Jachtluipaard
+Panthère	Panter
+Tigre	Tijger
+Lion	Leeuw
+La tour	De toren
+Tout droit, aussi loin qu'elle veut	Rechtdoor, zo ver als hij wil
+La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.	De toren gaat rechtdoor, over een rij of een lijn, zo ver als de weg vrij is. Hij springt nooit over een ander stuk.
+Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.	Vang alle muizen! Ze bewegen niet: u speelt alleen. Om te slaan gaat u naar hun veld.
+Une tour voit toute une ligne et toute une colonne à la fois.	Een toren ziet een hele rij en een hele lijn tegelijk.
+Encore ! L'ordre compte : une souris peut vous barrer la route.	Nog eens! De volgorde telt: een muis kan u de weg versperren.
+Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.	Twee torens op dezelfde rij beschermen elkaar: denk eraan in uw partijen.
+Le fou	De loper
+En diagonale, toujours sur sa couleur	Schuin, altijd op zijn kleur
+Le fou va en diagonale, aussi loin que la voie est libre. Il reste donc toute la partie sur la même couleur de cases.	De loper gaat schuin, zo ver als de weg vrij is. Hij blijft dus de hele partij op velden van dezelfde kleur.
+Attrapez toutes les souris avec le fou.	Vang alle muizen met de loper.
+Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.	U hebt twee lopers, één per kleur: samen bestrijken ze het hele bord.
+Celles-ci sont mieux cachées. Passez parfois par une case vide.	Deze zijn beter verstopt. Ga soms via een leeg veld.
+Un fou aime les longues diagonales, sans pions sur son chemin.	Een loper houdt van lange diagonalen zonder pionnen in de weg.
+La dame	De dame
+La tour et le fou à la fois	Toren en loper tegelijk
+La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.	De dame gaat recht zoals de toren en schuin zoals de loper. Ze is het sterkste stuk.
+Attrapez toutes les souris, une par coup si vous pouvez.	Vang alle muizen, als het kan één per zet.
+La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.	De dame is overal... en iedereen wil haar vangen. Breng haar niet te vroeg in het spel.
+Cinq souris, cinq coups. Cherchez le bon ordre.	Vijf muizen, vijf zetten. Zoek de juiste volgorde.
+Regarder deux coups plus loin : c'est déjà jouer aux échecs.	Twee zetten vooruitkijken: dat is al schaken.
+Le roi	De koning
+Une case à la fois, jamais en danger	Eén veld tegelijk, nooit in gevaar
+Le roi va dans tous les sens, mais d'une seule case. C'est la pièce à protéger : s'il est pris au piège, la partie est perdue.	De koning gaat alle kanten op, maar slechts één veld. Hem moet u beschermen: zit hij in de val, dan is de partij verloren.
+Attrapez les souris, pas à pas.	Vang de muizen, stap voor stap.
+Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.	Traag maar nuttig: aan het einde van de partij wordt de koning een echt aanvalsstuk.
+Le roi n'a pas le droit d'aller sur une case attaquée. Mais il peut prendre une pièce que personne ne protège. Prenez la dame !	De koning mag niet naar een aangevallen veld. Maar hij mag een stuk slaan dat niemand beschermt. Sla de dame!
+Si une tour noire gardait la case e2, ce serait interdit : et même échec et mat.	Als een zwarte toren veld e2 dekte, was het verboden: het zou zelfs schaakmat zijn.
+Le cavalier	Het paard
+En L, et par-dessus les autres	In een L, over de andere heen
+Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.	Het paard gaat in een L: twee velden recht, dan één opzij. Het is het enige stuk dat over andere springt.
+Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.	Vang de muizen al springend. Bij elke sprong wisselt het paard van veldkleur.
+Au centre, un cavalier a huit cases ; dans un coin, seulement deux.	In het midden heeft een paard acht velden, in een hoek maar twee.
+Plus difficile : préparez vos sauts à l'avance.	Moeilijker: bereid uw sprongen voor.
+Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !	Soms heeft het paard twee of drie zetten nodig om er vlak naast te komen. Kijk vooruit!
+Le pion	De pion
+Tout droit, mais il prend de côté	Rechtdoor, maar hij slaat schuin
+Le pion avance tout droit d'une case, ou de deux au tout premier coup. Il ne recule jamais. Et il prend en diagonale, une case devant lui.	De pion gaat één veld rechtdoor, of twee bij zijn allereerste zet. Hij gaat nooit terug. En hij slaat schuin, één veld naar voren.
+Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.	Sla de muizen schuin. Een muis recht ervoor blokkeert de pion: hij kan haar niet slaan.
+Voilà pourquoi deux pions face à face se bloquent.	Daarom blokkeren twee pionnen tegenover elkaar elkaar.
+Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.	Helemaal aan het einde verandert de pion in het stuk van uw keuze, vaak een dame. Ga vooruit, sla en promoveer hem.
+Un petit pion peut finir reine : ne les donnez pas pour rien.	Een kleine pion kan dame worden: geef ze niet zomaar weg.
+finale	eindspel
+Deux tours	Twee torens
+Une tour barre une rangée, l'autre donne échec sur la suivante : l'escalier. Si le roi s'approche, éloignez la tour de l'autre côté.	De ene toren sluit een rij af, de andere geeft schaak op de volgende: de trap. Komt de koning dichterbij, breng de toren dan naar de andere kant.
+Roi et dame	Koning en dame
+Réduisez la cage du roi avec la dame, sans donner d'échecs inutiles. Puis approchez votre roi. Attention au pat !	Maak de kooi van de koning kleiner met de dame, zonder nutteloze schaaks. Breng dan uw koning dichterbij. Pas op voor pat!
+Roi et tour	Koning en toren
+La tour coupe l'échiquier. Quand les deux rois se font face, un échec de la tour repousse l'autre d'une rangée.	De toren snijdt het bord af. Staan beide koningen tegenover elkaar, dan duwt een torenschaak de andere een rij terug.
+Roi et pion	Koning en pion
+Le roi passe devant, le pion suit. Prenez l'opposition : face à l'autre roi, une case entre les deux, à lui de jouer.	De koning gaat voorop, de pion volgt. Neem de oppositie: tegenover de andere koning, één veld ertussen, en hij is aan zet.
+Arrêter un pion	Een pion stoppen
+Restez devant le pion. Quand le roi adverse avance, placez-vous en face de lui.	Blijf voor de pion. Als de vijandelijke koning oprukt, ga dan tegenover hem staan.
+Donnez des échecs qui forcent le roi à se mettre devant son pion. À ce moment-là, votre roi gagne un pas.	Geef schaaks die de koning voor zijn pion dwingen. Op dat moment wint uw koning een stap.
+Gagner avec une tour	Winnen met een toren
+La position de Lucena : montez la tour sur la quatrième rangée, sortez le roi, puis bloquez les échecs avec la tour.	De Lucena-stelling: breng de toren naar de vierde rij, haal de koning eruit en vang de schaaks op met de toren.
+Tenir avec une tour	Standhouden met een toren
+La défense de Philidor : la tour garde la sixième rangée. Dès que le pion y arrive, filez tout en bas donner des échecs.	De Philidor-verdediging: de toren bewaakt de zesde rij. Zodra de pion daar komt, geeft u schaak van helemaal onderaan.
+Autre position	Andere stelling
+Réponse : {0}	Antwoord: {0}
+Voyons pourquoi...	Kijken waarom...
+C'est pat : la partie serait nulle.	Dat is pat: de partij zou remise zijn.
+Ce coup est bon, mais il y a encore mieux.	Deze zet is goed, maar er is een betere.
+Ce coup ne perd rien, mais laisse passer l'occasion.	Deze zet verliest niets, maar laat de kans voorbijgaan.
+Séance terminée, à demain !	Sessie klaar, tot morgen!
+Déjà fait aujourd'hui	Vandaag al gedaan
+{0} MIN	{0} MIN
+Séance terminée	Sessie klaar
+{0} petites étapes	{0} kleine stappen
+{0} jours de suite	{0} dagen op rij
+Revenez demain pour continuer.	Kom morgen terug om verder te gaan.
+LMMJVSD	MDWDVZZ
+À demain !	Tot morgen!
+Vos erreurs	Uw fouten
+{0} de vos parties, à rejouer	{0} uit uw partijen, om over te spelen
+position	stelling
+positions	stellingen
+Une ouverture à réciter de mémoire	Een opening om uit het hoofd op te zeggen
+Une ouverture à découvrir, puis à réciter	Een opening om te ontdekken en dan op te zeggen
+{0} problèmes	{0} puzzels
+Dont {0} que vous aviez ratés	Waarvan {0} die eerder mislukten
+Vos points faibles d'abord	Eerst uw zwakke punten
+Leçon : {0}	Les: {0}
+Une finale à conclure contre Stockfish	Een eindspel om te winnen van Stockfish
+Vraiment ?	Echt?
+Attention à {0}	Pas op voor {0}
+Annuler ce coup	Deze zet terugnemen
+Jouer quand même	Toch spelen
+Le chat vérifie votre coup...	De kat bekijkt uw zet...
+Nouveau bot battu	Nieuwe bot verslagen
+Aucune	Geen
+Mon profil	Mijn profiel
+Compétences	Vaardigheden
+À travailler : {0}	Te oefenen: {0}
+{0} sur {1} débloquées	{0} van {1} ontgrendeld
+Succès	Prestaties
+{0}, terminé	{0}, klaar
+Celle-ci se gagne en jouant des parties	Deze verdient u door partijen te spelen
+À travailler	Te oefenen
+{0} en partie.	{0} in partijen.
+{0} contre Stockfish, {1} en problèmes.	{0} tegen Stockfish, {1} in puzzels.
+{0} en partie, {1} en problèmes.	{0} in partijen, {1} in puzzels.
+S'entraîner	Oefenen
+À gagner	Te verdienen
+Points faibles	Zwakke punten
+Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Los puzzels op: de kat onthoudt wat het vaakst mislukt.
+C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	Dit mislukt het vaakst. “Op uw niveau” geeft er meer van.
+Votre thème le moins sûr, et déjà bien maîtrisé.	Uw minst zekere thema, en al goed onder de knie.
+à essayer	te proberen
+encore {0}	nog {0}
+Succès débloqué : {0} !	Prestatie ontgrendeld: {0}!
+{0} : vous passez {1} !	{0}: u bent nu {1}!
+Succès débloqué	Prestatie ontgrendeld
+Nouveau grade : {0}	Nieuwe rang: {0}
+Prévenir avant une gaffe	Waarschuwen voor een blunder
+Si votre coup perd beaucoup, le chat vous laisse l'annuler	Als uw zet veel verliest, mag u hem terugnemen
+Aucune leçon de cette difficulté ici.	Hier zijn geen lessen van deze moeilijkheid.
+Une souris s'échappe	Er ontsnapt een muis
+Attrapez les souris	Vang de muizen
+Ce pion ne peut plus la prendre. Y pour recommencer.	Deze pion kan haar niet meer slaan. Y om opnieuw te beginnen.
+Il suffit de {0}.	Het kan in {0}.
+{0}, {1} suffisent	{0}, {1} volstaan
+{0}, parfait !	{0}, perfect!
+finales	eindspelen
+Jouez-les jusqu'au bout : Stockfish se défend de son mieux.	Speel ze helemaal uit: Stockfish verdedigt zich zo goed mogelijk.
+Aucune finale de cette difficulté. Appuyez sur − pour en afficher d'autres.	Geen eindspel van deze moeilijkheid. Druk op − om andere te tonen.
+À jouer	Te spelen
+Réussie	Gelukt
+en {0}	in {0}
+avec de l'aide	met hulp
+Aïe !	Au!
+La nulle est tenue !	Remise gehouden!
+Réussi en {0} !	Gelukt in {0}!
+La nulle s'est échappée	De remise is ontsnapt
+La victoire s'est échappée	De winst is ontsnapt
+La victoire s'échappe	De winst glipt weg
+À vous, coup {0}	U bent aan zet, zet {0}
+X pour annuler votre dernier coup	X neemt uw laatste zet terug
+Avec de l'aide. Et sans, la prochaine fois ?	Met hulp. En de volgende keer zonder?
+Prenez votre temps, il n'y a pas de pendule.	Neem de tijd, er loopt geen klok.
+Une autre position	Een andere stelling
+niveau terminé	niveau klaar
+niveaux terminés	niveaus klaar
+Problème {0} sur {1}	Puzzel {0} van {1}
+À revoir, {0} sur {1}	Te herhalen, {0} van {1}
+Niveau {0}. Il reviendra demain.	Niveau {0}. Hij komt morgen terug.
+Ce problème reviendra demain	Deze puzzel komt morgen terug
+Jouer la suite	Het vervolg spelen
+Problème	Puzzel
+Oublier ce problème ?	Deze puzzel vergeten?
+Il ne reviendra plus dans vos révisions.	Hij komt niet meer terug in uw herhalingen.
+Aucun problème raté pour l'instant	Nog geen mislukte puzzel
+Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.	Een mislukte puzzel komt de volgende dag terug, en dan steeds later, tot u hem begrijpt.
+raté {1} fois, dernière le {0}	{1} keer mislukt, laatst op {0}
+raté le {0}	mislukt op {0}
+problème compris	puzzel begrepen
+problèmes compris	puzzels begrepen
+problème qui reviendra	puzzel die terugkomt
+problèmes qui reviendront	puzzels die terugkomen
+18 chats, de 250 à 3000	18 katten, van 250 tot 3000
+Sur cet écran	Op dit scherm
+Avec Lichess	Met Lichess
+Terminée, à demain !	Klaar, tot morgen!
+Coup par coup	Zet voor zet
+À deviner	Om te raden
+Vos parties	Uw partijen
+Avec leur bilan. Votre pseudo suffit, sans mot de passe.	Met hun analyse. Uw gebruikersnaam volstaat, zonder wachtwoord.
+Problème du jour	Puzzel van de dag
+Un problème	Een puzzel
+terminée	klaar
+Séance	Sessie
+Votre couleur	Uw kleur
+Pendule	Klok
+Jouer contre {0}	Speel tegen {0}
+Version {0}, par lucarchives. Logiciel libre, GPLv3.	Versie {0}, door lucarchives. Vrije software, GPLv3.
+Exercices	Oefeningen
+Mettre le roi adverse échec et mat.	Zet de vijandelijke koning schaakmat.
+Attaquer deux pièces d'un seul coup.	Val twee stukken aan met één zet.
+Bloquer une pièce devant une autre qui vaut plus.	Zet een stuk vast voor een ander dat meer waard is.
+Faire fuir une grosse pièce pour prendre celle de derrière.	Verjaag een groot stuk om het stuk erachter te slaan.
+Découverte	Aftrekaanval
+Écarter une pièce pour en laisser attaquer une autre.	Haal een stuk weg zodat een ander aanvalt.
+Pièce gagnée	Stuk gewonnen
+Prendre une pièce mal défendue.	Sla een slecht verdedigd stuk.
+Donner une pièce pour obtenir mieux. Le bilan repère les coups brillants.	Geef een stuk voor iets beters. De analyse herkent de briljante zetten.
+Roque	Rokade
+Mettre son roi à l'abri.	Breng uw koning in veiligheid.
+Mener un pion jusqu'au bout.	Breng een pion helemaal naar de overkant.
+En passant	En passant
+Prendre un pion en passant.	Sla een pion en passant.
+Conclure quand il reste peu de pièces.	Maak het af als er weinig stukken over zijn.
+Précision	Nauwkeurigheid
+Finir une partie à 80 % de précision ou plus, d'après le bilan.	Rond een partij af met minstens 80% nauwkeurigheid, volgens de analyse.
+Chat et souris	Kat en muis
+Souris	Muizen
+Touchez « Réessayer »	Tik op “Opnieuw”
+Touchez « Suivant »	Tik op “Volgende”
+Recommencez, ou explorez la suite	Begin opnieuw of verken het vervolg
+Touchez « Suivant » pour votre résultat	Tik op “Volgende” voor uw resultaat
+Niveau {0}	Niveau {0}
+Déroulez les coups avec « Avancer »	Doorloop de zetten met “Vooruit”
+Réessayez, ou demandez un indice	Probeer het opnieuw of vraag een hint
+La partie est finie	De partij is afgelopen
+À vous de deviner les coups	Nu raadt u de zetten
+Avancez coup par coup	Ga zet voor zet vooruit
+Annulez votre dernier coup	Neem uw laatste zet terug
+Ce pion ne peut plus la prendre.	Deze pion kan haar niet meer slaan.
+Recherche en cours	Bezig met zoeken
+Nulle proposée par l'adversaire	De tegenstander biedt remise aan
+L'adversaire propose la nulle	De tegenstander biedt remise aan
+Pré-coup : {0}	Voorzet: {0}
+Pré-coups : {0}	Voorzetten: {0}
+Finir une partie à deux.	Speel een partij met z'n tweeën uit.
+Langue de l'appareil	Taal van het apparaat
+Celle de l'appareil	Die van het apparaat
+Par défaut, celle de l'appareil	Standaard die van het apparaat
+Enregistrement impossible	Opslaan mislukt
+Le jeton sera révoqué et effacé de l'appareil.	Het token wordt ingetrokken en van het apparaat gewist.
+Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter	Het blijft op dit apparaat: leen het niet uit zonder af te melden
+Toucher, faire glisser, revenir	Tikken, vegen, teruggaan
+Rester ici	Hier blijven
+Page précédente	Vorige pagina
+Menu principal	Hoofdmenu
+Revenir à la page précédente, ou aller au menu principal ?	Terug naar de vorige pagina of naar het hoofdmenu?
+La partie	De partij
+Quitter le bilan ?	Analyse verlaten?
+Et si...	Wat als...
+Jouez un autre coup	Speel een andere zet
+Stockfish regarde votre coup...	Stockfish bekijkt uw zet...
+Stockfish répondra comme l'adversaire : vous verrez ce que la partie serait devenue.	Stockfish antwoordt als de tegenstander: zo ziet u wat er van de partij zou zijn geworden.
+Dans la partie, {0}	In de partij, {0}
+Ici, {0}	Hier, {0}
+Touchez l'échiquier pour avancer, ou déplacez une pièce pour essayer un autre coup.	Tik op het bord om verder te gaan, of verplaats een stuk om een andere zet te proberen.
+Autre coup	Andere zet
+Quitter l'exercice ?	Oefening verlaten?
+Quitter la leçon ?	Les verlaten?
+Met le roi à l'abri et fait entrer la tour en jeu.	Brengt de koning in veiligheid en de toren in het spel.
+Le pion arrive au bout et devient une pièce forte.	De pion bereikt de overkant en wordt een sterk stuk.
+Reprend la pièce qui vient d'être prise.	Neemt terug wat net geslagen is.
+Échange {0} contre {1}.	Ruilt {0} tegen {1}.
+Avec plus de pièces, chaque échange rapproche de la victoire.	Met meer stukken brengt elke ruil de winst dichterbij.
+Fourchette : le roi et une autre pièce sont attaqués à la fois.	Vork: de koning en een ander stuk worden tegelijk aangevallen.
+Fourchette : deux pièces sont attaquées à la fois.	Vork: twee stukken worden tegelijk aangevallen.
+Échec à la découverte : c'est la pièce de derrière qui attaque le roi.	Aftrekschaak: het stuk erachter valt de koning aan.
+S'écarte et laisse une autre pièce attaquer {0} en {1}.	Gaat opzij en laat een ander stuk {0} op {1} aanvallen.
+Cloue {0} en {1} : une pièce plus forte est juste derrière.	Pent {0} op {1}: er staat een sterker stuk vlak achter.
+Enfilade : la pièce en {0} doit fuir et laisse prendre celle de derrière.	Röntgenaanval: het stuk op {0} moet weg en geeft dat erachter prijs.
+Sort de l'échec.	Heft het schaak op.
+Menace de faire mat au prochain coup.	Dreigt mat op de volgende zet.
+Met le roi en échec.	Geeft schaak.
+Écarte une menace de mat.	Weert een matdreiging af.
+Met à l'abri {0}, en danger en {1}.	Redt {0} van het gevaar op {1}.
+Protège {0} en {1}.	Dekt {0} op {1}.
+Attaque {0} en {1}.	Valt {0} op {1} aan.
+Développe {0} : une pièce de plus entre en jeu.	Ontwikkelt {0}: er doet een stuk meer mee.
+Avance un pion passé : aucun pion adverse ne peut plus l'arrêter.	Zet een vrijpion vooruit: geen pion kan hem nog stoppen.
+Prend sa place au centre.	Neemt plaats in het centrum.
+Libère {0}.	Maakt ruimte voor {0}.
+Installe la tour sur l'avant-dernière rangée, où elle gêne le plus.	Zet de toren op de een-na-laatste rij, waar hij het meest hindert.
+Place la tour sur une colonne ouverte, sans aucun pion.	Zet de toren op een open lijn, zonder pionnen.
+Rapproche le roi du centre, où il est utile en finale.	Brengt de koning naar het centrum, waar hij nuttig is in het eindspel.
+Place {0} sur une case plus active.	Zet {0} op een actiever veld.
+deux pions	twee pionnen
+une tour contre une pièce plus faible	een toren voor een zwakker stuk
+Permet la fourchette {0}, qui attaque deux pièces à la fois.	Laat de vork {0} toe, die twee stukken tegelijk aanvalt.
+Permet {0}, qui découvre une attaque en {1}.	Laat {0} toe, met een aftrekaanval op {1}.
+Permet l'enfilade {0} : la pièce en {1} doit fuir et laisse prendre celle de derrière.	Laat de röntgenaanval {0} toe: het stuk op {1} moet weg en geeft dat erachter prijs.
+Permet le clouage {0} : la pièce en {1} en protège une plus forte et ne peut plus bouger.	Laat de penning {0} toe: het stuk op {1} beschermt een sterker stuk en kan niet weg.
+Après {0}, l'adversaire gagne {1}.	Na {0} wint de tegenstander {1}.
+L'adversaire répond {0} : {1}	De tegenstander antwoordt {0}: {1}
+Avec {0}, on gagnait {1}.	Met {0} won u {1}.
+Les chances de gain passent de {0} à {1}.	De winstkansen gaan van {0} naar {1}.
+Garde l'avantage.	Behoudt het voordeel.
+Garde une position équilibrée.	Houdt de stelling in evenwicht.
+Résiste au mieux dans une position difficile.	Biedt zo goed mogelijk weerstand in een moeilijke stelling.
+Il commençait par {0}.	Het begon met {0}.
+L'adversaire commence par {0}.	De tegenstander begint met {0}.
+Cette page y reste, tout en bas	Deze pagina blijft daar, onderaan
+Par où commencer ?	Waar beginnen?
+La langue, les sons et la robe du chat se changent dans les réglages.	Taal, geluiden en de vacht van de kat wijzigt u in de instellingen.
+Par où commencer	Waar beginnen
+La page de bienvenue	De welkomstpagina
+Récupère {0}.	Wint {0} terug.
+Développe {0}, qui surveille le centre.	Ontwikkelt {0} met oog op het centrum.
+Ouvre la voie au roque.	Maakt de weg vrij voor de rokade.
+Installe {0} dans le camp adverse, sur une case bien tenue.	Zet {0} in het vijandelijke kamp, op een goed gedekt veld.
+Renforce le centre.	Versterkt het centrum.
+Empêche une pièce adverse de venir en {0}.	Voorkomt dat een vijandelijk stuk naar {0} komt.
+Gagne de l'espace.	Wint ruimte.
+Place la tour sur une colonne libre de ses propres pions.	Zet de toren op een lijn zonder eigen pionnen.
+Vise les cases autour du roi adverse.	Richt zich op de velden rond de vijandelijke koning.
+Relie les deux tours.	Verbindt de twee torens.
+Reste un peu en retrait, sans rien perdre.	Blijft iets achter, zonder iets te verliezen.
+L'adversaire peut offrir {0} avec {1}, et la position le justifie.	De tegenstander kan {0} aanbieden met {1}, en de stelling rechtvaardigt het.
+Cette pièce était déjà menacée : il fallait s'en occuper.	Dat stuk werd al bedreigd: daar moest iets aan gebeuren.
+Rien ne défend cette pièce.	Niets dekt dat stuk.
+L'adversaire gardait cette case.	De tegenstander bewaakte dat veld.
+Cette pièce est défendue, mais une moins forte peut la prendre.	Dat stuk is gedekt, maar een zwakker stuk kan het slaan.
+Cette pièce est plus attaquée que défendue.	Dat stuk wordt vaker aangevallen dan gedekt.
+L'adversaire joue {0}.	De tegenstander speelt {0}.

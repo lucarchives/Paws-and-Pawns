@@ -1181,16 +1181,11 @@ Le seul coup qui garde tout l'avantage.	唯一能保住全部优势的着法。
 Le seul coup qui tient vraiment la position.	唯一能真正守住局面的着法。
 Le mat est en vue, en {0}.	将杀在望，还有{0}步。
 Gagne {0}.	赢得{0}。
-Solide, même s'il existait un peu mieux.	稳健，不过还有稍好的着法。
-Rien à redire.	无可挑剔。
 Un mat en {0} était possible.	本可以{0}步将杀。
 Permet un mat en {0}.	让对方可以{0}步将杀。
 Laisse {0} en prise en {1}.	{1}的{0}白白送给对方。
 On pouvait gagner {0} en {1}.	本可以在{1}赢得{0}。
-L'avantage s'envole.	优势消失了。
 L'adversaire prend l'avantage.	对手取得优势。
-La position devient un peu plus difficile.	局面变得稍难一些。
-La position se dégrade nettement.	局面明显恶化。
 Rejouer	再来一局
 Bilan	复盘
 Retourner	翻转
@@ -1325,11 +1320,9 @@ Analyse des coups...	正在分析着法...
 {0} dans « Mes erreurs »	{0}已加入“我的失误”
 Aucun moment clé après celui-ci	之后没有关键时刻了
 Aucun moment clé avant celui-ci	之前没有关键时刻了
-Choisissez d'abord une erreur	请先选择一个失误
 Trouvez mieux que {0}	找出比{0}更好的着法
 Jouez la pièce en vert	走绿色的棋子
 Oui, c'était le meilleur coup !	没错，这就是最佳着法！
-Ce n'est pas le meilleur coup, essayez encore	不是最佳着法，再试一次
 Bilan de la partie	对局复盘
 Ouverture	开局
 Milieu	中局
@@ -1338,7 +1331,6 @@ Revoir les coups	回顾着法
 Bravo !	太棒了！
 Non !	不对！
 Départ	起始
-Bien joué	下得好
 Position de départ	起始局面
 Avancez coup par coup, ou sautez d'un moment clé à l'autre avec haut et bas.	一步一步前进，或用上下键在关键时刻之间跳转。
 Réessayer	重试
@@ -1495,7 +1487,6 @@ Entraînement de mémoire	记忆训练
 Problème {0} sur {1}, difficulté {2}	第{0}题，共{1}题，难度{2}
 Problème Lichess, difficulté {0}	Lichess棋题，难度{0}
 Problème chess.com, non classé	chess.com棋题，不计分
-Raté {0} sur {1}	错题{0}/{1}
 Difficulté {0}	难度{0}
 Récupération du problème sur {0}	正在从{0}获取棋题
 A pour réessayer	按A重试
@@ -1517,7 +1508,6 @@ Jouez la variante de mémoire	凭记忆走出这个变化
 Trouvez le meilleur coup	找出最佳着法
 Bien vu, continuez	好眼力，继续
 Coup {0} sur {1}	第{0}步，共{1}步
-Jouez la pièce en vert, ou X pour voir le coup	走绿色的棋子，或按X查看着法
 Vous avez les Blancs	你执白
 Vous avez les Noirs	你执黑
 Recommencer	重新开始
@@ -1611,12 +1601,11 @@ Vos erreurs reviennent, jusqu'à être comprises.	失误会反复出现，直到
 Aucune erreur enregistrée pour l'instant	还没有保存的失误
 Vos propres erreurs deviennent des problèmes, qui reviennent quelques jours plus tard.	你自己的失误变成习题，几天后再次出现。
 Comprise	已掌握
-erreur comprise	个失误已弄懂
-erreurs comprises	个失误已弄懂
-partie analysée	已分析{0}局
-parties analysées	已分析{0}局
+erreur comprise	弄懂的失误
+erreurs comprises	弄懂的失误
+partie analysée	已分析的对局
+parties analysées	已分析的对局
 {0} à analyser	{0}待分析
-Revoir celle-ci	复习这个
 Une recherche est déjà en cours	已经在搜索中
 Défier un joueur	挑战玩家
 Pseudo Lichess, partie amicale 10+0.	Lichess用户名，友谊赛10+0。
@@ -1720,14 +1709,14 @@ Par défaut, celle de la console	默认使用主机语言
 Langue	语言
 Langue de la console	主机语言
 Automatique	自动
-Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	版本{0}，作者lucarchives。基于DanyBOMB的Chess NX（MIT）和Stockfish 11。自由软件，GPLv3。
+Version {0}, par lucarchives. Avec Stockfish 11. Logiciel libre, GPLv3.	版本{0}，作者lucarchives。使用Stockfish 11。自由软件，GPLv3。
 Suit la langue de la console	跟随主机语言
 Choisie dans l'application	在应用中选择
 Notation des coups	记谱方式
 Exemple : {0}	示例：{0}
 Coordonnées	坐标
 Lettres et chiffres dans les cases	格子里的字母和数字
-Une patte sur les cases où la pièce peut aller	在棋子可走的格子上显示爪印
+Un signe sur les cases où la pièce peut aller	在棋子可走的格子上显示标记
 Cherche une nouvelle version sur GitHub	在 GitHub 上查找新版本
 Modifier	更改
 Oui	开
@@ -1871,7 +1860,6 @@ Voir	查看
 Merci	谢谢
 Par lucarchives	作者 lucarchives
 Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	链接与完整许可证：见安装包和GitHub上的THIRD_PARTY_NOTICES文件。
-Par DanyBOMB : règles, Lichess, skins et audio	DanyBOMB：规则、Lichess、皮肤和音频
 Par les auteurs de Stockfish : le moteur des bots, modifié	Stockfish作者：机器人的引擎，有修改
 Les pièces, sauf les chats, d'après des images de Wikipédia	除猫以外的棋子，基于维基百科的图片
 Les problèmes et les noms des ouvertures	习题与开局名称
@@ -1882,6 +1870,343 @@ Effets sonores	音效
 Les pièces, les menus et la voix des chats	棋子、菜单和猫的叫声
 Musique	音乐
 La valse des menus	菜单中的圆舞曲
+Animations	动画
+Le chat change de page, les menus glissent	猫咪切换页面，菜单滑动
 Coupé	关闭
 Voix des chats	猫的叫声
 Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz 等
+Séance du jour	每日训练
+Un peu chaque jour, et ça rentre.	每天一点点，自然就记住。
+Les pièces	棋子
+Votre pseudo suffit, sans mot de passe.	只需用户名，无需密码。
+Vos succès, vos compétences, vos parties	你的成就、技能和对局
+Bienvenue	欢迎
+Jouer contre un bot	与机器人对战
+Du plus doux au plus féroce, à vous de choisir	从最温和到最凶猛，任你挑选
+Prendre une leçon	上一课
+Depuis la marche des pièces, sans rien connaître	从棋子的走法开始，零基础也可以
+Revenir aux réglages	返回设置
+Aller au menu	前往菜单
+Tout y est rangé, le chat vous attend	一切都在那里，猫咪在等你
+Bots battus	击败的电脑棋手
+Battre un bot depuis le début, sans annuler de coup.	从开局起不悔棋，击败一个电脑棋手。
+Battre un grand joueur, quel que soit son niveau.	击败一位名棋手，不限难度。
+Finir une partie à deux sur la console.	在主机上完成一局双人对局。
+Finir une partie en ligne sur Lichess.	在Lichess上完成一局在线对局。
+Résoudre un problème, quel que soit le mode.	解出一道棋题，不限模式。
+Gagner des étoiles dans le parcours de problèmes.	在棋题闯关中赢取星星。
+Battre son record de problèmes à la suite.	打破自己的连续解题纪录。
+Réciter une ouverture, puis encore au moins un jour plus tard.	背出一个开局，至少隔一天再背一次。
+Terminer une leçon.	完成一课。
+Rejouer une partie célèbre jusqu'au bout.	把一局名局打谱到底。
+Finir la séance plusieurs jours de suite.	连续多天完成每日训练。
+Erreurs comprises	弄懂的错误
+Réussir assez de fois une erreur ou un problème raté pour qu'il ne revienne plus.	把失误或做错的棋题做对足够多次，直到它不再出现。
+Chaton	小猫
+Chat	猫
+Matou	公猫
+Lynx	猞猁
+Guépard	猎豹
+Panthère	黑豹
+Tigre	老虎
+Lion	狮子
+La tour	车
+Tout droit, aussi loin qu'elle veut	直走，想走多远就走多远
+La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.	车沿横线或竖线直走，只要路是空的，走多远都行。它绝不能越过别的棋子。
+Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.	抓住所有老鼠！它们不会动，只有你在走。要吃掉它们，就走到它们的格子上。
+Une tour voit toute une ligne et toute une colonne à la fois.	一个车能同时看住一整条横线和一整条竖线。
+Encore ! L'ordre compte : une souris peut vous barrer la route.	再来！顺序很重要：老鼠可能会挡住你的路。
+Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.	同一条线上的两个车互相保护，对局时别忘了。
+Le fou	象
+En diagonale, toujours sur sa couleur	走斜线，永远在同一种颜色上
+Le fou va en diagonale, aussi loin que la voie est libre. Il reste donc toute la partie sur la même couleur de cases.	象沿斜线走，只要路是空的，走多远都行。所以整局棋它都待在同一种颜色的格子上。
+Attrapez toutes les souris avec le fou.	用象抓住所有老鼠。
+Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.	你有两个象，每种颜色一个：合起来能覆盖整个棋盘。
+Celles-ci sont mieux cachées. Passez parfois par une case vide.	这些藏得更好。有时要先经过一个空格。
+Un fou aime les longues diagonales, sans pions sur son chemin.	象喜欢没有兵挡路的长斜线。
+La dame	后
+La tour et le fou à la fois	车和象合二为一
+La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.	后像车一样直走，像象一样斜走，是最强的棋子。
+Attrapez toutes les souris, une par coup si vous pouvez.	抓住所有老鼠，尽量一步一只。
+La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.	后无处不在……可人人都想抓住它。别太早出动。
+Cinq souris, cinq coups. Cherchez le bon ordre.	五只老鼠，五步棋。找出正确的顺序。
+Regarder deux coups plus loin : c'est déjà jouer aux échecs.	往前看两步，这就已经是在下棋了。
+Le roi	王
+Une case à la fois, jamais en danger	一次一格，绝不涉险
+Le roi va dans tous les sens, mais d'une seule case. C'est la pièce à protéger : s'il est pris au piège, la partie est perdue.	王可以往任何方向走，但只能走一格。它是必须保护的棋子：一旦被困死，棋就输了。
+Attrapez les souris, pas à pas.	一步一步抓住老鼠。
+Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.	虽然慢，但很有用：到了残局，王会成为真正的进攻棋子。
+Le roi n'a pas le droit d'aller sur une case attaquée. Mais il peut prendre une pièce que personne ne protège. Prenez la dame !	王不能走到被攻击的格子，但可以吃掉无人保护的棋子。吃掉后吧！
+Si une tour noire gardait la case e2, ce serait interdit : et même échec et mat.	如果有黑车守着e2，就不能吃了：那甚至是将杀。
+Le cavalier	马
+En L, et par-dessus les autres	走L形，能越过别的棋子
+Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.	马走L形：先直走两格，再横走一格。它是唯一能越过别的棋子的棋子。
+Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.	跳着抓老鼠。每跳一次，马所在格子的颜色都会变。
+Au centre, un cavalier a huit cases ; dans un coin, seulement deux.	马在中央有八个格子可去，在角上只有两个。
+Plus difficile : préparez vos sauts à l'avance.	更难了：提前想好怎么跳。
+Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !	马有时要走两三步才能到隔壁的格子。要提前想好！
+Le pion	兵
+Tout droit, mais il prend de côté	直走，斜着吃
+Le pion avance tout droit d'une case, ou de deux au tout premier coup. Il ne recule jamais. Et il prend en diagonale, une case devant lui.	兵向前直走一格，第一步也可以走两格。它从不后退。吃子时则向斜前方走一格。
+Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.	斜着吃老鼠。正前方的老鼠会挡住兵，兵吃不到它。
+Voilà pourquoi deux pions face à face se bloquent.	所以两个面对面的兵会互相挡住。
+Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.	走到底线，兵就能变成你选的棋子，通常是后。前进、吃子，然后升变。
+Un petit pion peut finir reine : ne les donnez pas pour rien.	小小的兵也能变成后：别白白送掉。
+finale	{0}个残局
+Deux tours	双车
+Une tour barre une rangée, l'autre donne échec sur la suivante : l'escalier. Si le roi s'approche, éloignez la tour de l'autre côté.	一个车封住一条横线，另一个在下一条线上将军，像爬楼梯一样。王靠近时，把车移到另一边。
+Roi et dame	王和后
+Réduisez la cage du roi avec la dame, sans donner d'échecs inutiles. Puis approchez votre roi. Attention au pat !	用后缩小王的活动范围，不要乱将军。然后让自己的王靠近。小心逼和！
+Roi et tour	王和车
+La tour coupe l'échiquier. Quand les deux rois se font face, un échec de la tour repousse l'autre d'une rangée.	车把棋盘切开。两王正面相对时，用车将军，就能把对方逼退一条线。
+Roi et pion	王和兵
+Le roi passe devant, le pion suit. Prenez l'opposition : face à l'autre roi, une case entre les deux, à lui de jouer.	王在前，兵在后。抢占对王：与对方的王隔一格相对，并轮到对方走。
+Arrêter un pion	拦住兵
+Restez devant le pion. Quand le roi adverse avance, placez-vous en face de lui.	守在兵的前面。对方的王前进时，就站到它的正对面。
+Donnez des échecs qui forcent le roi à se mettre devant son pion. À ce moment-là, votre roi gagne un pas.	不断将军，逼王挡在自己的兵前面。这时你的王就赢得一步。
+Gagner avec une tour	用车取胜
+La position de Lucena : montez la tour sur la quatrième rangée, sortez le roi, puis bloquez les échecs avec la tour.	卢塞纳局面：把车升到第四横线，让王出来，再用车挡住将军。
+Tenir avec une tour	用车守和
+La défense de Philidor : la tour garde la sixième rangée. Dès que le pion y arrive, filez tout en bas donner des échecs.	菲利多尔防守：车守住第六横线。兵一到那里，就立刻退到底线去将军。
+Autre position	换个局面
+Réponse : {0}	答案：{0}
+Voyons pourquoi...	来看看为什么……
+C'est pat : la partie serait nulle.	这是逼和：棋会和掉。
+Ce coup est bon, mais il y a encore mieux.	这步不错，但还有更好的。
+Ce coup ne perd rien, mais laisse passer l'occasion.	这步不亏，但错过了机会。
+Séance terminée, à demain !	训练结束，明天见！
+Déjà fait aujourd'hui	今天已完成
+{0} MIN	{0}分钟
+Séance terminée	训练结束
+{0} petites étapes	{0}个小步骤
+{0} jours de suite	连续{0}天
+Revenez demain pour continuer.	明天再来继续。
+LMMJVSD	一二三四五六日
+À demain !	明天见！
+Vos erreurs	你的错误
+{0} de vos parties, à rejouer	你对局中的{0}，重新走一遍
+position	{0}个局面
+positions	{0}个局面
+Une ouverture à réciter de mémoire	一个要背出来的开局
+Une ouverture à découvrir, puis à réciter	先学会，再背出来的新开局
+{0} problèmes	{0}道棋题
+Dont {0} que vous aviez ratés	其中{0}道是你做错过的
+Vos points faibles d'abord	先练你的弱项
+Leçon : {0}	课程：{0}
+Une finale à conclure contre Stockfish	一个要赢Stockfish的残局
+Vraiment ?	真的吗？
+Attention à {0}	小心{0}
+Annuler ce coup	撤回这步
+Jouer quand même	照样走
+Le chat vérifie votre coup...	猫在检查你的棋步……
+Nouveau bot battu	击败新的电脑棋手
+Aucune	无
+Mon profil	我的资料
+Compétences	技能
+À travailler : {0}	待加强：{0}
+{0} sur {1} débloquées	已解锁{0}/{1}
+Succès	成就
+{0}, terminé	{0}，已完成
+Celle-ci se gagne en jouant des parties	这一项要靠对局获得
+À travailler	待加强
+{0} en partie.	对局中{0}。
+{0} contre Stockfish, {1} en problèmes.	对Stockfish{0}，棋题中{1}。
+{0} en partie, {1} en problèmes.	对局中{0}，棋题中{1}。
+S'entraîner	去练习
+À gagner	待获得
+Points faibles	弱项
+Résolvez des problèmes : le chat repère ce que vous ratez le plus.	多做棋题，猫会记下你最常做错的。
+C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	这是你最常做错的。“适合你的水平”会多出这类题。
+Votre thème le moins sûr, et déjà bien maîtrisé.	这是你最没把握的主题，但也已经掌握得很好了。
+à essayer	去试试
+encore {0}	还差{0}
+Succès débloqué : {0} !	解锁成就：{0}！
+{0} : vous passez {1} !	{0}：你现在是{1}！
+Succès débloqué	解锁成就
+Nouveau grade : {0}	新等级：{0}
+Prévenir avant une gaffe	大漏着前提醒
+Si votre coup perd beaucoup, le chat vous laisse l'annuler	如果这步损失很大，猫会让你撤回
+Aucune leçon de cette difficulté ici.	这里没有这个难度的课程。
+Une souris s'échappe	老鼠要跑了
+Attrapez les souris	抓住老鼠
+Ce pion ne peut plus la prendre. Y pour recommencer.	这个兵已经吃不到它了。按Y重新开始。
+Il suffit de {0}.	{0}就够了。
+{0}, {1} suffisent	{0}，其实{1}步就够
+{0}, parfait !	{0}，完美！
+finales	{0}个残局
+Jouez-les jusqu'au bout : Stockfish se défend de son mieux.	要下到底：Stockfish会全力防守。
+Aucune finale de cette difficulté. Appuyez sur − pour en afficher d'autres.	没有这个难度的残局。按−显示其他的。
+À jouer	待挑战
+Réussie	成功
+en {0}	用了{0}
+avec de l'aide	有帮助
+Aïe !	哎呀！
+La nulle est tenue !	守和了！
+Réussi en {0} !	{0}成功！
+La nulle s'est échappée	和棋溜走了
+La victoire s'est échappée	胜利溜走了
+La victoire s'échappe	胜利正在溜走
+À vous, coup {0}	轮到你了，第{0}步
+X pour annuler votre dernier coup	按X撤回上一步
+Avec de l'aide. Et sans, la prochaine fois ?	有帮助完成。下次自己来？
+Prenez votre temps, il n'y a pas de pendule.	慢慢来，这里没有棋钟。
+Une autre position	换个局面
+niveau terminé	完成{0}关
+niveaux terminés	完成{0}关
+Problème {0} sur {1}	棋题 {0}/{1}
+À revoir, {0} sur {1}	复习 {0}/{1}
+Niveau {0}. Il reviendra demain.	第{0}关。明天还会出现。
+Ce problème reviendra demain	这道题明天还会出现
+Jouer la suite	继续下
+Problème	棋题
+Oublier ce problème ?	忘掉这道题？
+Il ne reviendra plus dans vos révisions.	它不会再出现在复习中。
+Aucun problème raté pour l'instant	目前没有做错的棋题
+Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.	做错的题第二天会再出现，之后间隔越来越长，直到你弄懂为止。
+raté {1} fois, dernière le {0}	错过{1}次，最近一次{0}
+raté le {0}	{0}做错
+problème compris	弄懂的棋题
+problèmes compris	弄懂的棋题
+problème qui reviendra	还会出现的棋题
+problèmes qui reviendront	还会出现的棋题
+18 chats, de 250 à 3000	18只，250～3000
+Sur cet écran	在这个屏幕上
+Avec Lichess	通过Lichess
+Terminée, à demain !	完成了，明天见！
+Coup par coup	一步一步
+À deviner	猜一猜
+Vos parties	你的对局
+Avec leur bilan. Votre pseudo suffit, sans mot de passe.	带复盘。只需用户名，无需密码。
+Problème du jour	每日棋题
+Un problème	一道棋题
+terminée	已完成
+Séance	训练
+Votre couleur	你的颜色
+Pendule	棋钟
+Jouer contre {0}	对战{0}
+Version {0}, par lucarchives. Logiciel libre, GPLv3.	版本{0}，作者lucarchives。自由软件，GPLv3。
+Exercices	练习
+Mettre le roi adverse échec et mat.	将杀对方的王。
+Attaquer deux pièces d'un seul coup.	一步同时攻击两个棋子。
+Bloquer une pièce devant une autre qui vaut plus.	把棋子牵制在更有价值的棋子前面。
+Faire fuir une grosse pièce pour prendre celle de derrière.	赶走大子，吃掉后面的棋子。
+Découverte	闪击
+Écarter une pièce pour en laisser attaquer une autre.	移开一个棋子，让另一个棋子进攻。
+Pièce gagnée	得子
+Prendre une pièce mal défendue.	吃掉保护不足的棋子。
+Donner une pièce pour obtenir mieux. Le bilan repère les coups brillants.	弃子换取更大的好处。复盘会找出妙着。
+Roque	王车易位
+Mettre son roi à l'abri.	把自己的王放到安全处。
+Mener un pion jusqu'au bout.	把兵走到底线。
+En passant	吃过路兵
+Prendre un pion en passant.	吃一次过路兵。
+Conclure quand il reste peu de pièces.	在剩子不多时取胜。
+Précision	准确率
+Finir une partie à 80 % de précision ou plus, d'après le bilan.	以复盘准确率80%以上完成一局。
+Chat et souris	猫和老鼠
+Souris	老鼠
+Touchez « Réessayer »	点“重试”
+Touchez « Suivant »	点“下一步”
+Recommencez, ou explorez la suite	重新开始，或看看后续
+Touchez « Suivant » pour votre résultat	点“下一步”查看结果
+Niveau {0}	第{0}关
+Déroulez les coups avec « Avancer »	用“前进”逐步查看
+Réessayez, ou demandez un indice	再试一次，或要个提示
+La partie est finie	对局已结束
+À vous de deviner les coups	轮到你来猜棋步
+Avancez coup par coup	一步一步前进
+Annulez votre dernier coup	撤回你的上一步
+Ce pion ne peut plus la prendre.	这个兵已经吃不到它了。
+Recherche en cours	正在寻找对手
+Nulle proposée par l'adversaire	对手提议和棋
+L'adversaire propose la nulle	对手提议和棋
+Pré-coup : {0}	预走：{0}
+Pré-coups : {0}	预走：{0}
+Finir une partie à deux.	完成一局双人对局。
+Langue de l'appareil	设备语言
+Celle de l'appareil	与设备相同
+Par défaut, celle de l'appareil	默认使用设备语言
+Enregistrement impossible	无法保存
+Le jeton sera révoqué et effacé de l'appareil.	令牌将被撤销并从设备中删除。
+Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter	它会留在这台设备上：借给别人前请先退出登录
+Toucher, faire glisser, revenir	点、滑、返回
+Rester ici	留在这里
+Page précédente	上一页
+Menu principal	主菜单
+Revenir à la page précédente, ou aller au menu principal ?	返回上一页，还是前往主菜单？
+La partie	对局
+Quitter le bilan ?	退出复盘？
+Et si...	如果……
+Jouez un autre coup	走另一步试试
+Stockfish regarde votre coup...	Stockfish正在看您的着法……
+Stockfish répondra comme l'adversaire : vous verrez ce que la partie serait devenue.	Stockfish会代替对手应招：您可以看到对局会如何发展。
+Dans la partie, {0}	对局中：{0}
+Ici, {0}	这里：{0}
+Touchez l'échiquier pour avancer, ou déplacez une pièce pour essayer un autre coup.	点棋盘可前进，移动棋子可尝试另一着法。
+Autre coup	换一步
+Quitter l'exercice ?	退出练习？
+Quitter la leçon ?	退出课程？
+Met le roi à l'abri et fait entrer la tour en jeu.	让王安全，同时出动车。
+Le pion arrive au bout et devient une pièce forte.	兵走到底线，变成强子。
+Reprend la pièce qui vient d'être prise.	把刚被吃掉的子吃回来。
+Échange {0} contre {1}.	用{0}换{1}。
+Avec plus de pièces, chaque échange rapproche de la victoire.	子力占优时，每次兑子都离胜利更近。
+Fourchette : le roi et une autre pièce sont attaqués à la fois.	捉双：同时攻击王和另一个子。
+Fourchette : deux pièces sont attaquées à la fois.	捉双：同时攻击两个子。
+Échec à la découverte : c'est la pièce de derrière qui attaque le roi.	闪将：后面的子攻击王。
+S'écarte et laisse une autre pièce attaquer {0} en {1}.	让开线路，让另一个子攻击{1}的{0}。
+Cloue {0} en {1} : une pièce plus forte est juste derrière.	牵制{1}的{0}：后面就是更强的子。
+Enfilade : la pièce en {0} doit fuir et laisse prendre celle de derrière.	串击：{0}的子必须逃走，后面的子就会被吃。
+Sort de l'échec.	化解将军。
+Menace de faire mat au prochain coup.	威胁下一步将杀。
+Met le roi en échec.	将军。
+Écarte une menace de mat.	化解了将杀威胁。
+Met à l'abri {0}, en danger en {1}.	救出{1}处境危险的{0}。
+Protège {0} en {1}.	保护{1}的{0}。
+Attaque {0} en {1}.	攻击{1}的{0}。
+Développe {0} : une pièce de plus entre en jeu.	出动{0}：又一个子投入战斗。
+Avance un pion passé : aucun pion adverse ne peut plus l'arrêter.	推进通路兵：对方的兵再也挡不住它。
+Prend sa place au centre.	占据中心。
+Libère {0}.	为{0}打开线路。
+Installe la tour sur l'avant-dernière rangée, où elle gêne le plus.	把车放到次底线，那里威胁最大。
+Place la tour sur une colonne ouverte, sans aucun pion.	把车放到没有兵的开放线上。
+Rapproche le roi du centre, où il est utile en finale.	让王靠近中心，残局中王很有用。
+Place {0} sur une case plus active.	把{0}放到更活跃的格子。
+deux pions	两个兵
+une tour contre une pièce plus faible	用较弱的子换来的车
+Permet la fourchette {0}, qui attaque deux pièces à la fois.	让对手走出捉双{0}，同时攻击两个子。
+Permet {0}, qui découvre une attaque en {1}.	让对手走{0}，闪击{1}。
+Permet l'enfilade {0} : la pièce en {1} doit fuir et laisse prendre celle de derrière.	让对手走出串击{0}：{1}的子必须逃走，后面的子就会被吃。
+Permet le clouage {0} : la pièce en {1} en protège une plus forte et ne peut plus bouger.	让对手走出牵制{0}：{1}的子挡着更强的子，动弹不得。
+Après {0}, l'adversaire gagne {1}.	{0}之后，对手赢得{1}。
+L'adversaire répond {0} : {1}	对手应以{0}：{1}
+Avec {0}, on gagnait {1}.	走{0}本可赢得{1}。
+Les chances de gain passent de {0} à {1}.	胜率从{0}降到{1}。
+Garde l'avantage.	保持优势。
+Garde une position équilibrée.	保持局面均衡。
+Résiste au mieux dans une position difficile.	在困难局面中尽力抵抗。
+Il commençait par {0}.	第一步是{0}。
+L'adversaire commence par {0}.	对手的第一步是{0}。
+Cette page y reste, tout en bas	此页面保留在设置最下方
+Par où commencer ?	从哪里开始？
+La langue, les sons et la robe du chat se changent dans les réglages.	语言、声音和猫咪毛色可在设置中更改。
+Par où commencer	从哪里开始
+La page de bienvenue	欢迎页面
+Récupère {0}.	夺回{0}。
+Développe {0}, qui surveille le centre.	出动{0}，控制中心。
+Ouvre la voie au roque.	为王车易位让路。
+Installe {0} dans le camp adverse, sur une case bien tenue.	把{0}稳稳放在对方阵地里有保护的格子。
+Renforce le centre.	巩固中心。
+Empêche une pièce adverse de venir en {0}.	阻止对方的子来到{0}。
+Gagne de l'espace.	扩大空间。
+Place la tour sur une colonne libre de ses propres pions.	把车放到没有己方兵的线上。
+Vise les cases autour du roi adverse.	瞄准对方王周围的格子。
+Relie les deux tours.	连接两个车。
+Reste un peu en retrait, sans rien perdre.	仍稍处下风，但没有损失。
+L'adversaire peut offrir {0} avec {1}, et la position le justifie.	对手可以用{1}献出{0}，局面证明这是对的。
+Cette pièce était déjà menacée : il fallait s'en occuper.	这个子早已受到威胁，必须处理。
+Rien ne défend cette pièce.	没有子保护它。
+L'adversaire gardait cette case.	那个格子有对方看守。
+Cette pièce est défendue, mais une moins forte peut la prendre.	它有保护，但更弱的子可以吃它。
+Cette pièce est plus attaquée que défendue.	攻击它的子比保护它的多。
+L'adversaire joue {0}.	对手走{0}。

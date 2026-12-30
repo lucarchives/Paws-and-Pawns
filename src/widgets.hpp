@@ -3,6 +3,7 @@
 #include "lang.hpp"
 #include "app.hpp"
 #include "game_record.hpp"
+#include "phone.hpp"
 #include "review.hpp"
 
 #include <functional>
@@ -10,11 +11,6 @@
 #include <optional>
 #include <string>
 #include <utility>
-
-// Panneau à droite de l'échiquier.
-constexpr SDL_Rect SidePanel{720, 0, 560, 720};
-// Écrans de choix : le chat à gauche, le contenu à droite.
-constexpr SDL_Rect Content{424, 100, 830, 558};
 
 // Focus générique sur les zones de l'écran : flèches, A ou doigt.
 struct Focus {
@@ -29,11 +25,14 @@ struct ScrollList {
     int itemHeight = 64;
     int focus = 0;
     float offset = 0;
+    float lag = 0, lagFrom = 0;  // ce qui reste à défiler
+    Uint32 lagAt = 0;
+    mutable int down = 0;  // décalage de la page quand elle a été dessinée
 
     int update(App& app, const Input& input, int count, bool keys = true);
     SDL_Rect item(int index) const;
     bool visible(int index) const;
-    void reset() { focus = 0; offset = 0; }
+    void reset() { focus = 0; offset = lag = lagFrom = 0; }
     void ensureVisible(int count);
     void drawBar(App& app, int count, bool dark = false) const;  // dark : sur le bloc sombre
 };
@@ -42,21 +41,31 @@ struct MoveList {
     SDL_Rect view{};
     float offset = 0;
     std::size_t lastView = static_cast<std::size_t>(-1);
+    // Quand il ne reste qu'une ligne, les coups s'y suivent et défilent de gauche à droite.
+    bool ribbon = false;
+    std::vector<std::pair<SDL_Rect, std::size_t>> shown;
+    SDL_Rect back{}, forth{};  // un coup plus tôt, un coup plus tard : les deux bouts de la ligne
     // Coup touché, exprimé en demi-coups joués.
     std::optional<std::size_t> update(App& app, const Input& input, const GameRecord& record);
     // badge : nom de l'image à afficher devant un coup, ou nullptr.
     std::function<const char*(std::size_t)> badge;
     void draw(App& app, const GameRecord& record);
+    void drawRibbon(App& app, const GameRecord& record);
+    int down = 0;
 };
 
 // ---------- briques des écrans ----------
 
 std::size_t letters(const std::string& text);  // et non octets
+std::vector<std::string> split(const std::string& text);  // lettre par lettre, accents et caractères asiatiques compris
 bool darkColor(SDL_Color color);
 SDL_Color inkOn(const App& app, SDL_Color ground);  // le texte lisible sur cette couleur
 // Une tuile à plat ; renvoie la couleur de son texte. Choisie, elle prend la couleur du curseur.
 SDL_Color tile(App& app, const SDL_Rect& rect, SDL_Color color);
+// Tuile du curseur : l'ambre y glisse depuis celle d'avant. Renvoie l'encre à poser dessus.
+SDL_Color pick(App& app, const SDL_Rect& rect, bool focused, SDL_Color base);
 SDL_Color choice(App& app, const SDL_Rect& rect, bool focused, bool alternate = false);
+void outline(App& app, const SDL_Rect& rect);
 void frame(App& app, const SDL_Rect& rect);  // cadre du curseur, quand la couleur dit déjà autre chose
 void title(App& app, const std::string& text, int x = 26, int width = 800);
 // Un nom centré sur y : sur une ligne, ou sur deux plus petites quand il est trop long.
@@ -76,8 +85,9 @@ struct Speech {
     Jaw jaw = Jaw::Grin;
     float top = 204, height = 78;  // de la bouche, dans les unités du dessin
     float side = 0;                // marge autour du mot ; 0 : selon sa longueur
+    bool operator==(const Speech& other) const { return word == other.word && jaw == other.jaw; }
 };
-void talkingCat(App& app, const std::string& cat, float x, float y, float scale, SDL_Color on, const Speech& speech);
+void talkingCat(App& app, const std::string& cat, float x, float y, float scale, SDL_Color on, const Speech& speech, float open = 1);
 // Colonne de gauche des écrans de choix : le chat entier dit l'essentiel, deux lignes l'expliquent.
 void column(App& app, const std::string& cat, const Speech& speech, const std::string& headline, const std::string& text);
 // Scène au-dessus du panneau d'un plateau.
@@ -99,12 +109,16 @@ void eye(App& app, const SDL_Rect& rect, bool open, SDL_Color ink, SDL_Color gro
 // Petite bouche : 1 gagné, 0 nul, -1 perdu.
 void result(App& app, const SDL_Rect& rect, int outcome);
 void medal(App& app, const std::string& name, const SDL_Rect& rect);  // jugement d'un coup
+// Le félin d'un grade (1 à 8) assis au bas de sa case, sur un fond qui se détache de la page et de ce qui le touche.
+// Renvoie ce fond.
+SDL_Color gradeCat(App& app, int grade, const SDL_Rect& rect, SDL_Color beside);
+void padlock(App& app, const SDL_Rect& rect, SDL_Color color, SDL_Color ground);
 // Une dent : le bas arrondi, ou le haut pour celles de la mâchoire du bas.
 void fang(App& app, const SDL_Rect& rect, SDL_Color color, int radius, bool upward = false);
 void progress(App& app, const SDL_Rect& rect, int done, int count, SDL_Color on, SDL_Color off);
+void gauge(App& app, const SDL_Rect& rect, float part, SDL_Color on, SDL_Color off);  // part : de 0 à 1
 
 // Bloc sombre du panneau, de y à la barre de touches ; renvoie la couleur de son texte.
-constexpr int PanelLeft = SidePanel.x + 28, PanelRight = SidePanel.x + SidePanel.w - 28, PanelWidth = PanelRight - PanelLeft;
 SDL_Color panel(App& app, int y);
 // Grand bouton du bloc, avec sa lettre ; une zone tactile.
 void goButton(App& app, int y, const std::string& label, int zone, const char* glyph = "A");
@@ -132,13 +146,11 @@ void button(App& app, const SDL_Rect& rect, const std::string& label, bool focus
 // Choix de la couleur (0 Blancs, 1 Noirs, 2 au hasard).
 void sideButton(App& app, const SDL_Rect& rect, int side, bool on, bool focused);
 
-using Hint = std::pair<Action, std::string>;
 const char* glyphOf(Action action);
 // Rappel des commandes ; chaque élément est aussi un bouton tactile. L sans R vaut pour les deux.
 void hints(App& app, const SDL_Rect& area, const std::vector<Hint>& items, SDL_Color ink);
 void footer(App& app, const std::vector<Hint>& items, int x = 26, int width = 0);
 // Barre de touches au bas du panneau d'un plateau. La première peut être mise en avant ; B est toujours rouge.
-constexpr int KeysTop = 632;
 void keys(App& app, const std::vector<Hint>& items, bool first = false);
 
 struct PlayerInfo {
@@ -161,7 +173,7 @@ SDL_Color groundOf(const App& app, const std::string& bot);  // ambre, ou rose d
 // Le jugement d'un coup : son chat, son mot, sa couleur.
 void verdict(App& app, const SDL_Rect& rect, Quality quality);
 
-// Une analyse en cours : une dent par dixième.
+// Une analyse en cours : les dents se remplissent.
 void waiting(App& app, const std::string& headline, double part);
 
 // Fin de partie en grand.
@@ -170,7 +182,9 @@ struct Poster {
     Jaw jaw = Jaw::Grin;
     SDL_Color ground{};
     std::string left, leftText, right, rightText;
+    std::vector<News> news = {};  // ce que la partie a fait gagner, deux au plus
 };
+void drawNews(App& app, const News& one, const SDL_Rect& rect);
 void poster(App& app, const Poster& poster, const std::vector<Hint>& items);
 
 // Nom de la dernière ouverture répertoriée rencontrée jusqu'à la position affichée.

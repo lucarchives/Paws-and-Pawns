@@ -12,12 +12,12 @@ pkg_check_modules(DEPS REQUIRED IMPORTED_TARGET sdl2 SDL2_image SDL2_ttf libcurl
 find_package(Threads)
 
 add_library(pawsandpawns-core STATIC
-    src/ai.cpp src/app.cpp src/audio.cpp src/board_view.cpp src/bots.cpp src/chess.cpp src/chesscom.cpp
-    src/gfx.cpp src/http_client.cpp src/input.cpp src/json.cpp src/lang.cpp src/lichess_client.cpp
-    src/notation.cpp src/online.cpp src/lessons.cpp src/puzzle_path.cpp src/screen_pace.cpp src/screen_path.cpp src/openings.cpp src/puzzles.cpp src/review.cpp src/live_review.cpp src/screen_game.cpp
-    src/screen_review.cpp src/screen_training.cpp src/courses.cpp src/drawings.cpp src/screens_courses.cpp src/practice.cpp src/screens_practice.cpp src/strong_engine.cpp
+    src/ai.cpp src/app.cpp src/passage.cpp src/motion.cpp src/audio.cpp src/board_view.cpp src/bots.cpp src/chess.cpp src/chesscom.cpp
+    src/gfx.cpp src/phone.cpp src/http_client.cpp src/input.cpp src/json.cpp src/lang.cpp src/lichess_client.cpp
+    src/notation.cpp src/online.cpp src/lessons.cpp src/puzzle_path.cpp src/screen_pace.cpp src/screen_path.cpp src/openings.cpp src/puzzles.cpp src/review.cpp src/motifs.cpp src/live_review.cpp src/screen_game.cpp
+    src/screen_review.cpp src/screen_training.cpp src/courses.cpp src/hunt.cpp src/drawings.cpp src/screens_courses.cpp src/practice.cpp src/screens_practice.cpp src/strong_engine.cpp
     src/screens_chesscom.cpp src/screens_exercise.cpp src/screens_lichess.cpp src/screens_menu.cpp
-    src/screens_openings.cpp src/history.cpp src/revisions.cpp src/famous_games.cpp src/screen_profile.cpp src/screens_history.cpp src/screen_rush.cpp src/screens_famous.cpp src/saved_game.cpp src/settings.cpp src/texture_packs.cpp src/updater.cpp src/screen_update.cpp src/widgets.cpp)
+    src/screens_openings.cpp src/rebuttal.cpp src/daily.cpp src/screen_daily.cpp src/screen_tutorial.cpp src/setting_rows.cpp src/skills.cpp src/achievements.cpp src/screen_strengths.cpp src/endgames.cpp src/screens_endgames.cpp src/history.cpp src/revisions.cpp src/famous_games.cpp src/screen_profile.cpp src/screens_history.cpp src/screen_rush.cpp src/screens_famous.cpp src/saved_game.cpp src/settings.cpp src/texture_packs.cpp src/updater.cpp src/screen_update.cpp src/widgets.cpp)
 
 # Stockfish 11 (GPLv3), écrit pour C++11.
 file(GLOB STOCKFISH third_party/stockfish/*.cpp third_party/stockfish/syzygy/*.cpp)
@@ -74,9 +74,11 @@ else()
     add_test(NAME regles COMMAND chess_tests)
     add_test(NAME donnees-et-notation COMMAND core_tests)
     add_test(NAME lecons COMMAND core_tests lecons)
+    add_test(NAME finales COMMAND core_tests finales)
+    add_test(NAME competences COMMAND core_tests competences)
     add_test(NAME lichess COMMAND lichess_tests)
     # Une partie par langue : elles se lancent en même temps avec « ctest -j ».
-    set(PARTS ecrans themes jeu entrainement sons bots adversaires bilan etude lecons progres divers)
+    set(PARTS ecrans themes jeu entrainement sons bots adversaires bilan etude lecons seance debuter finales competences progres passages tuto tuto-langues divers)
     foreach(LANGUAGE en de es it nl pt pt-BR ru ja ko zh-Hans zh-Hant)
         list(APPEND PARTS langues-${LANGUAGE} progres-${LANGUAGE})
     endforeach()

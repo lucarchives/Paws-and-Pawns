@@ -1,5 +1,7 @@
 // Problèmes (base locale, Lichess et chess.com) et entraînement aux ouvertures.
 #include "board_view.hpp"
+#include "bots.hpp"
+#include "rebuttal.hpp"
 #include "puzzle_path.hpp"
 #include "screens.hpp"
 #include "widgets.hpp"
@@ -10,17 +12,6 @@ namespace {
 
 using chess::Color;
 
-// Les thèmes de la base, par famille ; la dernière puise en ligne.
-const std::vector<std::pair<const char*, std::vector<const char*>>>& families() {
-    static const std::vector<std::pair<const char*, std::vector<const char*>>> list = {
-        {"Tactique", {"fork", "pin", "skewer", "discoveredAttack", "sacrifice", "deflection", "hangingPiece"}},
-        {"Mats", {"mateIn1", "mateIn2", "mateIn3", "backRankMate"}},
-        {"Finales", {"pawnEndgame", "rookEndgame", "endgame", "promotion"}},
-        {"En ligne", {}},
-    };
-    return list;
-}
-
 int themeIndex(const std::string& key) {
     for (std::size_t i = 0; i < puzzleThemes().size(); ++i) if (key == puzzleThemes()[i].key) return static_cast<int>(i);
     return 0;
@@ -30,7 +21,7 @@ class PuzzlesScreen : public Screen {
 public:
     void update(App& app, const Input& input) override {
         if (input.action == Action::Back) return app.pop();
-        const int tabs = static_cast<int>(families().size());
+        const int tabs = static_cast<int>(puzzleFamilies().size());
         if (input.action == Action::L || input.action == Action::R) return open(app, (tab_ + (input.action == Action::R ? 1 : tabs - 1)) % tabs);
         if (input.action == Action::Minus) {
             app.settings.puzzleLevel = app.settings.puzzleLevel % 3 + 1;
@@ -41,6 +32,7 @@ public:
             const bool theme = focus_.id >= 0 && focus_.id < static_cast<int>(puzzleThemes().size());
             return app.push(makePuzzleScreen(PuzzleSource::Lichess, theme ? puzzleThemes()[focus_.id].key : ""));
         }
+        if (tall()) sheet_.update(input);
         const int chosen = focus_.update(app, input);
         if (chosen < 0) return;
         if (chosen >= TabId) return open(app, chosen - TabId);
@@ -59,51 +51,66 @@ public:
         const Settings& s = app.settings;
         column(app, "chat/dou", {std::to_string(s.puzzleRating), Jaw::Pout}, levelText(s.puzzleRating), say("{0} problèmes hors ligne", {std::to_string(app.puzzles.size())}));
 
-        // Le parcours d'abord : c'est la porte d'entrée. Une dent par niveau du rang.
+        // Le parcours d'abord : c'est la porte d'entrée. La jauge compte les niveaux du rang.
         const int level = currentLevel(s), rank = level / LevelsPerRank;
-        const SDL_Rect path{424, 24, 830, 128};
+        if (tall()) title(app, "Problèmes", 0, 300);
+        const int from = tall() ? sheet_.begin(app) : 0;
+        const SDL_Rect path = tall() ? SDL_Rect{16, from, 528, 128} : SDL_Rect{424, 24, 830, 128};
+        const int right = path.x + path.w - 28, long_ = tall() ? 220 : 420;
         const SDL_Color ink = choice(app, path, focus_.id == PathId);
-        app.gfx.middle("Parcours", path.x + 26, path.y + 50, 62, ink, Align::Left, Title, 340);
-        app.gfx.middle(levelName(level), path.x + 26, path.y + 98, 20, ink, Align::Left, Plain, 340);
-        for (int i = 0; i < LevelsPerRank; ++i) {
-            const bool done = s.levelStars(rank * LevelsPerRank + i) > 0;
-            fang(app, {path.x + 382 + i * 43, path.y + 42, 38, 44}, mix(focus_.id == PathId ? t.accent : t.card, ink, done ? 1.0F : 0.22F), 14);
-        }
+        app.gfx.middle("Parcours", path.x + 26, path.y + 50, 62, ink, Align::Left, Title, tall() ? 240 : 340);
+        app.gfx.middle(levelName(level), path.x + 26, path.y + 98, 20, ink, Align::Left, Plain, tall() ? 230 : 340);
+        int finished = 0;
+        for (int i = 0; i < LevelsPerRank; ++i) finished += s.levelStars(rank * LevelsPerRank + i) > 0;
+        app.gfx.middle(plural(static_cast<std::size_t>(finished), "niveau terminé", "niveaux terminés"), right, path.y + 46, 20, ink, Align::Right, Bold, long_);
+        gauge(app, {right - long_, path.y + 70, long_, 18}, finished / static_cast<float>(LevelsPerRank), ink, mix(focus_.id == PathId && !tall() ? t.accent : t.card, ink, 0.2F));
         app.zone(path, PathId);
 
-        const std::size_t due = app.revisions.dueMistakes(today()).size();
+        const std::size_t due = app.revisions.due(today());
         const struct { int id; const char* name; std::string detail; } extras[3] = {
-            {0, "À votre niveau", tr("Problèmes adaptés")},
+            {0, "À votre niveau", tr(weakThemes(s).empty() ? "Problèmes adaptés" : "Vos points faibles d'abord")},
             {RushId, "Chrono", say("Record : {0}", {std::to_string(*std::max_element(s.rushBest.begin(), s.rushBest.end()))})},
             {MistakesId, "Mes erreurs", due == 0 ? tr("À jour") : say("{0} à revoir", {std::to_string(due)})}};
         for (int i = 0; i < 3; ++i) {
-            const SDL_Rect rect{424 + i * 280, 162, 270, 108};
-            const bool focused = focus_.id == extras[i].id;
-            const SDL_Color word = tile(app, rect, focused ? t.accent : t.deep);
-            app.gfx.middle(extras[i].name, rect.x + 20, rect.y + 42, 42, word, Align::Left, Title, 232);
-            app.gfx.middle(extras[i].detail, rect.x + 20, rect.y + 80, 19, focused ? word : t.soft, Align::Left, Plain, 232);
+            const SDL_Rect rect = tall() ? SDL_Rect{16 + i * 178, from + 136, 172, 108} : SDL_Rect{424 + i * 280, 162, 270, 108};
+            const bool focused = focus_.id == extras[i].id && !tall();
+            const int pad = tall() ? 12 : 20;
+            const SDL_Color word = pick(app, rect, focused, t.deep);
+            app.gfx.middle(extras[i].name, rect.x + pad, rect.y + (tall() ? 32 : 42), tall() ? 32 : 42, word, Align::Left, Title, rect.w - 2 * pad);
+            if (tall()) app.gfx.paragraph(extras[i].detail, rect.x + pad, rect.y + 54, rect.w - 2 * pad, 17, t.soft, 46);
+            else app.gfx.middle(extras[i].detail, rect.x + 20, rect.y + 80, 19, focused ? word : t.soft, Align::Left, Plain, 232);
             app.zone(rect, extras[i].id);
         }
 
         std::vector<std::string> names;
-        for (const auto& [name, themes] : families()) names.push_back(name);
+        for (const auto& [name, themes] : puzzleFamilies()) names.push_back(name);
+        const SDL_Rect kept = Content;
+        if (tall()) Content.y = from + 256;
         tabs(app, names, tab_, {424, 288, 566, 48}, 40, TabId);
+        const int grid = tall() ? Content.y : 354;  // sous les onglets, sur une ou deux lignes
+        Content = kept;
         static const char* const ease[3] = {"Facile", "Moyen", "Difficile"};
-        minusTag(app, {1004, 288, 250, 48}, ease[s.puzzleLevel - 1], s.puzzleLevel, t.deep);
-        const std::vector<const char*>& themes = families()[static_cast<std::size_t>(tab_)].second;
+        if (!tall()) minusTag(app, {1004, 288, 250, 48}, ease[s.puzzleLevel - 1], s.puzzleLevel, t.deep);
+        const std::vector<const char*>& themes = puzzleFamilies()[static_cast<std::size_t>(tab_)].second;
         const int count = themes.empty() ? 4 : static_cast<int>(themes.size());
         for (int i = 0; i < count; ++i) {
             const int above = count > 4 ? 4 : 2, line = i < above ? 0 : 1, columns = line == 0 ? above : count - above, column = i - line * above;
             const int step = 840 / columns;
-            const SDL_Rect rect{424 + column * step, 354 + line * 152, step - 10, 142};
+            const SDL_Rect rect = tall() ? SDL_Rect{16 + i % 2 * 267, grid + i / 2 * 150, i + 1 == count && i % 2 == 0 ? 528 : 261, 144} : SDL_Rect{424 + column * step, grid + line * 152, step - 10, 142};
             static const std::pair<const char*, const char*> online[4] = {
                 {"Du jour", "Le problème du jour de Chess.com"}, {"Surprise", "Un problème de Chess.com au hasard"},
                 {"Du jour, Lichess", "Le problème du jour de Lichess"}, {"Sans limite", "Des problèmes de Lichess à votre niveau"}};
             const int id = themes.empty() ? 100 + i : themeIndex(themes[static_cast<std::size_t>(i)]);
-            const SDL_Color word = choice(app, rect, focus_.id == id, (column + line) % 2 == 1);
-            const int used = app.gfx.paragraph(themes.empty() ? online[i].first : puzzleThemes()[id].name, rect.x + 18, rect.y + 18, rect.w - 34, columns > 3 ? 36 : 44, word, 62, Align::Left, Title);
+            const SDL_Color word = choice(app, rect, focus_.id == id, tall() ? (i / 2 + i) % 2 == 1 : (column + line) % 2 == 1);
+            const int used = app.gfx.paragraph(themes.empty() ? online[i].first : puzzleThemes()[id].name, rect.x + 18, rect.y + 18, rect.w - 34, columns > 3 || tall() ? 36 : 44, word, 62, Align::Left, Title);
             app.gfx.paragraph(themes.empty() ? online[i].second : puzzleThemes()[id].description, rect.x + 18, rect.y + 30 + used, rect.w - 34, 18, word, 104 - used);
             app.zone(rect, id);
+        }
+        if (tall()) {
+            sheet_.end(app, grid + (count + 1) / 2 * 150);
+            minusTag(app, cornerTag(), ease[s.puzzleLevel - 1], s.puzzleLevel, t.deep);
+            backButton(app);
+            return;
         }
         footer(app, {{Action::Confirm, "Commencer"}, {Action::L, "Famille"}, {Action::Minus, "Difficulté"}, {Action::X, "Sur Lichess"}, {Action::Back, "Retour"}}, 424);
     }
@@ -113,11 +120,12 @@ private:
 
     void open(App&, int tab) {
         tab_ = tab;
-        const auto& themes = families()[static_cast<std::size_t>(tab)].second;
+        const auto& themes = puzzleFamilies()[static_cast<std::size_t>(tab)].second;
         focus_.id = themes.empty() ? 100 : themeIndex(themes.front());
     }
 
     int tab_ = 0;
+    Sheet sheet_;
     Focus focus_{PathId};
 };
 
@@ -128,7 +136,8 @@ public:
 
     explicit ExerciseScreen(int level) : level_(level) {}
 
-    explicit ExerciseScreen(std::vector<Puzzle> queue) : queue_(std::move(queue)) {}
+    // session : la séance du jour mêle des ratés à revoir et des nouveaux, qui comptent.
+    explicit ExerciseScreen(std::vector<Puzzle> queue, bool session = false) : queue_(std::move(queue)), session_(session) {}
 
     ExerciseScreen(const Lesson& lesson, bool revision) : lesson_(&lesson), revision_(revision) {
         Puzzle puzzle;
@@ -139,6 +148,8 @@ public:
         begin(puzzle);
     }
 
+    const GameRecord* record() const override { return &record_; }
+
     void update(App& app, const Input& input) override {
         if (!requested_ && lesson_ == nullptr) next(app);
         if (loading_) {
@@ -146,24 +157,28 @@ public:
             else if (!(fromLichess() ? app.library.loading() : app.chesscom.loading())) failed_ = true;
         }
         if (input.action == Action::Back) {
-            if (board_.cancel()) return;
+            if (!input.direct && board_.cancel()) return;
             if (loading_ && fromLichess()) app.library.cancel();
             else if (loading_) app.chesscom.cancelPuzzle();
             if (level_ >= 0 && !results_.empty()) {
-                return app.ask("Quitter le niveau ?", "Il faudra recommencer ses cinq problèmes.", {"Continuer", "Quitter"},
-                               [&app](int choice) { if (choice == 1) app.pop(); });
+                return app.leave("Quitter le niveau ?", "Il faudra recommencer ses cinq problèmes.");
             }
-            return app.pop();
+            return loading_ ? app.pop() : app.leave("Quitter l'exercice ?");
         }
         if (loading_) {
             if (failed_ && input.action == Action::Confirm) next(app);
             return;
         }
+        if (rebuttal_.active() && !rebuttal_.update(app, board_, record_, input)) return;
         if (browse(record_, input.action)) return board_.show(app, record_);
         if (const auto ply = moves_.update(app, input, record_)) record_.goTo(*ply);
         const bool myTurn = !done() && record_.atEnd() && (record_.size() % 2 == 1) == puzzle_.opponentFirst;
         if (done()) {
-            if (input.action == Action::Confirm) return levelDone() ? finishLevel(app) : revision_ ? nextRevision(app) : next(app);
+            if (input.action == Action::Confirm) {
+                if (lesson_ != nullptr && onDone) return app.completed();
+                return levelDone() ? finishLevel(app) : revision_ ? nextRevision(app) : next(app);
+            }
+            if (lesson_ != nullptr && (input.action == Action::Y || (input.tapped && app.hit(input.x, input.y) == BotZone))) return playOn(app);
             if (input.action == Action::X && lesson_ != nullptr) {
                 return app.replace(makeExplorerScreen(lesson_, puzzle_.moves.size()));
             }
@@ -181,6 +196,7 @@ public:
 
     void draw(App& app) override {
         const Theme& t = app.theme();
+        if (lesson_ != nullptr) share(330);
         board_.draw(app, !loading_);
         std::string title = puzzle_.title, detail;
         if (loading_) title = failed_ ? "Problème indisponible" : "Chargement...";
@@ -188,7 +204,7 @@ public:
         else if (level_ >= 0) {
             title = levelName(level_);
             detail = say("Problème {0} sur {1}, difficulté {2}",
-                         {std::to_string(std::min<std::size_t>(PuzzlesPerLevel, results_.size() + (done() ? 0 : 1))),
+                         {std::to_string(std::min<std::size_t>(PuzzlesPerLevel, results_.size() + (scored_ ? 0 : 1))),
                           std::to_string(PuzzlesPerLevel), std::to_string(puzzle_.rating)});
         } else if (fromLichess()) {
             for (const PuzzleTheme& theme : puzzleThemes()) if (!theme_.empty() && theme_ == theme.key) title = theme.name;
@@ -198,12 +214,12 @@ public:
             for (const PuzzleTheme& theme : puzzleThemes()) {
                 if (theme_ == theme.key) title = theme.name;
             }
-            if (!queue_.empty()) title = say("Raté {0} sur {1}", {std::to_string(queued_), std::to_string(queue_.size())});
+            if (!queue_.empty()) title = say(session_ ? "Problème {0} sur {1}" : "À revoir, {0} sur {1}", {std::to_string(queued_), std::to_string(queue_.size())});
             detail = say("Difficulté {0}", {std::to_string(puzzle_.rating)});
         }
         // Le thème exact n'est révélé qu'à la fin : ce serait un indice.
         const bool open = (source_ == PuzzleSource::Local && lesson_ == nullptr) || (fromLichess() && theme_.empty());
-        if (!loading_ && done() && level_ < 0 && open && !themeNames().empty()) detail += ", " + themeNames();
+        if (!loading_ && done() && level_ < 0 && open) detail = withThemes(app, detail, 300);
 
         std::string line1, line2;
         if (loading_) {
@@ -214,11 +230,17 @@ public:
             line1 = revealed_ ? "Voici la solution" : lesson_ != nullptr ? "Variante maîtrisée !"
                 : mistakes_ > 0 || helped_ ? "Résolu, avec un coup de pouce" : "Bravo, problème résolu !";
             line2 = revealed_ && !record_.atEnd() ? "R pour dérouler les coups"
+                : lesson_ != nullptr && onDone ? nextReview(app)
                 : revision_ ? nextReview(app) + ". " + tr("A pour la suivante")
                 : lesson_ != nullptr ? "A pour recommencer, X pour explorer la suite"
                 : levelDone() ? "A pour voir votre résultat"
+                : comesBack_ && ratingDelta_ != 0 ? say("Niveau {0}. Il reviendra demain.", {std::to_string(ratingDelta_)})
+                : comesBack_ ? "Ce problème reviendra demain"
                 : ratingDelta_ == 0 ? "A pour continuer"
                 : say("Niveau {0}. A pour continuer", {(ratingDelta_ > 0 ? "+" : "") + std::to_string(ratingDelta_)});
+        } else if (rebuttal_.active()) {
+            line1 = rebuttal_.headline(app);
+            line2 = rebuttal_.text();
         } else if (wrong()) {
             line1 = lesson_ != nullptr ? "Ce n'est pas le coup de la variante" : "Ce n'est pas le bon coup";
             line2 = "Réessayez, ou X pour un indice";
@@ -227,55 +249,87 @@ public:
                 ? lesson_ != nullptr ? "Jouez la variante de mémoire" : "Trouvez le meilleur coup"
                 : "Bien vu, continuez";
             line2 = say("Coup {0} sur {1}", {std::to_string(record_.size() / 2 + 1), std::to_string((puzzle_.moves.size() + 1) / 2)});
-            if (board_.hint >= 0) line2 = "Jouez la pièce en vert, ou X pour voir le coup";
+            if (board_.hint >= 0) line2 = "Jouez la pièce en vert, ou Y pour voir le coup";
         }
 
         drawStage(app);
+        below(app, Block);
         const SDL_Color ink = panel(app, Block);
+        const bool ended = lesson_ != nullptr && done() && !onDone, packed = tight(Block) && ended;
         const bool white = mySide() == Color::White;
-        app.gfx.middle(title, PanelLeft, Block + 38, 46, ink, Align::Left, Title, level_ >= 0 ? 320 : PanelWidth);
-        app.gfx.middle(detail, PanelLeft, Block + 76, 17, t.soft, Align::Left, Plain, 300);
-        if (!loading_) {
-            const int width = app.gfx.middle(white ? "Vous avez les Blancs" : "Vous avez les Noirs", PanelRight, Block + 76, 17, ink, Align::Right, Plain, 172);
-            app.gfx.circle(PanelRight - width - 16, Block + 76, 9, ink::Cream);
-            if (!white) app.gfx.circle(PanelRight - width - 16, Block + 76, 7, ink::Night);
+        if (!packed) app.gfx.middle(title, PanelLeft, Block + (tall() ? 28 : 38), tall() ? 38 : 46, ink, Align::Left, Title, level_ >= 0 ? 320 : PanelWidth);
+        const int second = Block + (tall() ? 60 : 76);
+        if (!packed) app.gfx.middle(detail, PanelLeft, second, 17, t.soft, Align::Left, Plain, 300);
+        if (!loading_ && !packed) {
+            const int width = app.gfx.middle(white ? "Vous avez les Blancs" : "Vous avez les Noirs", PanelRight, second, 17, ink, Align::Right, Plain, 172);
+            app.gfx.circle(PanelRight - width - 16, second, 9, ink::Cream);
+            if (!white) app.gfx.circle(PanelRight - width - 16, second, 7, ink::Night);
         }
         for (int i = 0; i < PuzzlesPerLevel && level_ >= 0; ++i) {
-            const SDL_Rect mouth{PanelRight - (PuzzlesPerLevel - i) * 35, Block + 24, 32, 28};
+            const SDL_Rect mouth{PanelRight - (PuzzlesPerLevel - i) * 35, Block + (tall() ? 14 : 24), 32, 28};
             if (i < static_cast<int>(results_.size())) result(app, mouth, results_[i] ? 1 : -1);
             else app.gfx.fill({mouth.x + 4, mouth.y + 11, 24, 6}, t.raised);
         }
 
-        const SDL_Rect strip{PanelLeft, Block + 98, PanelWidth, 78};
+        // Une explication tient sur deux ou trois lignes : l'encadré grandit avec elle.
+        const SDL_Rect strip{PanelLeft, Block + (packed ? 8 : tall() ? 80 : 98), PanelWidth, std::max(78, (rebuttal_.active() ? app.gfx.paragraphHeight(line2, PanelWidth - 36, 18) : 0) + 56)};
         const SDL_Color ground = loading_ || (done() && revealed_) ? t.raised : done() ? Good : wrong() ? ink::Red : t.raised, word = tile(app, strip, ground);
         app.gfx.middle(line1, strip.x + 18, strip.y + 27, 32, word, Align::Left, Title, strip.w - 36);
-        app.gfx.middle(line2, strip.x + 18, strip.y + 58, 18, word, Align::Left, Plain, strip.w - 36);
+        if (rebuttal_.active()) app.gfx.paragraph(line2, strip.x + 18, strip.y + 46, strip.w - 36, 18, word);
+        else app.gfx.middle(line2, strip.x + 18, strip.y + 58, 18, word, Align::Left, Plain, strip.w - 36);
         int y = strip.y + strip.h + 12;
-        if (lesson_ != nullptr && (!revision_ || done())) y += app.gfx.paragraph(lessonText(), PanelLeft, y, PanelWidth, 18, ink, 96) + 4;
-        moves_.view = {PanelLeft - 12, y, PanelWidth + 24, KeysTop - 6 - y};
-        moves_.draw(app, record_);
+        const int room = tall() ? KeysTop - (ended ? 84 : 8) - y : ended ? 72 : 96;
+        if (lesson_ != nullptr && (!revision_ || done()) && room > 20) y += app.gfx.paragraph(lessonText(), PanelLeft, y, PanelWidth, 18, ink, room) + 4;
+        if (ended) drawPlayOn(app);
+        else {
+            moves_.view = {PanelLeft - 12, y, PanelWidth + 24, KeysTop - 6 - y};
+            moves_.draw(app, record_);
+        }
 
         std::vector<Hint> commands;
         if (loading_) {
             if (failed_) commands = {{Action::Confirm, "Réessayer"}};
         } else if (done()) {
-            commands = {{Action::Confirm, lesson_ != nullptr && !revision_ ? "Recommencer" : "Suivant"},
+            commands = {{Action::Confirm, lesson_ != nullptr && onDone ? "Terminer" : lesson_ != nullptr && !revision_ ? "Recommencer" : "Suivant"},
                         {Action::X, lesson_ != nullptr ? "Explorer" : "Rejouer"}};
+        } else if (rebuttal_.active()) {
+            commands = {{Action::Confirm, "Réessayer"}, {Action::X, "Indice"}, {Action::Y, "Solution"}};
         } else {
             commands = {{Action::X, "Indice"}, {Action::Y, "Solution"}};
         }
-        if (!loading_) commands.insert(commands.end(), {{Action::L, "Reculer"}, {Action::R, "Avancer"}});
-        commands.push_back({Action::Back, "Retour"});
+        if (!loading_ && !rebuttal_.active()) commands.insert(commands.end(), {{Action::L, "Reculer"}, {Action::R, "Avancer"}});
+        commands.push_back({Action::Back, loading_ ? "Retour" : "Quitter"});
         keys(app, commands, commands.front().first == Action::Confirm);
     }
 
 private:
-    static constexpr int Block = 288;
+    static constexpr int Block = 288, BotZone = 700;
+
+    // --- La leçon est sue : la suite se joue contre un bot, depuis la même position.
+    void drawPlayOn(App& app) {
+        const Theme& t = app.theme();
+        const BotProfile& bot = botByKey(app.settings.bot);
+        const SDL_Rect rect{PanelLeft, KeysTop - (tall() ? 76 : 80), PanelWidth, 70};
+        const SDL_Color word = tile(app, rect, t.accent);
+        avatar(app, bot.key, {rect.x, rect.y, 78, rect.h}, ink::Pink);
+        app.gfx.middle("Jouer la suite", rect.x + 96, rect.y + 27, 36, word, Align::Left, Title, 330);
+        app.gfx.middle(say("Contre {0}", {bot.name}) + ", " + std::to_string(bot.elo), rect.x + 96, rect.y + 53, 17, word, Align::Left, Plain, 330);
+        key(app, "Y", rect.x + rect.w - 40, rect.y + rect.h / 2, 19, t.deep, t.onDeep);
+        app.zone(rect, BotZone);
+    }
+
+    void playOn(App& app) {
+        GameSetup setup;
+        setup.opponent = app.settings.bot;
+        setup.human = lesson_->side;
+        // Une avance prise en récitant ne dit rien du niveau : la partie ne compte pas dans les statistiques.
+        resumeOr(app, setup, [&app, setup, record = record_] { resumeGame(app, {setup, record, {0, 0}, true, 0}); });
+    }
 
     bool wrong() const { return board_.wrong >= 0 || feedbackWrong_; }
 
     void drawStage(App& app) {
-        const SDL_Rect scene{SidePanel.x, 0, SidePanel.w, Block};
+        const SDL_Rect scene = sceneOf(Block);
         const bool learning = lesson_ != nullptr;
         const auto show = [&](SDL_Color ground, const char* cat, const char* word, Jaw jaw) { stage(app, scene, ground, cat, upper(tr(word)), jaw); };
         if (loading_) failed_ ? show(ink::Red, "court/las", "Raté", Jaw::Pout) : show(ink::Pink, "court/bas", "Hum...", Jaw::Flat);
@@ -295,12 +349,11 @@ private:
 
     void nextRevision(App& app) {
         if (const Lesson* lesson = lessonToRevise(app)) return app.replace(makeLessonScreen(*lesson, true));
-        app.toast("Révision terminée, à demain !");
+        app.announce({tr("Révision terminée, à demain !")});
         app.pop();
     }
 
     bool fromLichess() const { return source_ == PuzzleSource::Lichess || source_ == PuzzleSource::LichessDaily; }
-    bool rated() const { return queue_.empty() && (source_ == PuzzleSource::Local || fromLichess()); }
 
     // Avant le premier coup l'idée, ensuite le sens du dernier coup ; un indice explique le coup cherché.
     std::string lessonText() const {
@@ -317,13 +370,14 @@ private:
         return !puzzle_.opponentFirst ? first : first == Color::White ? Color::Black : Color::White;
     }
 
-    std::string themeNames() const {
-        std::string names;
+    // Ajoute les thèmes du problème, tant qu'ils tiennent sur la ligne.
+    std::string withThemes(App& app, std::string line, int width) const {
         for (const PuzzleTheme& theme : puzzleThemes()) {
             if (theme.key[0] == 0 || !puzzle_.hasTheme(theme.key)) continue;
-            names += (names.empty() ? "" : ", ") + tr(theme.name);
+            const std::string longer = line + ", " + tr(theme.name);
+            if (app.gfx.textWidth(longer, 17) <= width) line = longer;
         }
-        return names;
+        return line;
     }
 
     void next(App& app) {
@@ -331,7 +385,10 @@ private:
         failed_ = false;
         if (lesson_ != nullptr) return begin(puzzle_);
         if (!queue_.empty()) {
-            if (queued_ >= queue_.size()) return app.pop();
+            if (queued_ >= queue_.size()) {
+                app.announce({say("Révision terminée : {0} sur {1} du premier coup", {std::to_string(found_), std::to_string(queue_.size())})});
+                return onDone ? app.completed() : app.pop();
+            }
             return begin(queue_[queued_++]);
         }
         if (source_ != PuzzleSource::Local) {
@@ -345,7 +402,11 @@ private:
         Puzzle puzzle;
         // Dans un niveau aussi, chaque problème est un peu plus dur que le précédent.
         const int target = level_ >= 0 ? levelRating(level_) + static_cast<int>(results_.size()) * 15 - 30 : app.settings.puzzleRating + (theme_.empty() ? 0 : (app.settings.puzzleLevel - 2) * 250);
-        if (!app.puzzles.pick(theme_, target, app.settings.solvedIds, app.random, puzzle)) {
+        // Sans thème choisi, un problème sur deux travaille un point faible.
+        std::string theme = theme_;
+        const std::vector<std::string> weak = level_ < 0 && theme.empty() ? weakThemes(app.settings) : std::vector<std::string>{};
+        if (!weak.empty() && app.random() % 2 == 0) theme = weak[app.random() % std::min<std::size_t>(3, weak.size())];
+        if (!app.puzzles.pick(theme, target, app.settings.solvedIds, app.random, puzzle)) {
             app.toast("Aucun problème disponible pour ce thème");
             return app.pop();
         }
@@ -389,16 +450,16 @@ private:
         board_.cursor = board_.flipped ? 52 : 12;
         board_.hint = board_.wrong = -1;
         moves_ = MoveList{};
-        loading_ = failed_ = revealed_ = helped_ = feedbackWrong_ = false;
+        loading_ = failed_ = revealed_ = helped_ = feedbackWrong_ = comesBack_ = false;
+        rebuttal_.close();
         scored_ = replay;
-        mistakes_ = ratingDelta_ = helpStep_ = 0;
+        mistakes_ = ratingDelta_ = 0;
         turnAt_ = SDL_GetTicks();
     }
 
     void advance(App& app) {
         record_.play(puzzle_.moves[record_.size()]);
         turnAt_ = app.now();
-        helpStep_ = 0;
         feedbackWrong_ = false;
         board_.wrong = -1;
     }
@@ -417,9 +478,9 @@ private:
                 feedbackWrong_ = true;
                 wrongAt_ = app.now();
                 board_.cancel();
-                board_.reject(move.to);
-                app.audio.play("faux");
-                return score(app, false);
+                app.audio.play("faux"), app.feel(App::Mood::Sorry);
+                score(app, false);
+                return lesson_ == nullptr ? rebuttal_.open(app, board_, record_.last(), move) : board_.reject(app, move);
             }
             puzzle_.moves.resize(record_.size());
             puzzle_.moves.push_back(move);
@@ -427,21 +488,18 @@ private:
         advance(app);
         if (!done()) return;
         score(app, true);
-        app.audio.play("juste", 1, 1, 260);
+        app.audio.play("juste", 1, 1, 260), app.feel(App::Mood::Happy, 260);
     }
 
     void help(App& app) {
-        const chess::Move& expected = puzzle_.moves[record_.size()];
+        // La pièce, et rien de plus : le coup se demande avec « Solution », jamais d'un appui de trop.
+        const int from = puzzle_.moves[record_.size()].from;
+        if (board_.hint == from) return;
         board_.cancel();
         helped_ = true;
         score(app, false);
-        if (++helpStep_ == 1) {
-            board_.hint = expected.from;
-            app.audio.play("indice");
-        } else {
-            advance(app);
-            if (done()) score(app, true);
-        }
+        board_.hint = from;
+        app.audio.play("indice");
     }
 
     void reveal(App& app) {
@@ -460,8 +518,17 @@ private:
             scored_ = true;
             return app.revisions.opening(lesson_->name, solved, today());
         }
-        if (!rated()) return;
         scored_ = true;
+        const bool known = app.revisions.knows(puzzle_.id);
+        if (source_ == PuzzleSource::Local) {
+            app.revisions.puzzle(puzzle_.id, solved, today(), todayText());
+            comesBack_ = !solved;
+        }
+        found_ += solved;
+        if (queue_.empty() ? source_ != PuzzleSource::Local && !fromLichess() : !session_ || known) return;
+        for (const PuzzleTheme& theme : puzzleThemes()) {
+            if (theme.key[0] != 0 && std::string(theme.key) != "endgame" && puzzle_.hasTheme(theme.key)) app.settings.noteTheme(theme.key, solved);
+        }
         if (level_ >= 0) results_.push_back(solved);
         Settings& s = app.settings;
         const int before = s.puzzleRating;
@@ -483,7 +550,11 @@ private:
     const Lesson* lesson_ = nullptr;
     bool revision_ = false;
     std::vector<Puzzle> queue_;  // problèmes imposés, à la suite
+    bool session_ = false;
     std::size_t queued_ = 0;
+    int found_ = 0;              // réussis du premier coup
+    Rebuttal rebuttal_;
+    bool comesBack_ = false;     // raté : il reviendra
     int level_ = -1;             // niveau du parcours, ou -1
     std::vector<bool> results_;  // vrai : trouvé du premier coup
     Puzzle puzzle_;
@@ -492,7 +563,7 @@ private:
     MoveList moves_;
     bool requested_ = false, loading_ = false, failed_ = false;
     bool revealed_ = false, helped_ = false, scored_ = false, feedbackWrong_ = false;
-    int mistakes_ = 0, ratingDelta_ = 0, helpStep_ = 0;
+    int mistakes_ = 0, ratingDelta_ = 0;
     Uint32 turnAt_ = 0, wrongAt_ = 0;
 };
 
@@ -503,6 +574,7 @@ std::unique_ptr<Screen> makePuzzleScreen(PuzzleSource source, const std::string&
     return std::make_unique<ExerciseScreen>(source, theme);
 }
 std::unique_ptr<Screen> makePuzzlesScreen(std::vector<Puzzle> queue) { return std::make_unique<ExerciseScreen>(std::move(queue)); }
+std::unique_ptr<Screen> makeSessionPuzzlesScreen(std::vector<Puzzle> queue) { return std::make_unique<ExerciseScreen>(std::move(queue), true); }
 std::unique_ptr<Screen> makeLessonScreen(const Lesson& lesson, bool revision) { return std::make_unique<ExerciseScreen>(lesson, revision); }
 const Lesson* lessonToRevise(const App& app) {
     for (const std::string& name : app.revisions.dueOpenings(today())) if (const Lesson* lesson = lessonNamed(name)) return lesson;

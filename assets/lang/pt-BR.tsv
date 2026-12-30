@@ -128,7 +128,6 @@ Votre score actuel sera gardé.	A sua pontuação atual será mantida.
 Raté	Falhou
 Ratés	Errados
 Revoir les ratés	Rever erros
-Raté {0} sur {1}	Errado {0} de {1}
 {0} sur {1} trouvés du premier coup	{0} de {1} de primeira
 Du premier coup : {0} sur {1}	De primeira: {0} de {1}
 Supprimer	Excluir
@@ -262,7 +261,6 @@ L'héroïne de la série Le Jeu de la dame, dont le titre original est justement
 Ordre du cours	Ordem do curso
 pour vous	para você
 Jouez la pièce en vert	Mova a peça verde
-Jouez la pièce en vert, ou X pour voir le coup	Mova a peça verde, ou X para ver o lance
 Jouez la pièce en vert, ou Y pour voir le coup	Mova a peça verde, ou Y para ver o lance
 Revanche	Revanche
 Vous gagnez	Você venceu
@@ -303,3 +301,112 @@ Réciter	De memória
 Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Links e licenças completas: arquivo THIRD_PARTY_NOTICES, no pacote e no GitHub.
 Les polices de caractères	As fontes
 Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.	Projeto não oficial, sem vínculo com Nintendo, Chess.com ou Lichess.
+Battre un bot depuis le début, sans annuler de coup.	Vencer um bot desde o início, sem desfazer lances.
+Finir une partie à deux sur la console.	Terminar uma partida a dois no console.
+Finir une partie en ligne sur Lichess.	Terminar uma partida on-line no Lichess.
+Battre son record de problèmes à la suite.	Bater seu recorde de problemas seguidos.
+Réciter une ouverture, puis encore au moins un jour plus tard.	Recitar uma abertura e outra vez pelo menos um dia depois.
+Rejouer une partie célèbre jusqu'au bout.	Repassar uma partida célebre até o fim.
+Finir la séance plusieurs jours de suite.	Terminar a sessão por vários dias seguidos.
+Réussir assez de fois une erreur ou un problème raté pour qu'il ne revienne plus.	Acertar um erro ou um problema errado vezes suficientes para que ele não volte mais.
+Guépard	Guepardo
+La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.	A torre anda em linha reta, por fileiras ou colunas, tão longe quanto o caminho estiver livre. Nunca salta por cima de outra peça.
+Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.	Pegue todos os ratos! Eles não se mexem: só você joga. Para capturar, vá até a casa deles.
+Une tour voit toute une ligne et toute une colonne à la fois.	Uma torre vê uma fileira inteira e uma coluna inteira ao mesmo tempo.
+Encore ! L'ordre compte : une souris peut vous barrer la route.	De novo! A ordem conta: um rato pode bloquear seu caminho.
+Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.	Duas torres na mesma fileira se protegem: lembre-se disso nas suas partidas.
+Attrapez toutes les souris avec le fou.	Pegue todos os ratos com o bispo.
+Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.	Você tem dois bispos, um por cor: juntos, eles cobrem todo o tabuleiro.
+La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.	A dama anda em linha reta como a torre e na diagonal como o bispo. É a peça mais forte.
+Attrapez toutes les souris, une par coup si vous pouvez.	Pegue todos os ratos, um por lance se puder.
+La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.	A dama está em todo lugar... e todos querem pegá-la. Não a tire cedo demais.
+Attrapez les souris, pas à pas.	Pegue os ratos, passo a passo.
+Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.	Lento, mas útil: no fim da partida, o rei vira uma verdadeira peça de ataque.
+Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.	O cavalo anda em L: duas casas em linha reta, depois uma para o lado. É a única peça que salta por cima das outras.
+Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.	Pegue os ratos saltando. A cada salto, o cavalo muda de cor de casa.
+Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !	Às vezes o cavalo leva dois ou três lances para chegar bem ao lado. Planeje!
+Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.	Capture os ratos na diagonal. Um rato bem à frente bloqueia o peão: ele não pode capturá-lo.
+Voilà pourquoi deux pions face à face se bloquent.	É por isso que dois peões frente a frente se bloqueiam.
+Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.	Lá no fim, o peão se transforma na peça que você quiser, muitas vezes uma dama. Avance, capture e transforme-o.
+Un petit pion peut finir reine : ne les donnez pas pour rien.	Um pequeno peão pode virar dama: não os entregue à toa.
+Une tour barre une rangée, l'autre donne échec sur la suivante : l'escalier. Si le roi s'approche, éloignez la tour de l'autre côté.	Uma torre fecha uma fileira, a outra dá xeque na seguinte: a escada. Se o rei se aproximar, leve a torre para o outro lado.
+La tour coupe l'échiquier. Quand les deux rois se font face, un échec de la tour repousse l'autre d'une rangée.	A torre corta o tabuleiro. Quando os dois reis estão frente a frente, um xeque da torre empurra o outro uma fileira para trás.
+Le roi passe devant, le pion suit. Prenez l'opposition : face à l'autre roi, une case entre les deux, à lui de jouer.	O rei vai na frente, o peão o segue. Ganhe a oposição: diante do outro rei, com uma casa no meio, e a vez é dele.
+Restez devant le pion. Quand le roi adverse avance, placez-vous en face de lui.	Fique na frente do peão. Quando o rei adversário avançar, coloque-se diante dele.
+Donnez des échecs qui forcent le roi à se mettre devant son pion. À ce moment-là, votre roi gagne un pas.	Dê xeques que obriguem o rei a ficar na frente do próprio peão. Nesse momento, seu rei ganha um passo.
+La position de Lucena : montez la tour sur la quatrième rangée, sortez le roi, puis bloquez les échecs avec la tour.	A posição de Lucena: suba a torre até a quarta fileira, tire o rei e bloqueie os xeques com a torre.
+La défense de Philidor : la tour garde la sixième rangée. Dès que le pion y arrive, filez tout en bas donner des échecs.	A defesa de Philidor: a torre guarda a sexta fileira. Assim que o peão chegar lá, desça até o fundo para dar xeques.
+Voyons pourquoi...	Vamos ver por quê...
+Ce coup ne perd rien, mais laisse passer l'occasion.	Este lance não perde nada, mas deixa passar a chance.
+Vos erreurs	Seus erros
+{0} de vos parties, à rejouer	{0} das suas partidas, para jogar de novo
+Dont {0} que vous aviez ratés	Incluindo {0} que você errou
+Vos points faibles d'abord	Primeiro, seus pontos fracos
+Vraiment ?	Sério?
+Attention à {0}	Cuidado com {0}
+Le chat vérifie votre coup...	O gato confere seu lance...
+Mon profil	Meu perfil
+Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Resolva problemas: o gato percebe o que você mais erra.
+C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	É o que você mais erra. “No seu nível” vai trazê-lo mais vezes.
+Votre thème le moins sûr, et déjà bien maîtrisé.	Seu tema menos seguro, e já bem dominado.
+Succès débloqué : {0} !	Conquista desbloqueada: {0}!
+{0} : vous passez {1} !	{0}: agora você é {1}!
+Si votre coup perd beaucoup, le chat vous laisse l'annuler	Se seu lance perder muito, o gato deixa você desfazer
+Attrapez les souris	Pegue os ratos
+Ce pion ne peut plus la prendre. Y pour recommencer.	Este peão não pode mais capturá-lo. Y para recomeçar.
+Jouez-les jusqu'au bout : Stockfish se défend de son mieux.	Jogue-os até o fim: o Stockfish se defende o melhor que pode.
+Aucune finale de cette difficulté. Appuyez sur − pour en afficher d'autres.	Nenhum final desta dificuldade. Pressione − para mostrar outros.
+À vous, coup {0}	Sua vez, lance {0}
+X pour annuler votre dernier coup	X para desfazer seu último lance
+Prenez votre temps, il n'y a pas de pendule.	Sem pressa, não há relógio.
+Il ne reviendra plus dans vos révisions.	Ele não vai mais aparecer nas suas revisões.
+Aucun problème raté pour l'instant	Nenhum problema errado por enquanto
+Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.	Um problema errado volta no dia seguinte, depois cada vez mais tarde, até ser compreendido.
+raté {1} fois, dernière le {0}	errado {1} vezes, a última em {0}
+raté le {0}	errado em {0}
+Sur cet écran	Nesta tela
+Vos parties	Suas partidas
+Avec leur bilan. Votre pseudo suffit, sans mot de passe.	Com a análise. Basta o nome de usuário, sem senha.
+Votre couleur	Sua cor
+Faire fuir une grosse pièce pour prendre celle de derrière.	Fazer uma peça grande fugir para capturar a que está atrás.
+Donner une pièce pour obtenir mieux. Le bilan repère les coups brillants.	Entregar uma peça para conseguir algo melhor. A análise detecta os lances brilhantes.
+Mettre son roi à l'abri.	Colocar seu rei a salvo.
+Mener un pion jusqu'au bout.	Levar um peão até o fim.
+Touchez « Réessayer »	Toque em “Repetir”
+Touchez « Suivant »	Toque em “Seguinte”
+Touchez « Suivant » pour votre résultat	Toque em “Seguinte” para ver o resultado
+Déroulez les coups avec « Avancer »	Percorra os lances com “Avançar”
+Réessayez, ou demandez un indice	Tente de novo ou peça uma dica
+Annulez votre dernier coup	Desfaça seu último lance
+Ce pion ne peut plus la prendre.	Este peão não pode mais capturá-lo.
+Recherche en cours	Procurando adversário
+Par défaut, celle de l'appareil	Por padrão, o do dispositivo
+Enregistrement impossible	Não foi possível salvar
+Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter	Fica neste dispositivo: saia da conta antes de emprestá-lo
+Votre pseudo suffit, sans mot de passe.	Basta o nome de usuário, sem senha.
+Stockfish regarde votre coup...	O Stockfish está analisando o seu lance...
+Ouvre la voie au roque.	Abre caminho para o roque.
+Installe {0} dans le camp adverse, sur une case bien tenue.	Instala {0} no campo adversário, em uma casa bem defendida.
+Place la tour sur une colonne libre de ses propres pions.	Coloca a torre em uma coluna sem peões próprios.
+Vise les cases autour du roi adverse.	Mira as casas ao redor do rei adversário.
+Le pion arrive au bout et devient une pièce forte.	O peão chega ao fim e vira uma peça forte.
+Met le roi à l'abri et fait entrer la tour en jeu.	Coloca o rei a salvo e traz a torre para o jogo.
+Met à l'abri {0}, en danger en {1}.	Coloca a salvo {0}, em perigo em {1}.
+Avance un pion passé : aucun pion adverse ne peut plus l'arrêter.	Avança um peão passado: nenhum peão adversário pode mais pará-lo.
+Prend sa place au centre.	Ocupa seu lugar no centro.
+Libère {0}.	Libera {0}.
+Installe la tour sur l'avant-dernière rangée, où elle gêne le plus.	Coloca a torre na penúltima fileira, onde mais incomoda.
+Place la tour sur une colonne ouverte, sans aucun pion.	Coloca a torre em uma coluna aberta, sem peões.
+Place {0} sur une case plus active.	Coloca {0} em uma casa mais ativa.
+Permet l'enfilade {0} : la pièce en {1} doit fuir et laisse prendre celle de derrière.	Permite o espeto {0}: a peça em {1} precisa fugir e entrega a de trás.
+Enfilade : la pièce en {0} doit fuir et laisse prendre celle de derrière.	Espeto: a peça em {0} precisa fugir e entrega a de trás.
+Permet le clouage {0} : la pièce en {1} en protège une plus forte et ne peut plus bouger.	Permite a cravada {0}: a peça em {1} protege outra mais forte e não pode se mover.
+Les chances de gain passent de {0} à {1}.	As chances de vitória passam de {0} para {1}.
+Résiste au mieux dans une position difficile.	Resiste o melhor possível em uma posição difícil.
+Reprend la pièce qui vient d'être prise.	Recupera a peça que acabou de ser capturada.
+Cette page y reste, tout en bas	Esta página fica lá, no final
+La langue, les sons et la robe du chat se changent dans les réglages.	O idioma, os sons e a pelagem do gato são alterados nas configurações.
+L'adversaire peut offrir {0} avec {1}, et la position le justifie.	O adversário pode oferecer {0} com {1}, e a posição justifica isso.
+Cette pièce était déjà menacée : il fallait s'en occuper.	Essa peça já estava ameaçada: era preciso cuidar dela.
+Cette pièce est défendue, mais une moins forte peut la prendre.	Essa peça está defendida, mas uma mais fraca pode capturá-la.
+Cette pièce est plus attaquée que défendue.	Essa peça tem mais atacantes que defensores.

@@ -38,7 +38,7 @@ public:
         }
         if (over_) return finished(app, input);
         if (input.action == Action::Back) {
-            if (board_.cancel()) return;
+            if (!input.direct && board_.cancel()) return;
             return app.ask("Arrêter la série ?", "Votre score actuel sera gardé.", {"Continuer", "Arrêter"},
                            [this, &app](int choice) { if (choice == 1) stop(app); });
         }
@@ -63,37 +63,41 @@ public:
 
     void draw(App& app) override {
         const Theme& t = app.theme();
+        if (tall() && !over_) place.keys = ScreenHeight - SafeBottom - 8, share(310);  // rien à toucher sous l'échiquier
         board_.draw(app, !over_);
-        const SDL_Rect scene{SidePanel.x, 0, SidePanel.w, 300};
+        const SDL_Rect scene = sceneOf(300);
         const int lost = std::min(Lives, static_cast<int>(missed_.size()));
         const bool timed = Modes[mode_].seconds > 0;
         // Trois yeux : chaque erreur en ferme un.
         if (over_) stage(app, scene, record_broken_ ? t.accent : ink::Lilac, record_broken_ ? "court/joi" : "court/las", upper(tr(record_broken_ ? "Record !" : "Fini !")), record_broken_ ? Jaw::Grin : Jaw::Flat);
         else stage(app, scene, failedAt_ != 0 || (timed && left_ < 20000) ? ink::Red : ink::Pink, "court/trois-" + std::to_string(lost), timed ? clockText(left_) : std::to_string(solved_), failedAt_ != 0 ? Jaw::Pout : Jaw::Grin);
 
+        below(app, 300);
         const SDL_Color ink = panel(app, 300);
-        const int width = app.gfx.middle(std::to_string(solved_), PanelLeft, 364, 130, t.accent);
+        const bool packed = tight(300);
+        const int head = tall() ? 342 : 364;
+        const int width = app.gfx.middle(std::to_string(solved_), PanelLeft, head, tall() ? 90 : 130, t.accent);
         const int x = PanelLeft + width + 22, room = PanelRight - x;
-        app.gfx.middle(plural(static_cast<std::size_t>(solved_), "problème résolu", "problèmes résolus").substr(std::to_string(solved_).size() + 1), x, 348, 42, ink, Align::Left, Title, room);
-        app.gfx.middle(say("Votre record : {0}", {std::to_string(app.settings.rushBest[mode_])}), x, 386, 19, t.soft, Align::Left, Plain, room);
+        app.gfx.middle(plural(static_cast<std::size_t>(solved_), "problème résolu", "problèmes résolus").substr(std::to_string(solved_).size() + 1), x, head - (tall() ? 12 : 16), tall() ? 36 : 42, ink, Align::Left, Title, room);
+        app.gfx.middle(say("Votre record : {0}", {std::to_string(app.settings.rushBest[mode_])}), x, head + (tall() ? 20 : 22), 19, t.soft, Align::Left, Plain, room);
 
         // La série : une bouche par problème.
-        const int columns = 14, rows = over_ ? 1 : 2;
+        const int columns = 14, rows = over_ || packed ? 1 : 2, trail = tall() ? 386 : 436;
         const int first = std::max(0, (static_cast<int>(trail_.size()) - columns * rows + columns - 1) / columns * columns);
-        for (int i = first; i < static_cast<int>(trail_.size()); ++i) {
+        for (int i = first; i < static_cast<int>(trail_.size()) && !(packed && over_); ++i) {
             const int k = i - first;
-            result(app, {PanelLeft + k % columns * 36, 436 + k / columns * 36, 33, 30}, trail_[i] ? 1 : -1);
+            result(app, {PanelLeft + k % columns * 36, trail + k / columns * 36, 33, 30}, trail_[i] ? 1 : -1);
         }
         if (over_) {
             const std::pair<const char*, std::string> facts[2] = {
                 {"Difficulté atteinte", hardest_ == 0 ? "−" : std::to_string(hardest_)}, {"Ratés", std::to_string(missed_.size())}};
             for (int i = 0; i < 2; ++i) {
-                const SDL_Rect rect{PanelLeft + i * 256, 482, 248, 56};
+                const SDL_Rect rect{PanelLeft + i * (PanelWidth + 8) / 2, KeysTop - (tall() ? 138 : 150), (PanelWidth - 8) / 2, 56};
                 const SDL_Color word = tile(app, rect, t.raised);
                 app.gfx.middle(facts[i].first, rect.x + 14, rect.y + 28, 17, word, Align::Left, Plain, 140);
                 app.gfx.middle(facts[i].second, rect.x + rect.w - 14, rect.y + 28, 34, word, Align::Right, Title, 86);
             }
-            const SDL_Rect again{PanelLeft, 550, PanelWidth, 68};
+            const SDL_Rect again{PanelLeft, KeysTop - (tall() ? 74 : 82), PanelWidth, 68};
             const SDL_Color word = tile(app, again, t.accent);
             app.gfx.middle("Rejouer", again.x + 24, again.y + 34, 44, word);
             key(app, "A", again.x + again.w - 42, again.y + 34, 20, t.deep, t.onDeep);
@@ -102,17 +106,17 @@ public:
             const bool white = mySide() == Color::White;
             const std::string line = failedAt_ != 0 ? say("Il fallait jouer {0}", {app.san(record_.sans().empty() ? "" : record_.sans().back())})
                                                     : tr(white ? "Trait aux Blancs" : "Trait aux Noirs") + ", " + say("difficulté {0}", {std::to_string(puzzle_.rating)});
-            const SDL_Rect strip{PanelLeft, 516, PanelWidth, 44};
+            const SDL_Rect strip{PanelLeft, packed ? 424 : tall() ? 462 : 516, PanelWidth, 44};
             const SDL_Color word = tile(app, strip, failedAt_ != 0 ? ink::Red : t.raised);
             app.gfx.middle(line, strip.x + 16, strip.y + 22, 19, word, Align::Left, Bold, PanelWidth - 32);
-            app.gfx.paragraph("Trois yeux, trois chances : chaque erreur en ferme un.", PanelLeft, 574, PanelWidth, 18, t.soft, 50);
+            app.gfx.paragraph("Trois yeux, trois chances : chaque erreur en ferme un.", PanelLeft, strip.y + (tall() ? 52 : 58), PanelWidth, 18, t.soft, tall() ? KeysTop - strip.y - 56 : 50);
         }
         std::vector<Hint> commands;
         if (over_) {
             commands.push_back({Action::Confirm, "Rejouer"});
             if (!missed_.empty()) commands.push_back({Action::X, "Revoir les ratés"});
         }
-        commands.push_back({Action::Back, over_ ? "Retour" : "Arrêter"});
+        commands.push_back({Action::Back, over_ ? "Quitter" : "Arrêter"});
         keys(app, commands, over_);
     }
 
@@ -160,11 +164,12 @@ private:
             chess::makeMove(after, move, undo);
             if (!chess::isInCheck(after, after.sideToMove) || !chess::legalMoves(after).empty()) {
                 missed_.push_back(puzzle_);
+                app.revisions.puzzle(puzzle_.id, false, today(), todayText());
                 trail_.push_back(false);
                 board_.cancel();
                 advance(app);
                 failedAt_ = std::max<Uint32>(1, app.now());
-                app.audio.play("faux", 1, 1, 150);
+                app.audio.play("faux", 1, 1, 150), app.feel(App::Mood::Sorry, 150);
                 return;
             }
             puzzle_.moves.resize(record_.size());
@@ -173,7 +178,7 @@ private:
         advance(app);
         if (record_.size() < puzzle_.moves.size()) return;
         ++solved_;
-        app.audio.play("juste", 1, 1, 150);
+        app.audio.play("juste", 1, 1, 150), app.feel(App::Mood::Happy, 150);
         hardest_ = std::max(hardest_, puzzle_.rating);
         trail_.push_back(true);
     }
@@ -192,7 +197,7 @@ private:
     }
 
     void finished(App& app, const Input& input) {
-        if (input.action == Action::Back) return app.pop();
+        if (input.action == Action::Back) return app.leave("Quitter l'exercice ?");
         if (input.action == Action::X && !missed_.empty()) return app.push(makePuzzlesScreen(missed_));
         if (input.action == Action::Confirm || (input.tapped && app.hit(input.x, input.y) == AgainZone)) {
             return app.replace(std::make_unique<RushGameScreen>(mode_));
@@ -223,19 +228,23 @@ public:
 
     void draw(App& app) override {
         const Theme& t = app.theme();
-        header(app, "Contre la montre", "Des problèmes de plus en plus durs, à la suite");
+        if (tall()) title(app, "Contre la montre");
+        else header(app, "Contre la montre", "Des problèmes de plus en plus durs, à la suite");
         const std::string words[3] = {say("{0} min", {"3"}), say("{0} min", {"5"}), tr("Survie")};
         for (int i = 0; i < 3; ++i) {
-            const SDL_Rect rect{26 + i * 412, 96, 404, 330}, caption{rect.x, 426, 404, 146}, whole{rect.x, 96, 404, 476};
+            const int step = tall() ? std::min(270, (Content.h - 40) / 3) : 0;
+            const SDL_Rect rect = tall() ? SDL_Rect{16, Content.y + i * step, 250, step - 8} : SDL_Rect{26 + i * 412, 96, 404, 330};
+            const SDL_Rect caption = tall() ? SDL_Rect{266, rect.y, 278, rect.h} : SDL_Rect{rect.x, 426, 404, 146}, whole = tall() ? SDL_Rect{16, rect.y, 528, rect.h} : SDL_Rect{rect.x, 96, 404, 476};
             catTile(app, rect, i == 0 ? ink::Pink : i == 1 ? ink::Amber : ink::Cream, i == 2 ? "chat/trois" : i == 0 ? "chat/eff" : "chat/dou", upper(words[i]), Jaw::Grin, i == 0 ? "signe/eclairs" : "");
-            const SDL_Color ink = tile(app, caption, focus_.id == i ? t.accent : t.deep);
-            app.gfx.paragraph(Modes[i].detail, caption.x + 22, caption.y + 14, 360, 18, ink, 72);
-            app.gfx.middle("Record", caption.x + 22, caption.y + 116, 19, ink, Align::Left, Plain, 200);
-            app.gfx.middle(std::to_string(app.settings.rushBest[i]), caption.x + 382, caption.y + 114, 46, ink, Align::Right, Title, 140);
+            const SDL_Color ink = pick(app, caption, focus_.id == i, t.deep);
+            app.gfx.paragraph(Modes[i].detail, caption.x + 22, caption.y + (tall() ? 22 : 14), caption.w - 44, tall() ? 20 : 18, ink, caption.h - 74);
+            app.gfx.middle("Record", caption.x + 22, caption.y + caption.h - 30, 19, ink, Align::Left, Plain, 200);
+            app.gfx.middle(std::to_string(app.settings.rushBest[i]), caption.x + caption.w - 22, caption.y + caption.h - 32, 46, ink, Align::Right, Title, 140);
             if (focus_.id == i) frame(app, whole);
             app.zone(whole, i);
         }
-        note(app, "Votre niveau tactique ne change pas dans ce mode.", 26, 612, 1228);
+        if (tall()) app.gfx.paragraph("Votre niveau tactique ne change pas dans ce mode.", 16, Content.y + std::min(270, (Content.h - 40) / 3) * 3 + 6, 528, 19, t.onBack);
+        else note(app, "Votre niveau tactique ne change pas dans ce mode.", 26, 612, 1228);
         footer(app, {{Action::Confirm, "Commencer"}, {Action::Back, "Retour"}});
     }
 

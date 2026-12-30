@@ -1,6 +1,7 @@
 #include "review.hpp"
 #include "lang.hpp"
 
+#include "motifs.hpp"
 #include "openings.hpp"
 #include "strong_engine.hpp"
 
@@ -58,17 +59,6 @@ int phaseOf(const Position& position, std::size_t ply) {
     }
     if (officers <= 6) return 2;
     return ply < 20 && officers >= 12 ? 0 : 1;
-}
-
-const char* withArticle(PieceType type) {
-    switch (type) {
-        case PieceType::Pawn: return "un pion";
-        case PieceType::Knight: return "un cavalier";
-        case PieceType::Bishop: return "un fou";
-        case PieceType::Rook: return "une tour";
-        case PieceType::Queen: return "la dame";
-        default: return "une pièce";
-    }
 }
 
 double mean(const std::vector<double>& values) {
@@ -172,6 +162,33 @@ bool GameReview::ready() {
 
 namespace {
 
+std::vector<Move> lineOf(const Evaluation& evaluation) {
+    if (!evaluation.lines.empty() && !evaluation.lines[0].line.empty()) return evaluation.lines[0].line;
+    return evaluation.best ? std::vector<Move>{*evaluation.best} : std::vector<Move>{};
+}
+
+std::string shown(const Position& position, const Move& move) {
+    const std::string san = chess::toSan(position, move);
+    return plainLetters ? san : localSan(san);
+}
+
+// Ce que le meilleur coup gagnait, et que l'on n'a pas pris.
+std::string missed(const Position& before, const Move& best, const std::vector<Move>& line) {
+    if (chess::isCapture(before, best) && chess::exchangeValue(before, best) >= 180) {
+        const PieceType target = before.squares[best.to].type;
+        return say("On pouvait gagner {0} en {1}.", {withArticle(target == PieceType::Empty ? PieceType::Pawn : target), chess::squareName(best.to)});
+    }
+    const Haul haul = haulOf(before, line, before.sideToMove);
+    return haul.gain >= 90 ? say("Avec {0}, on gagnait {1}.", {haul.moves, haul.what}) : std::string{};
+}
+
+std::string chances(int had, int mover) {
+    return say("Les chances de gain passent de {0} à {1}.", {percent(static_cast<int>(std::lround(winChance(had)))), percent(static_cast<int>(std::lround(winChance(mover))))});
+}
+
+// Aucun motif précis : ce que devient la position.
+const char* keeps(int mover) { return mover >= 150 ? "Garde l'avantage." : mover > -100 ? "Garde une position équilibrée." : mover > -220 ? "Reste un peu en retrait, sans rien perdre." : "Résiste au mieux dans une position difficile."; }
+
 std::string comment(const GameRecord& record, const Verdict& verdict, const std::string& opening, std::size_t index) {
     const ReviewedMove& move = verdict.moves[index];
     const Position& before = record.at(index);
@@ -179,54 +196,64 @@ std::string comment(const GameRecord& record, const Verdict& verdict, const std:
     const Move& played = record.moves()[index];
     const int sign = signOf(before.sideToMove);
     const int mover = sign * move.after, had = sign * move.before;
+    const std::vector<Move> replies = lineOf(verdict.evaluations[index + 1]);
     if (record.sans()[index].back() == '#') return "Échec et mat !";
+    const bool taking = index > 0 && chess::isCapture(record.at(index - 1), record.moves()[index - 1]);
+    const auto why = [&](std::size_t most) { return purpose(before, played, taking ? std::optional(record.moves()[index - 1]) : std::nullopt, most); };
     switch (move.quality) {
-        case Quality::Theory:
-            return opening.empty() ? "Coup connu des livres d'ouvertures." : say("{0}.", {opening});
-        case Quality::Forced: return "Il n'y avait pas d'autre choix.";
+        case Quality::Theory: return sentences({opening.empty() ? tr("Coup connu des livres d'ouvertures.") : say("{0}.", {opening}), why(opening.empty() || opening.size() > 30 ? 1 : 2)});
+        case Quality::Forced: return sentences({"Il n'y avait pas d'autre choix.", why(1)});
         case Quality::Brilliant: {
-            Move taking;
-            bestCapture(after, &taking, true);
-            const std::string piece = taking.to >= 0 ? withArticle(after.squares[taking.to].type) : "du matériel";
-            return say("Offre {0}, et la position le justifie.", {piece});
+            Move capture;
+            bestCapture(after, &capture, true);
+            const std::string piece = capture.to >= 0 ? withArticle(after.squares[capture.to].type) : "du matériel";
+            const std::string then = chess::isMate(mover) && mover > 0 ? say("Le mat est en vue, en {0}.", {std::to_string(chess::mateIn(mover))}) : why(1);
+            return sentences({say("Offre {0}, et la position le justifie.", {piece}), then});
         }
-        case Quality::Great:
-            return had > 150 ? "Le seul coup qui garde tout l'avantage." : "Le seul coup qui tient vraiment la position.";
+        case Quality::Great: return sentences({had > 150 ? "Le seul coup qui garde tout l'avantage." : "Le seul coup qui tient vraiment la position.", why(1)});
         case Quality::Best:
         case Quality::Excellent:
-        case Quality::Good:
-            if (chess::isMate(mover) && mover > 0) return say("Le mat est en vue, en {0}.", {std::to_string(chess::mateIn(mover))});
-            if (const int gain = chess::isCapture(before, played) ? chess::exchangeValue(before, played) : 0; gain >= 280) {
-                return say("Gagne {0}.", {withArticle(before.squares[played.to].type)});
-            }
-            return move.quality == Quality::Good ? "Solide, même s'il existait un peu mieux." : "Rien à redire.";
+        case Quality::Good: {
+            if (chess::isMate(mover) && mover > 0) return sentences({say("Le mat est en vue, en {0}.", {std::to_string(chess::mateIn(mover))}), why(1)});
+            if (chess::isMate(mover)) return sentences({say("Permet un mat en {0}.", {std::to_string(-chess::mateIn(mover))}), why(1)});
+            const std::string reason = why(2);
+            return reason.empty() ? tr(keeps(mover)) : reason;
+        }
         default: break;
     }
-    // Erreurs : dire ce qui a été manqué, sinon ce que la réponse adverse gagne.
+    // Erreurs : dire ce que la réponse adverse gagne, ce qui a été manqué, et ce que la position y perd.
     if (chess::isMate(had) && had > 0 && !(chess::isMate(mover) && mover > 0)) {
-        return say("Un mat en {0} était possible.", {std::to_string(chess::mateIn(had))});
+        return sentences({say("Un mat en {0} était possible.", {std::to_string(chess::mateIn(had))}), move.best ? say("Il commençait par {0}.", {shown(before, *move.best)}) : std::string{}});
     }
     if (chess::isMate(mover) && mover < 0) {
-        return say("Permet un mat en {0}.", {std::to_string(-chess::mateIn(mover))});
+        return sentences({say("Permet un mat en {0}.", {std::to_string(-chess::mateIn(mover))}), replies.empty() ? std::string{} : say("L'adversaire commence par {0}.", {shown(after, replies[0])})});
     }
-    const std::optional<Move>& reply = verdict.evaluations[index + 1].best;
-    const int paid = reply && reply->to == played.to ? chess::pieceValue(before.squares[played.to].type) : 0;  // simple échange
-    if (reply && chess::isCapture(after, *reply) && chess::exchangeValue(after, *reply) - paid >= 180) {
-        const PieceType lost = after.squares[reply->to].type;
-        return say("Laisse {0} en prise en {1}.", {withArticle(lost == PieceType::Empty ? PieceType::Pawn : lost), chess::squareName(reply->to)});
-    }
-    if (move.best && chess::isCapture(before, *move.best) && chess::exchangeValue(before, *move.best) >= 180) {
-        const PieceType target = before.squares[move.best->to].type;
-        return say("On pouvait gagner {0} en {1}.", {withArticle(target == PieceType::Empty ? PieceType::Pawn : target), chess::squareName(move.best->to)});
-    }
-    if (had > 150 && mover < 80) return "L'avantage s'envole.";
-    if (had > -80 && mover < -150) return "L'adversaire prend l'avantage.";
-    return move.quality == Quality::Inaccuracy ? "La position devient un peu plus difficile." : "La position se dégrade nettement.";
+    const std::string cost = harm(before, played, replies);
+    const std::string chance = move.best ? missed(before, *move.best, lineOf(verdict.evaluations[index])) : std::string{};
+    if (move.quality == Quality::Miss && !chance.empty()) return sentences({chance, chances(had, mover)});
+    if (!cost.empty()) return sentences({cost, chances(had, mover)});
+    return sentences({chance.empty() ? why(1) : chance, chances(had, mover)});
 }
 
 }  // namespace
 
-Verdict judge(const GameRecord& record, const OpeningBook& book, std::vector<Evaluation> evaluations) {
+Refutation refute(const Position& before, const Move& played, const Evaluation& evaluation) {
+    Position after = before;
+    chess::Undo undo;
+    chess::makeMove(after, played, undo);
+    const int mine = signOf(before.sideToMove) * evaluation.score;
+    if (chess::legalMoves(after).empty()) return {{}, chess::isInCheck(after, after.sideToMove) ? "Échec et mat !" : "C'est pat : la partie serait nulle."};
+    if (chess::isMate(mine) && mine < 0) return {evaluation.best, say("Permet un mat en {0}.", {std::to_string(-chess::mateIn(mine))})};
+    // Une perte se montre, même si la position reste bonne ; un simple échange de menaces, seulement si elle devient mauvaise.
+    const std::vector<Move> line = lineOf(evaluation);
+    const std::string cost = harm(before, played, line, false);
+    if (!cost.empty() && (mine <= -150 || haulOf(after, line, after.sideToMove).gain >= 180)) return {evaluation.best, cost};
+    if (mine <= -150) return {evaluation.best, "L'adversaire prend l'avantage."};
+    if (mine >= 150) return {{}, "Ce coup est bon, mais il y a encore mieux."};
+    return {{}, "Ce coup ne perd rien, mais laisse passer l'occasion."};
+}
+
+Verdict judge(const GameRecord& record, const OpeningBook& book, std::vector<Evaluation> evaluations, const Verdict* earlier) {
     Verdict verdict;
     if (evaluations.empty()) return verdict;
     verdict.evaluations = std::move(evaluations);
@@ -304,7 +331,17 @@ Verdict judge(const GameRecord& record, const OpeningBook& book, std::vector<Eva
         ++side.count[static_cast<int>(move.quality)];
         all[static_cast<int>(color)].push_back(move.accuracy);
         phases[static_cast<int>(color)][phaseOf(position, i)].push_back(move.accuracy);
+        const ReviewedMove* old = earlier != nullptr && i < earlier->moves.size() ? &earlier->moves[i] : nullptr;
+        if (old != nullptr && old->quality == move.quality && old->before == move.before && old->after == move.after && old->best == move.best) {
+            move.comment = old->comment, move.better = old->better;
+            continue;
+        }
         move.comment = comment(record, verdict, openings[i], i);
+        if (move.best && !best && !theory[i] && choices > 1 && move.quality != Quality::Best) {
+            const bool taking = i > 0 && chess::isCapture(record.at(i - 1), record.moves()[i - 1]);
+            move.better = purpose(position, *move.best, taking ? std::optional(record.moves()[i - 1]) : std::nullopt, 1);
+            if (move.comment.find(move.better) != std::string::npos) move.better.clear();  // la même raison ne se dit pas deux fois
+        }
     }
     for (int c = 0; c < 2; ++c) {
         verdict.sides[c].accuracy = std::max(0.0, mean(all[c]));

@@ -16,9 +16,9 @@ constexpr int Rate = 48000;
 constexpr const char* MusicFile = "valse";
 constexpr std::size_t MusicFrames = 2356363;  // 72 temps à 88 par minute : la boucle exacte, sans le bourrage du fichier
 
-// Les fichiers sont enregistrés 2,5 fois plus fort que prévu : le cran 3 les remet à leur niveau, 4 et 5 montent au-delà.
-constexpr float EffectGains[VolumeSteps + 1] = {0, 0.1F, 0.2F, 0.4F, 0.7F, 1.2F};
-constexpr float MusicGains[VolumeSteps + 1] = {0, 0.04F, 0.08F, 0.15F, 0.27F, 0.45F};
+// Les fichiers sont enregistrés 2,5 fois plus fort que prévu : le cran 6 les remet à leur niveau, 7 à 10 montent au-delà.
+constexpr float EffectGains[VolumeSteps + 1] = {0, 0.05F, 0.1F, 0.14F, 0.2F, 0.28F, 0.4F, 0.53F, 0.7F, 0.92F, 1.2F};
+constexpr float MusicGains[VolumeSteps + 1] = {0, 0.02F, 0.04F, 0.057F, 0.08F, 0.11F, 0.15F, 0.2F, 0.27F, 0.35F, 0.45F};
 
 // Les huit sons qu'un skin peut remplacer, et ce qu'ils remplacent ici.
 struct Replaced { const char* file; std::vector<const char*> names; };
@@ -101,6 +101,15 @@ std::string familyOf(std::string name) {
     if (end > 0 && name[end - 1] != '-') name.resize(end);
     return name;
 }
+
+// Les bruits qui ne se superposent jamais : deux voix, deux entrées de menu, deux passages. Les autres, chacun avec lui-même.
+std::string groupOf(const std::string& name) {
+    for (const char* group : {"v-", "entree-", "passage-", "miaou"}) if (name.rfind(group, 0) == 0) return group;
+    return name;
+}
+
+// Ceux-là se suivent exprès : les étoiles d'un niveau, les dents d'une analyse, les souris croquées.
+bool inSeries(const std::string& name) { return name == "etoile" || name == "dent" || name == "croque"; }
 
 struct Lock {
     explicit Lock(SDL_AudioDeviceID device) : device_(device) { SDL_LockAudioDevice(device_); }
@@ -192,10 +201,19 @@ bool AudioPlayer::play(const std::string& name, float gain, float rate, int dela
         return false;
     }
     if (!available()) return false;
-    // Deux fois le même son dans la même image n'en font qu'un.
-    const Uint32 at = SDL_GetTicks() + static_cast<Uint32>(delay);
-    if (bank->second.at != 0 && std::abs(static_cast<Sint32>(at - bank->second.at)) < 40) return false;
-    bank->second.at = std::max<Uint32>(1, at);
+    // Des appuis en rafale : un seul son à la fois, sans se bousculer, et plus bas à chaque répétition.
+    const std::string group = groupOf(name);
+    const bool series = inSeries(name);
+    Repeat& repeat = repeats_[group];
+    const Uint32 now = SDL_GetTicks(), at = now + static_cast<Uint32>(delay);
+    const Sint32 gap = repeat.at == 0 ? INT_MAX : static_cast<Sint32>(at - repeat.at);
+    const bool pending = repeat.at != 0 && static_cast<Sint32>(repeat.at - now) > 0;  // le précédent ne s'est pas encore fait entendre
+    if (std::abs(gap) < (series || pending ? 40 : 90) && !(pending && group != name)) return false;
+    if (!series && !pending) {
+        repeat.count = gap < 700 ? std::min(repeat.count + 1, 4) : 0;
+    }
+    if (!series) gain *= 1 - 0.16F * repeat.count;
+    repeat.at = std::max<Uint32>(1, at);
 
     std::shared_ptr<Samples> samples;
     const auto custom = custom_.find(name);
@@ -215,6 +233,13 @@ bool AudioPlayer::play(const std::string& name, float gain, float rate, int dela
     voice.delay = delay * (Rate / 1000);
     const Lock lock(device_);
     if (voice.samples->empty()) return false;
+    if (!series) {
+        for (Voice& other : voices_) {
+            if (groupOf(other.name) != group) continue;
+            if (other.delay > 0) other.fade = 0;
+            else other.fadeStep = std::max(other.fadeStep, 1.0F / (0.045F * Rate));
+        }
+    }
     if (voices_.size() >= 24) voices_.erase(voices_.begin());
     voices_.push_back(std::move(voice));
     return true;
@@ -234,6 +259,12 @@ void AudioPlayer::skipWaiting() {
     if (!available()) return;
     const Lock lock(device_);
     for (Voice& voice : voices_) if (voice.delay > 0) voice.fade = 0;
+}
+
+std::size_t AudioPlayer::sounding() const {
+    if (!available()) return 0;
+    const Lock lock(device_);
+    return static_cast<std::size_t>(std::count_if(voices_.begin(), voices_.end(), [](const Voice& voice) { return voice.fade > 0 && voice.fadeStep == 0; }));
 }
 
 void AudioPlayer::music(bool wanted) {

@@ -40,6 +40,23 @@ private:
     std::atomic<bool> stop_{false}, done_{false};
 };
 
+// Vérifie un seul coup, sans bloquer l'affichage : est-il mauvais, et pourquoi ?
+class MoveCheck {
+public:
+    ~MoveCheck() { cancel(); }
+
+    // before : évaluation de la position avant le coup ; compare : la calculer si elle manque, pour connaître la perte.
+    void ask(const chess::Position& position, const chess::Move& move, bool compare = false, std::optional<int> before = std::nullopt);
+    bool busy() const { return worker_.joinable(); }
+    std::optional<Refutation> take();  // une fois, quand la réponse est là
+    void cancel();
+
+private:
+    Refutation result_;
+    std::thread worker_;
+    std::atomic<bool> stop_{false}, done_{false};
+};
+
 // Même position, l'autre camp au trait.
 chess::Position passed(const chess::Position& position);
 // Cases des pièces que by peut prendre en gagnant du matériel.

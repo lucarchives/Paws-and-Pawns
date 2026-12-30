@@ -19,6 +19,7 @@ struct Drawing {
         float width = 0;
         bool round = false;
         Outline outline;
+        std::vector<std::vector<int>> knots;  // où finit chaque commande, dans les points de outline
     };
     float x = 0, y = 0, w = 0, h = 0;
     std::string rest;

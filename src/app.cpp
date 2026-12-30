@@ -6,16 +6,27 @@
 #include <algorithm>
 #include <cmath>
 #include <climits>
+#include <set>
 
 #ifdef PAWS_SWITCH
 #include <switch.h>
 #endif
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+
+#include <cstdlib>
+#endif
+
+namespace { constexpr Uint32 WakeMs = 1120; }  // le temps d'ouvrir les yeux et de sourire
 
 bool App::initialize(const AppPaths& paths, bool hidden, bool network, std::string& error) {
     settings.load(paths.data);
     saved.load(paths.data);
     history.load(paths.data);
     revisions.load(paths.data);
+    daily.load(paths.data);
+    skills.load(paths.data);
+    achievements.load(paths.data);
     assets_ = paths.assets;
     if (!gfx.initialize(paths.assets, hidden, error)) return false;
     applyLanguage();
@@ -30,6 +41,7 @@ bool App::initialize(const AppPaths& paths, bool hidden, bool network, std::stri
     else if (!skinWarning.empty()) toast(skinWarning);
     if (!audio.initialize(paths.assets, warning)) toast("Son indisponible");
     audio.setVolumes(settings.effects, settings.music);
+    motion.still = !settings.animations;
     applySkin();
     lichess = std::make_unique<lichess::LichessClient>(paths.data + "/lichess_token.txt");
     if (network) {
@@ -37,7 +49,8 @@ bool App::initialize(const AppPaths& paths, bool hidden, bool network, std::stri
     }
     updater.initialize(paths.program, network);
     screens_.push_back(makeHomeScreen());
-    transitionAt_ = openedAt_ = SDL_GetTicks();
+    if (!settings.tutorialSeen) screens_.push_back(makeTutorialScreen());
+    openedAt_ = SDL_GetTicks();
     audio.play("signature");
     return true;
 }
@@ -60,9 +73,52 @@ void App::applyLanguage() {
 }
 
 void App::applyTheme() {
+    const Theme* before = &gfx.theme();
     for (const Theme& theme : themes()) {
         if (settings.theme == theme.key) gfx.setTheme(theme);
     }
+    if (now_ > 0 && !motion.still && before != &gfx.theme()) coat_ = before, coatAt_ = now_;
+}
+
+SDL_FPoint App::gesture() {
+    if (motion.still) return {0, 0};
+    const float pi = 3.14159265F, u = static_cast<Sint32>(now_ - moodAt_) / 1000.0F, seconds = now_ / 1000.0F;
+    const float musing = motion.glide("pense", now_ - thoughtAt_ < 100 ? 1.0F : 0.0F, 260);
+    SDL_FPoint move{musing * 5 * std::sin(seconds * 1.9F), musing * 0.012F * (1 - std::cos(seconds * 3.8F))};
+    const auto ramp = [u](float from, float to) { const float k = std::clamp((u - from) / (to - from), 0.0F, 1.0F); return k * k * (3 - 2 * k); };
+    if (u < 0) return move;
+    switch (mood_) {
+        case Mood::Startled: move.y += 0.075F * std::sin(pi * std::min(1.0F, u / 0.3F)); break;
+        case Mood::Laughing: move.y += u < 1.1F ? 0.045F * std::fabs(std::sin(u * pi * 5)) * (1 - u / 1.1F) : 0; break;
+        case Mood::Sorry: move.y -= 0.07F * ramp(0, 0.35F) * (1 - ramp(1.3F, 1.8F)); break;
+        case Mood::Happy: move.y += u < 0.7F ? (u < 0.35F ? 0.065F : 0.035F) * std::fabs(std::sin(pi * u / 0.35F)) : 0; break;
+        default: break;
+    }
+    return move;
+}
+
+bool App::eyesShut() const { return lively && !motion.still && (asleep() || now_ % 4300 < 130 || (now_ + 1900) % 9700 < 110); }
+
+void App::drawFace(float eyes, float smile) {
+    const float x = ScreenWidth / 2.0F, y = ScreenHeight / 2.0F, k = tall() ? 0.7F : 1.0F;
+    gfx.fill({0, 0, ScreenWidth, ScreenHeight}, ink::Night);
+    for (const int side : {-1, 1}) {
+        if (eyes <= 0.02F) break;
+        const SDL_FPoint eye{x + side * 170 * k, y - 120 * k};
+        const Gfx::Squashed lids(gfx, eye, 1, eyes);
+        const auto disc = [&](float cx, float cy, float radius, SDL_Color color) {
+            std::vector<SDL_FPoint> points;
+            for (int i = 0; i < 40; ++i) points.push_back({cx + radius * std::cos(i * 0.15707963F), eye.y + (cy + radius * std::sin(i * 0.15707963F) - eye.y) * eyes});
+            gfx.polygon(points, color);
+        };
+        disc(eye.x, eye.y, 86 * k, theme().accent);
+        disc(eye.x, eye.y + 14 * k, 36 * k, ink::Night);
+    }
+    if (smile <= 0.02F) return;
+    const SDL_FRect mouth{x - 350 * k, y + 20 * k, 700 * k, 230 * k};
+    const Gfx::Squashed grin(gfx, {x, mouth.y + mouth.h * 0.4F}, smile, smile);
+    gfx.mouth(mouth, Jaw::Grin, ink::Red, 0.2F);
+    for (int i = 0; i < 8; ++i) gfx.tooth(mouth, Jaw::Grin, 0.2F, 0.08F + i * 0.105F + 0.004F, 0.08F + (i + 1) * 0.105F - 0.004F, 12 * k, ink::Cream);
 }
 
 void App::applySkin() {
@@ -85,7 +141,7 @@ void App::run() {
     }
     if (restart || !leaving_) return;
     // Il salue pendant que l'écran s'éteint.
-    constexpr Uint32 Closing = 800;
+    constexpr Uint32 Closing = 800;  // tout s'efface, et le sourire reste en dernier
     audio.skipWaiting();
     audio.music(false);
     audio.play("aurevoir");
@@ -94,7 +150,8 @@ void App::run() {
     for (Uint32 age = 0; age < Closing; age = SDL_GetTicks() - start) {
         gfx.begin();
         if (Screen* screen = top()) screen->draw(*this);
-        gfx.fill({0, 0, ScreenWidth, ScreenHeight}, withAlpha(ink::Night, static_cast<Uint8>(std::min(255U, age * 320 / Closing))));
+        if (age < 260 || motion.still) gfx.fill({0, 0, ScreenWidth, ScreenHeight}, withAlpha(ink::Night, static_cast<Uint8>(std::min(255U, age * 255 / 260))));
+        else drawFace(1 - Motion::ease((age - 260) / 180.0F), age < 620 ? 1 : 1 - Motion::ease((age - 620) / 170.0F));
         gfx.present();
         SDL_Delay(8);
     }
@@ -106,15 +163,36 @@ void App::toggled(bool on) {
 }
 
 bool App::frame(const Input& raw) {
-    now_ = SDL_GetTicks();
+    now_ = step > 0 ? now_ + step : SDL_GetTicks();
+    plainLetters = !settings.localNotation;
+    const bool acted = raw.action != Action::None || raw.pressed || raw.tapped;
+    motion.tick(now_, acted);
+    if (touchedAt_ == 0) touchedAt_ = now_;
+    if (acted) {
+        if (asleep()) feel(Mood::Startled);
+        touchedAt_ = now_;
+        if (now_ - openedAt_ < WakeMs) openedAt_ = now_ - WakeMs;  // qui va vite n'attend pas
+    }
+    if (passage.running() && (raw.action != Action::None || raw.pressed)) {  // qui va vite n'attend pas
+        passage.stop();
+        audio.stop("passage-");
+    }
     if (raw.quit) running_ = false;
+    if (gfx.fit()) {  // la page a changé de forme : le téléphone a tourné
+        arrange();
+        zones_.clear();
+        motion.clear();
+        passage.stop();
+    }
     http.update();
     updater.update();
     if (lichess) {
         lichess->update();
         online.process(*this);
     }
-    if (dialog_) {
+    if (stray(raw)) {
+        // Rien : ce qui est sous le doigt vient d'apparaître.
+    } else if (dialog_) {
         updateDialog(raw);
     } else if (Screen* screen = top()) {
         Input input = raw;
@@ -123,6 +201,7 @@ bool App::frame(const Input& raw) {
             if (id != INT_MIN && id < 0) {
                 input.action = static_cast<Action>(-id);
                 input.player = 0;
+                input.direct = true;
                 input.tapped = false;
             }
         }
@@ -133,37 +212,156 @@ bool App::frame(const Input& raw) {
     if (screens_.empty()) running_ = false;
     if (!running_) return false;
 
+    // Pendant un passage, la page se dessine à part ; c'est lui qui la montre.
+    const bool passing = passage.running() && gfx.paper(1);
+    const bool opening = !passing && !motion.still && now_ - openedAt_ < WakeMs && gfx.paper(1);
+    const float dyed = coat_ == nullptr || passing ? 1 : (now_ - coatAt_) / 420.0F;
+    if (dyed >= 1) coat_ = nullptr;
+    if (coat_ != nullptr && !opening && gfx.paper(1)) {  // la page dans la robe d'avant, puis la même dans la nouvelle
+        const Theme& worn = theme();
+        gfx.setCoat(*coat_);
+        gfx.begin();
+        paint();
+        gfx.setCoat(worn);
+        gfx.paper(0);
+    }
     gfx.begin();
     zones_.clear();
-    top()->draw(*this);
+    pose = {};
+    moving.rect = {};
+    paint();
+    if (moving.rect.w > 0) {
+        gfx.clip(&moving.clip);
+        outline(*this, moving.rect);
+        gfx.clip(nullptr);
+    }
+    if (passing) {
+        motion.settle();
+        passage.arrived(*this);
+        gfx.screen();
+        gfx.begin();
+        passage.draw(*this, step > 0 ? now_ : SDL_GetTicks());
+    }
+    if (opening) {  // deux yeux s'ouvrent dans le noir, puis un sourire, et la page derrière lui
+        const float u = (now_ - openedAt_) / 1000.0F;
+        gfx.screen();
+        gfx.surround(ink::Night);
+        gfx.begin();
+        drawFace(Motion::ease((u - 0.12F) / 0.26F), Motion::ease((u - 0.36F) / 0.26F));
+        if (u > 0.78F) gfx.lens(1, Motion::ease((u - 0.78F) / 0.34F));
+    } else if (coat_ != nullptr) {  // la nouvelle couleur part de la bouche du chat
+        const SDL_FRect whole{0, 0, static_cast<float>(ScreenWidth), static_cast<float>(ScreenHeight)};
+        const SDL_FPoint from = pose.mouth.w > 0 ? SDL_FPoint{pose.mouth.x + pose.mouth.w / 2, pose.mouth.y} : SDL_FPoint{whole.w / 2, whole.h / 2};
+        gfx.screen();
+        gfx.begin();
+        gfx.scrap(1, whole, whole);
+        gfx.scoop(0, from, from, std::max(2.0F, dyed * dyed * std::hypot(whole.w, whole.h)), 1);
+    }
     // La valse suit les quatre notes de l'ouverture.
     audio.music(!top()->quiet && now_ - openedAt_ > 1150);
     if (dialog_) {
         zones_.clear();
-        drawDialog();
+        if (asked_ != dialog_.get()) askedAt_ = now_;
+        const float open = motion.still ? 1 : (now_ - askedAt_) / 170.0F;
+        if (open < 1 && gfx.paper(1)) {  // la question s'ouvre comme une bouche
+            gfx.begin();
+            drawDialog();
+            gfx.screen();
+            gfx.lens(1, Motion::ease(open));
+        } else {
+            drawDialog();
+        }
+    } else if (!passing && now_ - answeredAt_ < 130) {
+        gfx.lens(1, 1 - Motion::ease((now_ - answeredAt_) / 130.0F));
     }
-    if (static_cast<Sint32>(toastUntil_ - now_) > 0) {
-        const float left = (toastUntil_ - now_) / 250.0F;
-        const Uint8 alpha = static_cast<Uint8>(255 * std::min(1.0F, left));
-        const int width = std::min(1100, gfx.textWidth(toast_, 20, Bold) + 56);
-        const SDL_Rect box{(ScreenWidth - width) / 2, 24, width, 54};
-        gfx.fill({box.x - 4, box.y - 4, box.w + 8, box.h + 8}, withAlpha(theme().deep, alpha));
-        gfx.round(box, 0, withAlpha(theme().accent, alpha));
-        gfx.middle(toast_, ScreenWidth / 2, box.y + 27, 20, withAlpha(theme().onAccent, alpha), Align::Center, Bold, width - 40);
+    asked_ = dialog_.get();
+    const bool home = screens_.size() == 1;
+    if (now_ - achievementsAt_ >= 1000) {
+        achievementsAt_ = now_;
+        achievements.watch(*this);
+        if (home && !toasting() && !dialog_) {
+            gatherNews(*this);
+            if (!news.empty()) {
+                toast(news.front().text);
+                if (news.front().success >= 0 || news.front().skill >= 0) audio.play("etoile", 1, 1.26F);
+                news.erase(news.begin());
+            }
+        }
     }
-    const Uint32 age = now_ - transitionAt_;
-    if (age < 180) {
-        gfx.fill({0, 0, ScreenWidth, ScreenHeight},
-                 withAlpha(theme().back, static_cast<Uint8>(255 - age * 255 / 180)));
+    if (toasting() && passing) {  // elle attend que le chat soit passé
+        slideAt_ = now_;
+        if (static_cast<Sint32>(toastUntil_ - now_) < 2000) toastUntil_ = now_ + 2000;
+    } else if (toasting()) {
+        drawToast(home);
     }
     gfx.present();
     return true;
 }
 
+void App::paint() {
+    // Au menu d'un téléphone, le chat fait de la place à la notification.
+    const bool above = tall() && screens_.size() == 1;
+    SafeTop = Notch + (above ? static_cast<int>(std::lround(NoticeHeight * noticeOpen())) : 0);
+    noticeSpot = {};
+    arrange();
+    lower(0);
+    top()->draw(*this);
+    lower(0);
+}
+
+float App::noticeOpen() const {
+    if (!toasting() || passage.running()) return 0;
+    if (motion.still) return 1;
+    const float since = std::max(0, static_cast<Sint32>(now_ - slideAt_)) / 220.0F, left = static_cast<Sint32>(toastUntil_ - now_) / 200.0F;
+    return Motion::ease(std::min(1.0F, since)) * std::min(1.0F, left);
+}
+
+// Au menu principal, une nouvelle s'ouvre en haut, sans toucher le chat. Ailleurs, une réponse prend un instant la place des touches.
+void App::drawToast(bool home) {
+    const float open = noticeOpen();
+    if (open <= 0) return;
+    const Theme& t = theme();
+    const auto words = [&](const SDL_Rect& rect, SDL_Color ink) {
+        const int room = rect.w - 40;
+        if (gfx.textWidth(toast_, 21, Bold) <= room) return void(gfx.middle(toast_, rect.x + rect.w / 2, rect.y + rect.h / 2, 21, ink, Align::Center, Bold));
+        const int height = gfx.paragraphHeight(toast_, room, 18);
+        gfx.paragraph(toast_, rect.x + 20, rect.y + (rect.h - height) / 2, room, 18, ink, 0, Align::Center, Bold);
+    };
+    if (home && tall()) {  // toute la largeur, depuis le haut de l'écran
+        const int height = Notch + NoticeHeight, y = static_cast<int>(std::lround(height * (open - 1)));
+        gfx.fill({0, y, ScreenWidth, height}, t.accent);
+        gfx.fill({0, y + height - 4, ScreenWidth, 4}, t.deep);
+        return words({0, y + Notch, ScreenWidth, NoticeHeight - 4}, t.onAccent);
+    }
+    if (home) {  // à gauche, entre les oreilles du chat
+        const int width = std::min(500, gfx.textWidth(toast_, 21, Bold) + 56);
+        const SDL_Rect box{432 - width / 2, 24 - static_cast<int>(std::lround(84 * (1 - open))), width, 54};
+        gfx.fill({box.x - 4, box.y - 4, box.w + 8, box.h + 8}, t.deep);
+        gfx.fill(box, t.accent);
+        return words(box, t.onAccent);
+    }
+    const bool board = noticeSpot.w > 0 && noticeSpot.x == SidePanel.x;
+    SDL_Rect whole = noticeSpot;
+    if (whole.w == 0 || dialog_) whole = tall() ? SDL_Rect{0, place.keys, ScreenWidth, ScreenHeight - place.keys} : SDL_Rect{26, 658, 1228, 54};
+    const int height = static_cast<int>(std::lround(whole.h * open));
+    const Gfx::Clipped clipped(gfx, {whole.x, whole.y + whole.h - height, whole.w, height});
+    gfx.fill(whole, board ? t.accent : t.deep);
+    words({whole.x, whole.y, whole.w, std::min(whole.h, 84)}, board ? t.onAccent : t.accent);
+}
+
+void App::announce(News one) {
+    if (std::any_of(news.begin(), news.end(), [&](const News& other) { return other.text == one.text; })) return;
+    news.push_back(std::move(one));
+    if (news.size() > 4) news.erase(news.begin());
+}
+
 void App::push(std::unique_ptr<Screen> screen) {
     audio.play("valide");
     auto shared = std::make_shared<std::unique_ptr<Screen>>(std::move(screen));
-    pending_.push_back([this, shared] { screens_.push_back(std::move(*shared)); });
+    pending_.push_back([this, shared] {
+        screens_.push_back(std::move(*shared));
+        backwards_ = false;
+    });
 }
 
 void App::pop() {
@@ -171,16 +369,52 @@ void App::pop() {
     audio.play("retour");
     pending_.push_back([this] {
         if (!screens_.empty()) screens_.pop_back();
+        backwards_ = true;
         if (Screen* screen = top()) screen->resumed(*this);
     });
 }
 
-void App::replace(std::unique_ptr<Screen> screen) {
-    audio.play("valide");
+void App::home() {
+    audio.stop("valide");
+    audio.play("retour");
+    pending_.push_back([this] {
+        while (screens_.size() > 1) screens_.pop_back();
+        backwards_ = true;
+        if (Screen* screen = top()) screen->resumed(*this);
+    });
+}
+
+void App::leave(const std::string& question, const std::string& message) {
+    if (!nested()) return pop();
+    ask(question, message, {"Rester ici", "Page précédente", "Menu principal"}, [this](int choice) {
+        if (choice == 1) pop();
+        if (choice == 2) home();
+    });
+}
+
+bool App::stray(const Input& input) {
+    if (!input.tapped) return false;
+    const void* on = dialog_ ? static_cast<const void*>(dialog_.get()) : top();
+    const int id = hit(input.x, input.y);
+    const bool again = tap_.at != 0 && now_ - tap_.at < 380 && std::abs(input.x - tap_.x) < 48 && std::abs(input.y - tap_.y) < 48;
+    const bool other = again && (id != tap_.id || on != tap_.on);
+    if (!other) tap_ = {input.x, input.y, id, now_, on};
+    return sureTaps && other;
+}
+
+void App::completed() {
+    const std::function<void()> done = top()->onDone;
+    pop();
+    if (done) done();
+}
+
+void App::replace(std::unique_ptr<Screen> screen, bool back) {
+    audio.play(back ? "retour" : "valide");
     auto shared = std::make_shared<std::unique_ptr<Screen>>(std::move(screen));
-    pending_.push_back([this, shared] {
+    pending_.push_back([this, shared, back] {
         if (!screens_.empty()) screens_.pop_back();
         screens_.push_back(std::move(*shared));
+        backwards_ = back;
     });
 }
 
@@ -189,9 +423,22 @@ void App::applyPending() {
     std::vector<std::function<void()>> operations;
     operations.swap(pending_);
     audio.skipWaiting();
+    if (!motion.still && top() != nullptr) passage.leave(*this);
+    backwards_ = false;
+    const std::size_t before = screens_.size();
     for (const auto& operation : operations) operation();
+    if (top() != nullptr) passage.enter(backwards_);
+    if (passage.running()) {
+        if (before != screens_.size() && std::min(before, screens_.size()) == 1) {
+            // Vers le menu ou depuis lui, le bruit du chat qui passe remplace celui de la touche.
+            for (const char* click : {"valide", "retour", "miaou"}) audio.stop(click);
+            audio.play(backwards_ ? "passage-retour" : "passage-aller");
+        } else {
+            audio.play("passage-leger");  // entre deux pages, à peine un frôlement sous la touche
+        }
+    }
+    motion.clear();
     zones_.clear();
-    transitionAt_ = now_;
     // Un message de l'écran précédent ne doit pas masquer le nouveau.
     if (toastAt_ < now_) toastUntil_ = now_;
 }
@@ -250,6 +497,7 @@ int App::navigate(int focus, Action direction) const {
 }
 
 void App::toast(const std::string& message) {
+    if (!toasting()) slideAt_ = SDL_GetTicks();
     toast_ = message;
     toastAt_ = SDL_GetTicks();
     toastUntil_ = toastAt_ + 3200;
@@ -268,7 +516,20 @@ void App::ask(const std::string& title, const std::string& message,
 
 void App::askText(const std::string& title, const std::string& guide, const std::string& initial,
                   std::size_t maxBytes, bool secret, TextResult result) {
-#ifdef PAWS_SWITCH
+#ifdef __EMSCRIPTEN__
+    (void)secret;
+    // Le champ du navigateur, qui ouvre de lui-même le clavier d'un téléphone.
+    char* typed = static_cast<char*>(EM_ASM_PTR({
+        const text = window.prompt(UTF8ToString($0), UTF8ToString($1));
+        return text ? stringToNewUTF8(text.trim()) : 0;
+    }, (tr(title) + "\n" + tr(guide)).c_str(), initial.c_str()));
+    if (typed == nullptr) return;
+    std::string value = typed;
+    std::fill(typed, typed + value.size(), '\0');
+    std::free(typed);
+    if (!value.empty() && value.size() <= maxBytes) result(value);
+    std::fill(value.begin(), value.end(), '\0');
+#elif defined(PAWS_SWITCH)
     SwkbdConfig keyboard{};
     if (R_FAILED(swkbdCreate(&keyboard, 0))) {
         toast("Clavier indisponible");
@@ -310,7 +571,7 @@ void App::updateDialog(const Input& input) {
     if (input.tapped) {
         const int id = hit(input.x, input.y);
         if (id >= 0 && id < count) chosen = id;
-        else close = !dialog_->text;
+        else close = !dialog_->text;  // à côté, ou « Fermer »
     } else if (input.action == Action::Back) {
         close = true;
     } else if (input.action == Action::Confirm) {
@@ -323,6 +584,12 @@ void App::updateDialog(const Input& input) {
     if (chosen < 0 && !close) return;
     audio.play(close ? "retour" : "valide");
     // Le retour peut ouvrir un autre dialogue : on libère celui-ci d'abord.
+    if (!motion.still && gfx.paper(1)) {
+        gfx.begin();
+        drawDialog();
+        gfx.screen();
+        answeredAt_ = now_;
+    }
     const std::unique_ptr<Dialog> dialog = std::move(dialog_);
     zones_.clear();
     if (dialog->text) {
@@ -337,6 +604,7 @@ void App::updateDialog(const Input& input) {
 
 // Le chat remplit l'écran et pose la question.
 void App::drawDialog() {
+    if (tall()) return drawTallDialog();
     const Theme& t = theme();
     zone({0, 0, ScreenWidth, ScreenHeight}, 9999);
     gfx.round({0, 0, ScreenWidth, ScreenHeight}, 0, t.deep);
@@ -379,9 +647,54 @@ void App::drawDialog() {
         const SDL_Rect rect{Left + i % 2 * (width + Gap), buttons + i / 2 * (height + Gap), width, height};
         const bool focused = i == dialog_->focus, danger = dialog_->danger && i == count - 1;
         const SDL_Color word = tile(*this, rect, !focused ? t.raised : danger ? t.action : t.accent);
-        gfx.middle(dialog_->options[i], rect.x + 28, rect.y + height / 2, 42, word, Align::Left, Title, width - (focused ? 110 : 56));
+        gfx.middle(dialog_->options[i], rect.x + 28, rect.y + height / 2, 42, word, Align::Left, Title, width - (focused && !Web ? 110 : 56));
         if (focused) key(*this, "A", rect.x + width - 46, rect.y + height / 2, 21, word, danger ? t.action : t.accent);
         zone(rect, i);
     }
     gfx.paragraph(dialog_->message, Left, 690 - message, Width, 20, t.onDeep, 0, Align::Center);
+    if (dialog_->closable()) backButton(*this, "Fermer", true);
+}
+
+// À la verticale : le chat pose la question en haut, les réponses s'empilent sous le pouce.
+bool App::Dialog::closable() const {
+    static const std::set<std::string> stay = {"Rester", "Rester ici", "Rester connecté", "Continuer", "Continuer à jouer", "Garder", "Refuser", "Retour", "Réessayer"};
+    return !text && !options.empty() && stay.count(options.front()) == 0;
+}
+
+void App::drawTallDialog() {
+    const Theme& t = theme();
+    zone({0, 0, ScreenWidth, ScreenHeight}, 9999);
+    gfx.fill({0, 0, ScreenWidth, ScreenHeight}, t.deep);
+    constexpr int Margin = 20, Gap = 10, Height = 78;
+    const int width = ScreenWidth - 2 * Margin, count = static_cast<int>(dialog_->options.size());
+    const int buttons = ScreenHeight - SafeBottom - 24 - count * (Height + Gap) + Gap;
+    const int text = gfx.paragraphHeight(dialog_->message, width, 23), message = buttons - 30 - text;
+
+    const std::string words = upper(tr(dialog_->title));
+    const float natural = 500 / (std::max(5.0F, gfx.textWidth(words, 100, Title) / 42.0F) * 0.24F);
+    const float mouth = std::clamp(natural, 84.0F, 230.0F), room = static_cast<float>(message - 40 - SafeTop);
+    const float top = SafeTop + (room - 150 - mouth) / 2 + 150;
+    const bool question = dialog_->danger || (!words.empty() && words.find('?') != std::string::npos);
+    const Jaw jaw = question ? Jaw::Pout : Jaw::Grin;
+    const SDL_Color eye{t.eye.r, t.eye.g, t.eye.b, 255};
+    const int middle = static_cast<int>(top) - 84, x = ScreenWidth / 2;
+    for (const int side : {-1, 1}) {
+        gfx.circle(x + side * 122, middle, 62, eye);
+        gfx.circle(x + side * 122 + 5, middle + 11, 29, t.deep);
+        gfx.circle(x + side * 122 + 14, middle + 2, 7, ink::Cream);
+    }
+    gfx.triangle({x - 27.0F, top - 46}, {x + 27.0F, top - 46}, {static_cast<float>(x), top - 14}, ink::Pink);
+    const SDL_FRect lips{14, top, ScreenWidth - 28.0F, mouth};
+    gfx.mouth(lips, jaw, t.jaw);
+    gfx.teeth(words, lips, jaw, t.teeth, 0.12F, 0.09F, letters(words) < 12 ? 0.12F : 0.06F);
+
+    gfx.paragraph(dialog_->message, Margin, message, width, 23, t.onDeep, 0, Align::Center);
+    if (dialog_->closable()) backButton(*this, "Fermer", true);
+    for (int i = 0; i < count; ++i) {
+        const SDL_Rect rect{Margin, buttons + i * (Height + Gap), width, Height};
+        const bool focused = i == dialog_->focus, danger = dialog_->danger && i == count - 1;
+        const SDL_Color word = tile(*this, rect, danger && focused ? t.action : focused ? t.accent : t.raised);
+        gfx.middle(dialog_->options[static_cast<std::size_t>(i)], x, rect.y + Height / 2, 40, word, Align::Center, Title, width - 40);
+        zone(rect, i);
+    }
 }

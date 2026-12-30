@@ -52,6 +52,7 @@ public:
 
     void draw(App& app) override {
         const Theme& t = app.theme();
+        share(300);
         board_.draw(app, false);
         const Color high = board_.flipped ? Color::White : Color::Black, low = board_.flipped ? Color::Black : Color::White;
         const bool ended = !game_.ongoing;
@@ -61,8 +62,20 @@ public:
             // Celui qui vient de jouer dit son coup.
             const std::size_t ply = record_.view();
             const bool moved = ply > 0 && !player.active;
-            playerStage(app, top ? SDL_Rect{SidePanel.x, 0, SidePanel.w, 210} : SDL_Rect{SidePanel.x, 432, SidePanel.w, KeysTop - 432}, player, top ? rgb(0x8f7cc4) : t.accent,
+            if (!top) below(app, 432);
+            playerStage(app, top ? sceneOf(210) : SDL_Rect{SidePanel.x, 432, SidePanel.w, tall() ? 116 : KeysTop - 432}, player, top ? rgb(0x8f7cc4) : t.accent,
                         moved ? app.san(record_.sans()[ply - 1]) : upper(tr(color == Color::White ? "Blancs" : "Noirs")));
+        }
+        std::vector<Hint> commands{{Action::L, "Reculer"}, {Action::R, "Avancer"}, {Action::Y, "Retourner"}, {Action::Back, "Retour"}};
+        if (ended) commands.insert(commands.begin() + 2, {{Action::X, "Jouer d'ici"}, {Action::Plus, "Bilan"}});
+        if (tall()) {
+            panel(app, 548);
+            const std::string opening = openingLabel(app, record_);
+            app.gfx.middle(outcome(), PanelLeft, 572, 32, t.onDeep, Align::Left, Title, PanelWidth);
+            if (KeysTop > 620) app.gfx.middle(opening.empty() ? chesscom::timeText(game_) + ", " + chesscom::dateText(game_.endTime) : opening, PanelLeft, 602, 17, t.soft, Align::Left, Plain, PanelWidth);
+            moves_.view = {0, 618, ScreenWidth, std::min(52, KeysTop - 6 - 618)};
+            moves_.draw(app, record_);
+            return keys(app, commands);
         }
         app.gfx.round({SidePanel.x, 210, SidePanel.w, 222}, 0, t.deep);
         const int used = app.gfx.paragraph(outcome(), PanelLeft, 222, 240, 32, t.onDeep, 70, Align::Left, Title);
@@ -77,8 +90,6 @@ public:
         }
         moves_.view = {982, 214, PanelRight - 982 + 12, 212};
         moves_.draw(app, record_);
-        std::vector<Hint> commands{{Action::L, "Reculer"}, {Action::R, "Avancer"}, {Action::Y, "Retourner"}, {Action::Back, "Retour"}};
-        if (ended) commands.insert(commands.begin() + 2, {{Action::X, "Jouer d'ici"}, {Action::Plus, "Bilan"}});
         keys(app, commands);
     }
 
@@ -164,10 +175,11 @@ public:
         if (app.settings.chesscomUser.empty() || !client.profile()) return drawWelcome(app);
 
         const chesscom::Profile& profile = *client.profile();
+        if (tall()) return drawTall(app, profile);
         // Le chat remonte un peu : ses classements tiennent dessous.
         constexpr float Scale = 400 / 212.0F;
         app.gfx.fill({static_cast<int>(14 * Scale), 340, static_cast<int>(184 * Scale), 380}, t.cat);
-        talkingCat(app, "chat/vus", 6 * Scale, -22, Scale, t.back, {upper(profile.username)});
+        talkingCat(app, "chat/vus", 6 * Scale, -22, Scale, t.back, {upper(profile.username), Jaw::Grin, 198, 60});
         const SDL_Color ink = inkOn(app, t.cat);
         int y = 482;
         std::string about = profile.title + (profile.title.empty() || profile.name.empty() ? "" : " ") + profile.name;
@@ -215,23 +227,92 @@ public:
     }
 
 private:
+    // Le chat dit le pseudo, ses classements à côté, puis les parties du mois.
+    void drawTall(App& app, const chesscom::Profile& profile) {
+        const Theme& t = app.theme();
+        const chesscom::Client& client = app.chesscom;
+        title(app, "Chess.com");
+        backButton(app);
+        std::string about = profile.title + (profile.title.empty() || profile.name.empty() ? "" : " ") + profile.name;
+        if (profile.country.size() == 2 && profile.country != "XX") about += (about.empty() ? "" : ", ") + profile.country;
+        band.under = 100;
+        column(app, "chat/vus", {upper(profile.username), Jaw::Grin, 198, 60}, about.empty() ? profile.username : about, "");
+        const int top = band.low, cell = (ScreenWidth - 16 - band.left - 4) / 2;
+        for (int i = 0; i < std::min(4, static_cast<int>(profile.ratings.size())); ++i) {
+            const chesscom::Rating& rating = profile.ratings[static_cast<std::size_t>(i)];
+            const SDL_Rect rect{band.left + i % 2 * (cell + 4), top + i / 2 * 48, cell, 44};
+            const SDL_Color ink = tile(app, rect, t.deep);
+            app.gfx.middle(rating.name, rect.x + 10, rect.y + 22, 16, ink, Align::Left, Plain, cell - 90);
+            app.gfx.middle(std::to_string(rating.last), rect.x + rect.w - 10, rect.y + 22, 28, t.accent, Align::Right, Title, 70);
+        }
+        const int last = static_cast<int>(client.months().size()) - 1;
+        const std::string month = client.month() < 0 ? tr("Parties en cours") : say("Parties de {0}", {chesscom::monthText(client.months()[client.month()])});
+        for (int k = 0; k < 2 && client.month() >= 0 && last > 0; ++k) {
+            const SDL_Rect arrow{k == 0 ? 16 : ScreenWidth - 80, Content.y, 64, 60};
+            const bool able = k == 0 ? client.month() > 0 : client.month() < last;
+            const SDL_Color ink = tile(app, arrow, t.deep);
+            chevron(app, arrow.x + 32.0F, arrow.y + 30.0F, 10, withAlpha(ink, able ? 255 : 90), k == 0);
+            if (able) app.actionZone(arrow, k == 0 ? Action::L : Action::R);
+        }
+        app.gfx.middle(month, ScreenWidth / 2, Content.y + 20, 21, t.onBack, Align::Center, Bold, 380);
+        if (!client.loading() && client.error().empty()) app.gfx.middle(plural(client.games().size(), "partie", "parties"), ScreenWidth / 2, Content.y + 45, 17, t.onBack, Align::Center, Plain, 380);
+        list_.view = {16, Content.y + 70, 528, ScreenHeight - SafeBottom - 78 - Content.y - 70};
+        list_.itemHeight = 88;
+        if (client.loading() || !client.error().empty() || client.games().empty()) {
+            const SDL_Color word = tile(app, {16, list_.view.y, 528, 150}, t.card);
+            app.gfx.paragraph(client.loading() ? "Chargement des parties..." : !client.error().empty() ? client.error() : "Aucune partie ici", 40, list_.view.y + 26, 480, 38, word, 110, Align::Left, Title);
+        } else {
+            {
+                const Gfx::Clipped clipped(app.gfx, list_.view);
+                for (int i = 0; i < static_cast<int>(client.games().size()); ++i) if (list_.visible(i)) drawTallGame(app, client.games()[i], profile.username, list_.item(i));
+            }
+            list_.drawBar(app, static_cast<int>(client.games().size()));
+        }
+        footer(app, {{Action::X, client.month() < 0 ? "Terminées" : "En cours"}, {Action::Y, "Autre joueur"}});
+    }
+
+    static void drawTallGame(App& app, const chesscom::Game& game, const std::string& user, const SDL_Rect& rect) {
+        const SDL_Color ink = tile(app, rect, app.theme().card);
+        const bool white = game.playedWhite(user);
+        const int middle = rect.y + rect.h / 2, right = rect.x + rect.w - 16;
+        if (game.ongoing) eye(app, {rect.x + 12, middle - 17, 58, 34}, true, ink, app.theme().card);
+        else result(app, {rect.x + 12, middle - 17, 58, 34}, game.score(user));
+        app.gfx.circle(rect.x + 90, rect.y + 27, 10, ink);
+        if (white) app.gfx.circle(rect.x + 90, rect.y + 27, 7, ink::Cream);
+        const int rating = white ? game.blackRating : game.whiteRating;
+        const int width = app.gfx.middle(white ? game.black : game.white, rect.x + 110, rect.y + 26, 31, ink, Align::Left, Title, 230);
+        if (rating > 0) app.gfx.middle(std::to_string(rating), rect.x + 120 + width, rect.y + 28, 17, ink, Align::Left, Bold);
+        const std::string reason = game.ongoing ? "À suivre sur chess.com" : chesscom::resultText(game.whiteResult == "win" ? game.blackResult : game.whiteResult);
+        app.gfx.middle(reason, rect.x + 82, rect.y + 58, 17, ink, Align::Left, Plain, 250);
+        app.gfx.middle(chesscom::timeText(game), right, rect.y + 27, 17, ink, Align::Right, Bold, 110);
+        app.gfx.middle(chesscom::dateText(game.endTime), right, rect.y + 58, 17, ink, Align::Right, Plain, 150);
+    }
+
     void drawWelcome(App& app) {
         const Theme& t = app.theme();
         const chesscom::Client& client = app.chesscom;
         const bool missing = app.settings.chesscomUser.empty(), failed = !client.error().empty();
+        if (tall()) title(app, "Chess.com"), band.wanted = 380 + 74;
         column(app, failed ? "chat/las" : missing ? "chat/vus" : "chat/bas", {failed ? upper(tr("Raté")) : missing ? "CHESS.COM" : upper(tr("Hum...")), failed ? Jaw::Pout : missing ? Jaw::Grin : Jaw::Flat},
-               missing ? "Lecture seule" : app.settings.chesscomUser, "Données publiques en lecture seule");
-        title(app, "Chess.com", Content.x);
-        const SDL_Rect box{424, 100, 830, 420};
+               missing ? "Lecture seule" : app.settings.chesscomUser, tall() && missing ? "Votre pseudo suffit, sans mot de passe." : "Données publiques en lecture seule");
+        if (!tall()) title(app, "Chess.com", Content.x);
+        const SDL_Rect box = tall() ? SDL_Rect{16, Content.y, 528, std::min(380, bottomButtonTop() - 16 - Content.y)} : SDL_Rect{424, 100, 830, 420};
+        const int pad = tall() ? 24 : 34;
         const SDL_Color ink = tile(app, box, t.card);
-        const SDL_Rect logo{box.x + box.w - 128, box.y + 28, 100, 100};
+        const SDL_Rect logo = tall() ? SDL_Rect{box.x + box.w - 96, box.y + 22, 76, 76} : SDL_Rect{box.x + box.w - 128, box.y + 28, 100, 100};
         app.gfx.image("menu/chesscom", logo);
         int y = box.y + 34;
-        y += app.gfx.paragraph(missing ? "Retrouvez votre compte chess.com" : failed ? "Impossible d'ouvrir ce profil" : "Chargement du profil...", box.x + 34, y, 630, 64, ink, 190, Align::Left, Title) + 20;
-        if (failed) y += app.gfx.paragraph(tr(client.error()) + " (" + app.settings.chesscomUser + ")", box.x + 34, y, box.w - 68, 20, inkOf(t, Danger), 56) + 12;
-        else if (missing) y += app.gfx.paragraph("Indiquez seulement votre pseudo : classements, parties et bilan complet.", box.x + 34, y, box.w - 68, 20, ink, 56) + 12;
-        y += app.gfx.paragraph("Chess.com ne laisse aucune application tierce jouer des coups.", box.x + 34, y, box.w - 68, 18, ink, 48) + 4;
-        app.gfx.paragraph("Pour affronter quelqu'un en ligne, passez par Lichess depuis l'accueil.", box.x + 34, y, box.w - 68, 18, ink, 48);
+        y += app.gfx.paragraph(missing ? "Retrouvez votre compte chess.com" : failed ? "Impossible d'ouvrir ce profil" : "Chargement du profil...", box.x + pad, y, tall() ? 390 : 630, tall() ? 46 : 64, ink, 190, Align::Left, Title) + 20;
+        if (failed) y += app.gfx.paragraph(tr(client.error()) + " (" + app.settings.chesscomUser + ")", box.x + pad, y, box.w - 2 * pad, 20, inkOf(t, Danger), 80) + 12;
+        else if (missing) y += app.gfx.paragraph("Indiquez seulement votre pseudo : classements, parties et bilan complet.", box.x + pad, y, box.w - 2 * pad, 20, ink, 56) + 12;
+        y += app.gfx.paragraph("Chess.com ne laisse aucune application tierce jouer des coups.", box.x + pad, y, box.w - 2 * pad, 18, ink, 48) + 4;
+        app.gfx.paragraph("Pour affronter quelqu'un en ligne, passez par Lichess depuis l'accueil.", box.x + pad, y, box.w - 2 * pad, 18, ink, 48);
+        if (tall()) {
+            if (missing || failed) bottomButton(app, missing ? "Saisir mon pseudo" : "Réessayer", 1);
+            if (failed) hints(app, {16, bottomButtonTop() - 62, 528, 28}, {{Action::Y, "Changer de pseudo"}}, t.onBack);
+            backButton(app);
+            return;
+        }
         if (missing || failed) {
             const SDL_Rect go{424, 530, 830, 126};
             const SDL_Color word = tile(app, go, t.accent);

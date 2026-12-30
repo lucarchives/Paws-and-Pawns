@@ -2,8 +2,10 @@
 #include "bots.hpp"
 #include "openings.hpp"
 #include "screens.hpp"
+#include "setting_rows.hpp"
 #include "widgets.hpp"
 
+#include <cmath>
 #include <algorithm>
 #include <tuple>
 
@@ -53,6 +55,12 @@ void randomBot(App& app) {
     app.settings.save();
 }
 
+void drawThing(App& app, const std::string& name, float x, float y, float s) {
+    if (name == "accueil/monture") app.gfx.cat(name, x, y, s, app.theme().back);
+    else if (name == "piece/wp") app.gfx.draw(name, x + 347 * s, y - 14 * s, 0.17F * s);
+    else app.gfx.draw(name, x, y, s);
+}
+
 void greet(App& app, const std::string& bot, int delay) {
     app.audio.stop("v-");
     app.audio.play(voiceOf(bot), 1, 1, delay);
@@ -60,11 +68,70 @@ void greet(App& app, const std::string& bot, int delay) {
 
 namespace {
 
-// Accueil : cinq familles, seule celle du curseur est dépliée ; le chat dit le choix.
+// Ce que le grand chat porte, une chose par rubrique. Quand on en change, il secoue la tête : la sienne tombe, la suivante arrive d'en haut et rebondit.
+class Costume {
+public:
+    // Le chat, sa tenue, puis ce que face() dessine dessus ; (x, y, s) comme pour Gfx::cat. Renvoie s'il porte ses lunettes.
+    template <class Face> void draw(App& app, const std::string& wanted, float x, float y, float s, Face&& face) {
+        const Uint32 now = app.now();
+        if (app.motion.fresh(frame_)) worn_ = wanted, wornAt_ = 0, falls_.clear();
+        else if (worn_ != wanted) {
+            // À peine arrivé, l'objet n'a pas le temps de tomber.
+            if (!worn_.empty() && (wornAt_ == 0 || now - wornAt_ > 200)) falls_.push_back({worn_, now});
+            worn_ = wanted;
+            wornAt_ = std::max<Uint32>(1, now);
+        }
+        const float since = wornAt_ == 0 ? 9.0F : (now - wornAt_) / 1000.0F;
+        const float hit = since - Hit, dent = hit > 0 && !worn_.empty() ? std::sin(hit * 21) * std::exp(-hit * 9) : 0;
+        const float shake = since < 0.3F ? std::sin(since * 40) * 9 * (1 - since / 0.3F) : 0;
+        const float cx = x + shake * s, cy = y + std::max(-6.0F, dent * 20) * s;
+        const Gfx::Squashed body(app.gfx, {cx + 432 * s, cy + 740 * s}, 1, 1 + app.gesture().y + (app.asleep() ? 0.006F * std::sin(now * 0.0022F) : 0));  // endormi, il respire
+        app.gfx.cat(worn_ == "accueil/monture" ? "accueil/lunettes" : "accueil/normal", cx, cy, s, app.theme().back, app.eyesShut());
+        face(cx, cy);
+        if (!worn_.empty()) drawThing(app, worn_, cx, cy - (1 - landing(since)) * 330 * s, s);
+        for (const Fall& fall : falls_) {
+            const float u = (now - fall.at) / 1000.0F;
+            const Look look = lookOf(fall.name);
+            const float dx = look.vx * u, dy = look.vy * u + 1500 * u * u;
+            const Gfx::Spun spun(app.gfx, {x + (look.cx + dx) * s, y + (look.cy + dy) * s}, look.spin * u);
+            drawThing(app, fall.name, x + dx * s, y + dy * s, s);
+        }
+        falls_.erase(std::remove_if(falls_.begin(), falls_.end(), [now](const Fall& fall) { return now - fall.at > 1000; }), falls_.end());
+    }
+
+private:
+    static constexpr float Hit = 0.25F;
+    struct Fall { std::string name; Uint32 at; };
+    struct Look { float cx, cy, vx, vy, spin; };  // centre, vitesse de départ, degrés par seconde
+
+    static Look lookOf(const std::string& name) {
+        if (name == "accueil/monture") return {432, 290, 50, -340, -105};
+        if (name == "accueil/bandeau") return {432, 190, 36, -300, 80};
+        if (name == "accueil/casquette") return {432, 120, -130, -520, -175};
+        if (name == "accueil/couronne") return {432, 96, 120, -540, 210};
+        if (name == "accueil/engrenage") return {432, 80, -150, -500, -340};
+        return {432, 70, 150, -520, 290};
+    }
+
+    // Tombe d'un coup, rebondit une fois, posé en une demi-seconde.
+    static float landing(float u) {
+        const auto part = [u](float from, float to) { return std::clamp((u - from) / (to - from), 0.0F, 1.0F); };
+        if (u < Hit) return part(0.05F, Hit) * part(0.05F, Hit);
+        const float bounce = part(Hit, 0.47F);
+        return 1 - 0.28F * bounce * (1 - bounce);
+    }
+
+    std::string worn_;
+    Uint32 wornAt_ = 0, frame_ = 0;
+    std::vector<Fall> falls_;
+};
+
+// Accueil : six familles, seule celle du curseur est dépliée ; le chat dit le choix.
 class HomeScreen : public Screen {
 public:
     void update(App& app, const Input& input) override {
-        if (input.action == Action::Plus || input.action == Action::Back) {
+        if (tall()) return updateTall(app, input);
+        if (!Web && (input.action == Action::Plus || input.action == Action::Back)) {  // une page web se ferme avec son onglet
             app.ask("Quitter Paws and Pawns ?", "Vos réglages et votre progression sont enregistrés.",
                     {"Rester", "Quitter"}, [&app](int choice) { if (choice == 1) app.quit(); });
             return;
@@ -72,17 +139,18 @@ public:
         if (input.action == Action::Y) return app.push(makeProfileScreen());
         if (first_ || (focus_ == Resume && app.saved.latest() == nullptr)) focus_ = app.saved.latest() != nullptr ? Resume : BotGame;
         first_ = false;
-        const int least = app.saved.latest() != nullptr ? Resume : BotGame, before = focus_;
-        if (input.action == Action::Up) focus_ = focus_ > least ? focus_ - 1 : Settings;
-        if (input.action == Action::Down) focus_ = focus_ < Settings ? focus_ + 1 : least;
+        app.daily.plan(app, today());
+        app.skills.update(app, 1);  // une partie par image : un long historique ne fige pas l'accueil
+        const int before = focus_;
+        if (input.action == Action::Up || input.action == Action::Down) focus_ = beside(focus_, input.action == Action::Down ? 1 : -1, app.saved.latest() != nullptr);
         if (focus_ != before) moved(app);
         if (input.tapped) {
             const int id = app.hit(input.x, input.y);
             if (id >= FamilyId) {
                 // Une famille fermée se déplie ; celles d'une seule entrée s'ouvrent.
                 const Family& family = families()[id - FamilyId];
-                focus_ = family.first;
-                if (family.count == 1) open(app, focus_);
+                focus_ = family.entries.front();
+                if (family.entries.size() == 1) open(app, focus_);
                 else moved(app);
             } else if (id >= 0) {
                 focus_ = id;
@@ -98,6 +166,7 @@ public:
     }
 
     void draw(App& app) override {
+        if (tall()) return drawTall(app);
         const Theme& t = app.theme();
         const SavedGame* waiting = app.saved.latest();
         const int focus = first_ ? (waiting != nullptr ? Resume : BotGame) : focus_ == Resume && waiting == nullptr ? BotGame : focus_;
@@ -109,58 +178,293 @@ public:
         app.gfx.image("logo", {892, 18, 54, 54});
         app.gfx.middle("Paws and Pawns", 960, 45, 38, ink, Align::Left, Title, 300);
         int y = 92;
-        if (waiting != nullptr) y = drawWaiting(app, *waiting, y, focus == Resume);
+        std::vector<int>& cuts = app.pose.cuts;
+        if (waiting != nullptr) {
+            // Le bandeau s'ouvre et se referme au rythme des familles.
+            const SDL_Rect shown{Side, y, ScreenWidth - Side, static_cast<int>(std::lround(app.motion.glide("attente", focus == Resume ? 132 : 66, Fold)))};
+            cuts.push_back(y);
+            app.gfx.clip(&shown);
+            y = drawWaiting(app, *waiting, y, focus == Resume);
+            app.gfx.clip(nullptr);
+        }
         const bool tight = waiting != nullptr && focus != Resume;
-        const int closed = waiting == nullptr ? 76 : tight ? 62 : 80, size = tight ? 46 : 56;
-        for (int f = 0; f < 5; ++f) {
+        const int closed = waiting == nullptr ? 54 : tight ? 46 : 58, size = tight ? 38 : 46;
+        for (int f = 0; f < static_cast<int>(families().size()); ++f) {
             const Family& family = families()[f];
-            const bool on = focus >= family.first && focus < family.first + family.count;
+            const int count = static_cast<int>(family.entries.size());
+            const bool on = std::find(family.entries.begin(), family.entries.end(), focus) != family.entries.end();
+            const std::string left = family.entries.front() == Today ? remaining(app) : std::string{};
+            // Tout glisse ensemble : une famille se referme pendant que l'autre se déplie.
+            const std::string name = "famille" + std::to_string(f);
+            const int at = static_cast<int>(std::lround(app.motion.glide(name, static_cast<float>(y), Fold)));
+            cuts.push_back(at);
+            const int step = tight ? 41 : 45, head = tight ? 66 : 84;
             if (!on) {
                 const SDL_Rect row{Side, y, ScreenWidth - Side, closed};
-                app.gfx.middle(family.name, 892, y + closed / 2, size, ink, Align::Left, Title, 360);
+                const int height = static_cast<int>(std::lround(app.motion.glide(name + "h", static_cast<float>(closed), Fold)));
+                // Encore dépliée, elle se replie sur ses entrées en rejoignant la couleur des autres.
+                const float open = std::clamp((height - closed) / static_cast<float>(head + (count > 1 ? count * step + 14 : 0) - closed), 0.0F, 1.0F);
+                const SDL_Color ground = mix(t.card, t.deep, open), word = mix(ink, t.onDeep, open);
+                if (open > 0) {
+                    const SDL_Rect shown{Side, at, row.w, height};
+                    app.gfx.fill(shown, ground);
+                    app.gfx.clip(&shown);
+                    for (int i = 0; i < count && count > 1; ++i) {
+                        app.gfx.middle(entries()[family.entries[static_cast<std::size_t>(i)]], 892, at + head + i * step + step / 2, 25, mix(ground, t.onDeep, open), Align::Left, Bold, 360);
+                    }
+                }
+                app.gfx.middle(family.name, 892, at + closed / 2, size, word, Align::Left, Title, left.empty() ? 360 : 262);
+                if (!left.empty()) app.gfx.middle(left, 1252, at + closed / 2, 17, mix(t.muted, t.soft, open), Align::Right, Plain, 90);
+                if (open > 0) app.gfx.clip(nullptr);
                 app.zone(row, FamilyId + f);
                 y += closed;
                 continue;
             }
-            const int step = tight ? 41 : 45, head = tight ? 66 : 84;
-            const SDL_Rect panel{Side, y, ScreenWidth - Side, head + (family.count > 1 ? family.count * step + 14 : 0)};
-            const SDL_Color light = tile(app, panel, t.deep);
-            app.gfx.middle(family.name, 892, y + head / 2, tight ? 54 : 66, light, Align::Left, Title, 360);
-            if (family.count == 1) app.zone(panel, family.first);
-            for (int i = 0; i < family.count && family.count > 1; ++i) {
-                const int id = family.first + i;
-                const SDL_Rect row{Side, y + head + i * step, ScreenWidth - Side, step};
-                const SDL_Color word = id == focus ? tile(app, row, t.accent) : light;
+            const SDL_Rect panel{Side, y, ScreenWidth - Side, head + (count > 1 ? count * step + 14 : 0)};
+            const SDL_Rect shown{Side, at, panel.w, static_cast<int>(std::lround(app.motion.glide(name + "h", static_cast<float>(panel.h), Fold)))};
+            const SDL_Color light = tile(app, shown, t.deep);
+            app.gfx.clip(&shown);
+            app.gfx.middle(family.name, 892, at + head / 2, tight ? 54 : 66, light, Align::Left, Title, left.empty() ? 360 : 268);
+            if (!left.empty()) app.gfx.middle(left, 1252, at + head / 2, 17, t.soft, Align::Right, Plain, 84);
+            if (count == 1) app.zone(panel, family.entries.front());
+            // Ses entrées arrivent l'une après l'autre, depuis la droite.
+            if (app.motion.fresh(foldFrame_)) unfolded_ = f, unfoldedAt_ = 0;
+            else if (unfolded_ != f) unfolded_ = f, unfoldedAt_ = std::max<Uint32>(1, app.now());
+            const auto late = [&](int i) { return unfoldedAt_ == 0 ? 0 : static_cast<int>(std::lround(150 * (1 - Motion::ease((static_cast<float>(app.now() - unfoldedAt_) - 60 - i * 55) / 260)))); };
+            for (int i = 0; i < count && count > 1; ++i) {
+                const int id = family.entries[static_cast<std::size_t>(i)];
+                const SDL_Rect row{Side, at + head + i * step, ScreenWidth - Side, step};
+                const SDL_Color word = pick(app, row, id == focus, t.deep);
                 const std::string due = waitingFor(app, id);
                 const int room = due.empty() ? 360 : 360 - app.gfx.textWidth(due, 17) - 16;
-                app.gfx.middle(entries()[id], 892, row.y + step / 2, 25, word, Align::Left, Bold, room);
+                app.gfx.middle(entries()[id], 892 + late(i), row.y + step / 2, 25, word, Align::Left, Bold, room);
                 if (!due.empty()) app.gfx.middle(due, 1252, row.y + step / 2, 17, id == focus ? word : t.soft, Align::Right, Plain);
                 app.zone(row, id);
             }
+            app.gfx.clip(nullptr);
             y += panel.h + 8;
         }
-        hints(app, {892, 672, 372, 28}, {{Action::Confirm, "Choisir"}, {Action::Y, "Profil"}, {Action::Plus, "Quitter"}}, ink);
+        cuts.push_back(656);
+        if (!Web) hints(app, {892, 672, 372, 28}, {{Action::Confirm, "Choisir"}, {Action::Y, "Profil"}, {Action::Plus, "Quitter"}}, ink);
     }
 
 private:
-    enum Entry { Resume, BotGame, TwoPlayers, OnlineGame, Practise, Puzzles, Courses, Openings, ChessCom, Settings };
-    struct Family { const char* name; int first, count; };
-    static constexpr int Side = 864, FamilyId = 100;
+    enum Entry { Resume, BotGame, TwoPlayers, OnlineGame, Practise, Puzzles, Courses, Openings, ChessCom, Settings, Today, Finals, Profile, Rewards, Abilities,
+                 FamousGames, DailyPuzzle, RandomPuzzle, MyGames };  // les quatre dernières : accueil vertical
+
+    // --- À la verticale : cinq rubriques, choisies dans la barre du bas ; le chat dit laquelle.
+    static constexpr int TabId = 200, TabCount = 5, PetId = 210;
+
+    void updateTall(App& app, const Input& input) {
+        app.daily.plan(app, today());
+        app.skills.update(app, 1);
+        if (!input.tapped) return;
+        const int id = app.hit(input.x, input.y);
+        if (id >= TabId && id < TabId + TabCount) {
+            if (tab_ == id - TabId) return;
+            left_ = tab_;
+            tab_ = id - TabId;
+            tabAt_ = app.now();
+            app.audio.play("cran");
+            app.audio.stop("entree-");
+            static constexpr int sounds[TabCount] = {BotGame, Practise, Courses, ChessCom, -1};
+            if (sounds[tab_] >= 0) app.audio.play("entree-" + std::to_string(sounds[tab_]), 1, 1, 200);
+        } else if (id == PetId) {  // une caresse
+            app.audio.play("miaou", 0.7F);
+            app.feel(App::Mood::Happy);
+        } else if (id == FamousGames) {
+            app.push(makeFamousGamesScreen());
+        } else if (id == DailyPuzzle) {
+            app.push(makePuzzleScreen(PuzzleSource::ChessComDaily, ""));
+        } else if (id == RandomPuzzle) {
+            app.push(makePuzzleScreen(PuzzleSource::ChessComRandom, ""));
+        } else if (id == MyGames) {
+            app.push(makeHistoryScreen());
+        } else if (id >= 0) {
+            focus_ = id;
+            open(app, id);
+        }
+    }
+
+    void drawTall(App& app) {
+        const Theme& t = app.theme();
+        const int bar = ScreenHeight - SafeBottom - 88;
+        const bool waiting = app.saved.latest() != nullptr;  // la place du bandeau « Reprendre » ne change pas d'une rubrique à l'autre
+        // Le chat aussi grand que possible, puis les tuiles se partagent le reste.
+        const int least = 306 + (waiting ? 88 : 0);
+        const float scale = std::clamp((bar - least - Notch - 20) / 700.0F, 0.36F, ScreenWidth / 864.0F);
+        const int y = std::max(Notch + 20 + static_cast<int>(700 * scale), bar - 548 - (waiting ? 60 : 0));
+        // Une notification s'ouvre : le chat se fait petit, les tuiles ne bougent pas.
+        const float size = std::min(scale, (y - SafeTop - 20) / 700.0F);
+        drawTallCat(app, y - 18 - 692 * size, size);
+        // Les tuiles suivent la barre du bas : elles sortent du côté que l'on quitte, une rangée après l'autre.
+        const Uint32 since = app.now() - tabAt_;
+        const bool moving = tabAt_ != 0 && !app.motion.still && since < 420;
+        const int way = tab_ > left_ ? 1 : -1;
+        const auto rest = [&](int row) { return moving ? static_cast<int>(std::lround(way * ScreenWidth * (1 - Motion::ease((static_cast<float>(since) - row * 45) / 320)))) : 0; };
+        const int shift[3] = {rest(0), rest(1), rest(2)};
+        if (moving) {
+            const SDL_Rect area{0, y, ScreenWidth, bar - y};
+            const Gfx::Clipped clipped(app.gfx, area);
+            app.gfx.fill(area, t.deep);
+            const int before[3] = {shift[0] - way * ScreenWidth, shift[1] - way * ScreenWidth, shift[2] - way * ScreenWidth};
+            drawTab(app, left_, y, bar, before, false);
+            drawTab(app, tab_, y, bar, shift, true);
+        } else {
+            drawTab(app, tab_, y, bar, shift, true);
+        }
+        drawBar(app, bar);
+    }
+
+    // Les tuiles d'une rubrique, chaque rangée décalée de shift ; live : on peut les toucher.
+    void drawTab(App& app, int tab, int y, int bar, const int shift[3], bool live) {
+        const Theme& t = app.theme();
+        if (const SavedGame* game = tab == 0 ? app.saved.latest() : nullptr) y = drawTallWaiting(app, *game, y, shift[0], live);
+        const auto tile = [&](const BigTile& one, int id) { bigTile(app, one, live ? id : -1); };
+        const int half = (bar - y) / 2, low = y + half, rest = bar - low, third = ScreenWidth / 3;
+        const SDL_Rect wide{shift[1], y, ScreenWidth, half}, left{shift[2], low, ScreenWidth / 2, rest}, right{shift[2] + ScreenWidth / 2, low, ScreenWidth / 2, rest};
+        const auto column = [&](int i) { return SDL_Rect{shift[2] + third * i, low, i == 2 ? ScreenWidth - 2 * third : third, rest}; };
+        switch (tab) {
+            case 0: {
+                bigTile(app, {wide, t.accent, tr("Contre un bot"), tr("18 chats, de 250 à 3000"), "", waitingFor(app, BotGame), false, 208}, BotGame);
+                {
+                    const Gfx::Clipped clipped(app.gfx, wide);
+                    // Trois bustes côte à côte, sans se couvrir, à droite du texte.
+                    const float size = std::min(0.53F, half / 250.0F), step = 190 * size;
+                    float x = wide.x + ScreenWidth - 10 - 192 * size - 2 * step;
+                    for (const char* bot : {"bot/hugo", "bot/zoe", "bot/basile"}) app.gfx.draw(bot, x, y + half - 208 * size, size), x += step;
+                }
+                bigTile(app, {left, t.dark, tr("À deux"), tr("Sur cet écran"), "camp/deux", waitingFor(app, TwoPlayers)}, TwoPlayers);
+                bigTile(app, {right, t.ear, tr("En ligne"), tr("Avec Lichess"), "chat/loin"}, OnlineGame);
+                break;
+            }
+            case 1:
+                bigTile(app, {wide, t.accent, tr("Séance du jour"), app.daily.finished() ? tr("Terminée, à demain !") : say("{0} petites étapes", {std::to_string(app.daily.steps.size())}) + ", " + remaining(app), "chat/fier"}, Today);
+                bigTile(app, {column(0), t.dark, tr("Entraînement"), "", "chat/base", waitingFor(app, Practise), true}, Practise);
+                bigTile(app, {column(1), t.card, tr("Problèmes"), "", "chat/dou", waitingFor(app, Puzzles), true}, Puzzles);
+                bigTile(app, {column(2), t.ear, tr("Finales"), "", "chat/las", {}, true}, Finals);
+                break;
+            case 2:
+                bigTile(app, {wide, t.accent, tr("Leçons"), tr("Depuis la marche des pièces, sans rien connaître"), "chat/lun"}, Courses);
+                bigTile(app, {left, t.dark, tr("Ouvertures"), tr("Coup par coup"), "chat/vus", waitingFor(app, Openings)}, Openings);
+                bigTile(app, {right, t.ear, tr("Parties célèbres"), tr("À deviner"), "chat/fier"}, FamousGames);
+                break;
+            case 3:
+                bigTile(app, {wide, t.accent, tr("Vos parties"), tr("Avec leur bilan. Votre pseudo suffit, sans mot de passe."), "chat/bas"}, ChessCom);
+                bigTile(app, {left, t.dark, tr("Problème du jour"), "", "chat/dou"}, DailyPuzzle);
+                bigTile(app, {right, t.ear, tr("Au hasard"), tr("Un problème"), "camp/hasard"}, RandomPuzzle);
+                break;
+            default:
+                bigTile(app, {wide, t.accent, tr("Mon profil"), tr("Vos succès, vos compétences, vos parties"), "chat/fier"}, Profile);
+                bigTile(app, {column(0), t.dark, tr("Succès"), "", "chat/joi", {}, true}, Rewards);
+                bigTile(app, {column(1), t.card, tr("Compétences"), "", "chat/base", {}, true}, Abilities);
+                bigTile(app, {column(2), t.ear, tr("Réglages"), "", "chat/calme", {}, true}, Settings);
+                break;
+        }
+    }
+
+    void drawBar(App& app, int top) const {
+        const Theme& t = app.theme();
+        static const char* names[TabCount] = {"Jouer", "Progresser", "Apprendre", "Chess.com", "Profil"};
+        const int w = ScreenWidth / TabCount;
+        app.gfx.fill({0, top, ScreenWidth, ScreenHeight - top}, t.deep);
+        // Le trait glisse vers la rubrique choisie, et son dessin fait un petit bond.
+        app.gfx.fill({static_cast<int>(std::lround(app.motion.glide("rubrique", static_cast<float>(tab_ * w), 260))), top, w, 6}, t.accent);
+        const float hop = tabAt_ == 0 || app.motion.still ? 1 : std::min(1.0F, (app.now() - tabAt_) / 260.0F);
+        for (int i = 0; i < TabCount; ++i) {
+            const SDL_Color ink = i == tab_ ? t.accent : t.onDeep;
+            const int cx = i * w + w / 2, cy = top + 34 - (i == tab_ ? static_cast<int>(std::lround(9 * std::sin(3.1416F * hop))) : 0);
+            if (i == 0) app.gfx.tinted("piece/bn", {cx - 24, cy - 24, 48, 48}, ink, t.deep);
+            if (i == 1) app.gfx.tinted("signe/dif3", {cx - 34, cy - 20, 68, 40}, ink, t.deep);
+            if (i == 2) {
+                for (int k : {-1, 1}) app.gfx.circle(cx + k * 16, cy, 16, ink), app.gfx.circle(cx + k * 16, cy, 11, t.deep);
+                app.gfx.fill({cx - 3, cy - 3, 6, 5}, ink);
+            }
+            if (i == 3) app.gfx.tinted("piece/bp", {cx - 24, cy - 24, 48, 48}, ink, t.deep);
+            if (i == 4) {
+                app.gfx.triangle({cx - 19.0F, cy - 22.0F}, {cx - 19.0F, cy + 2.0F}, {cx - 1.0F, cy - 10.0F}, ink);
+                app.gfx.triangle({cx + 19.0F, cy - 22.0F}, {cx + 19.0F, cy + 2.0F}, {cx + 1.0F, cy - 10.0F}, ink);
+                app.gfx.round({cx - 19, cy - 11, 38, 31}, 4, ink);
+                for (int k : {-1, 1}) app.gfx.circle(cx + k * 8, cy + 2, 5, t.deep);
+            }
+            app.gfx.middle(names[i], cx, top + 72, 18, ink, Align::Center, Bold, w - 4);
+            app.zone({i * w, top, w, ScreenHeight - top}, TabId + i);
+        }
+    }
+
+    void drawTallCat(App& app, float y, float s) {
+        const Theme& t = app.theme();
+        const float x = (ScreenWidth - 864 * s) / 2;
+        app.zone({static_cast<int>(x), static_cast<int>(y), static_cast<int>(864 * s), static_cast<int>(692 * s)}, PetId);
+        static const char* things[TabCount] = {"piece/wp", "accueil/bandeau", "accueil/monture", "accueil/casquette", "accueil/couronne"};
+        static const char* words[TabCount] = {"Jouer", "Progresser", "Apprendre", "Chess.com", "Profil"};
+        const float open = app.motion.turn(said_, tab_);
+        const std::string word = upper(tr(words[said_.shown]));
+        const Jaw jaw = said_.shown == 2 ? Jaw::Flat : Jaw::Grin;
+        const bool grin = jaw == Jaw::Grin;
+        const float bend = grin ? 0.2F : 0.12F;
+        costume_.draw(app, things[tab_], x, y, s, [&](float cx, float cy) {
+            const SDL_FRect mouth{cx + 82 * s, cy + (grin ? 414 : 446) * s, 700 * s, (grin ? 278 : 226) * s};
+            const Gfx::Squashed squashed(app.gfx, {cx + 432 * s, mouth.y + mouth.h * 0.35F}, 0.75F + 0.25F * open, 0.2F + 0.8F * open);
+            app.gfx.mouth(mouth, jaw, t.jaw, bend);
+            app.gfx.teeth(word, mouth, jaw, t.teeth, bend, grin ? 0.05F : 0.075F, letters(word) < 7 ? 0.13F : 0.06F);
+        });
+    }
+
+    static int drawTallWaiting(App& app, const SavedGame& game, int y, int x, bool live) {
+        const Theme& t = app.theme();
+        const GameSetup& setup = game.setup;
+        constexpr int Size = 88;
+        const SDL_Rect band{x, y, ScreenWidth, Size}, face{x, y, Size, Size};
+        app.gfx.fill(band, t.deep);
+        if (setup.bot) avatar(app, setup.opponent, face, groundOf(app, setup.opponent));
+        else {
+            app.gfx.fill(face, t.accent);
+            const Gfx::Clipped clipped(app.gfx, face);
+            app.gfx.cat(setup.training ? "chat/vus" : "camp/deux", face.x + 16 * Size / 232.0F, face.y, Size / 232.0F, t.accent);
+        }
+        const std::string what = setup.bot ? say("Contre {0}", {botByKey(setup.opponent).name}) : tr(setup.training ? "Entraînement" : "À deux");
+        app.gfx.middle("Reprendre", x + 110, y + 32, 38, t.onDeep, Align::Left, Title, 380);
+        app.gfx.middle(what + ", " + say("coup {0}", {std::to_string((game.record.size() + 1) / 2)}), x + 110, y + 64, 19, t.soft, Align::Left, Plain, 390);
+        chevron(app, x + ScreenWidth - 32, y + Size / 2.0F, 10, t.onDeep);
+        if (live) app.zone(band, Resume);
+        return y + Size;
+    }
+
+    struct Family { const char* name; std::vector<int> entries; };
+    static constexpr int Side = 864, FamilyId = 100, Fold = 230;
 
     static const std::vector<Family>& families() {
-        static const std::vector<Family> list = {{"Jouer", BotGame, 3}, {"Progresser", Practise, 2}, {"Apprendre", Courses, 2}, {"Chess.com", ChessCom, 1}, {"Réglages", Settings, 1}};
+        static const std::vector<Family> list = {{"Jouer", {BotGame, TwoPlayers, OnlineGame}}, {"Séance du jour", {Today}}, {"Progresser", {Practise, Puzzles, Finals}},
+                                                 {"Apprendre", {Courses, Openings}}, {"Chess.com", {ChessCom}}, {"Profil", {Profile, Rewards, Abilities}}, {"Réglages", {Settings}}};
         return list;
     }
     static const std::vector<const char*>& entries() {
-        static const std::vector<const char*> list = {"Reprendre", "Contre un bot", "À deux", "En ligne", "Entraînement", "Problèmes", "Leçons", "Ouvertures", "Chess.com", "Réglages"};
+        static const std::vector<const char*> list = {"Reprendre", "Contre un bot", "À deux", "En ligne", "Entraînement", "Problèmes", "Leçons", "Ouvertures", "Chess.com", "Réglages", "Séance du jour", "Finales", "Mon profil", "Succès", "Compétences"};
         return list;
+    }
+
+    // L'entrée voisine, dans l'ordre affiché ; la partie en attente est tout en haut.
+    static int beside(int id, int step, bool waiting) {
+        std::vector<int> order;
+        if (waiting) order.push_back(Resume);
+        for (const Family& family : families()) order.insert(order.end(), family.entries.begin(), family.entries.end());
+        const int count = static_cast<int>(order.size()), at = static_cast<int>(std::find(order.begin(), order.end(), id) - order.begin());
+        return order[static_cast<std::size_t>((at + step + count) % count)];
+    }
+
+    // Ce qui reste de la séance.
+    static std::string remaining(const App& app) {
+        return app.daily.finished() ? tr("terminée") : app.daily.minutes() > 0 ? say("{0} min", {std::to_string(app.daily.minutes())}) : std::string{};
     }
 
     // Chaque entrée a son bruit, une fois que le curseur s'y repose.
     void moved(App& app) const {
         app.audio.play("cran");
         app.audio.stop("entree-");
-        if (focus_ != Resume) app.audio.play("entree-" + std::to_string(focus_), 1, 1, 200);
+        // En attendant les leurs, la séance et les finales empruntent celui des leçons et des problèmes ; le profil n'en a pas.
+        const int sound = focus_ == Today ? static_cast<int>(Courses) : focus_ == Finals ? static_cast<int>(Puzzles) : focus_;
+        if (focus_ != Resume && focus_ < Profile) app.audio.play("entree-" + std::to_string(sound), 1, 1, 200);
     }
 
     static void open(App& app, int id) {
@@ -179,6 +483,11 @@ private:
             case Openings: app.push(makeOpeningsScreen()); break;
             case ChessCom: app.push(makeChessComScreen()); break;
             case Settings: app.push(makeSettingsScreen()); break;
+            case Today: app.push(makeDailyScreen()); break;
+            case Finals: app.push(makeEndgamesScreen()); break;
+            case Profile: app.push(makeProfileScreen()); break;
+            case Rewards: app.push(makeAchievementsScreen()); break;
+            case Abilities: app.push(makeStrengthsScreen()); break;
             default: break;
         }
     }
@@ -186,20 +495,44 @@ private:
     // Ce qui attend aujourd'hui, à droite de l'entrée.
     static std::string waitingFor(App& app, int id) {
         if ((id == BotGame && app.saved.at(SavedGames::Bot)) || (id == TwoPlayers && app.saved.at(SavedGames::Hotseat)) || (id == Practise && app.saved.at(SavedGames::Training))) return tr("à reprendre");
-        const std::size_t due = id == Openings ? app.revisions.dueOpenings(today()).size() : id == Puzzles ? app.revisions.dueMistakes(today()).size() : 0;
+        const std::size_t due = id == Openings ? app.revisions.dueOpenings(today()).size() : id == Puzzles ? app.revisions.due(today()) : 0;
         return due == 0 ? std::string{} : say("{0} à revoir", {std::to_string(due)});
     }
 
-    static void drawCat(App& app, int focus) {
+    void drawCat(App& app, int wanted) {
         const Theme& t = app.theme();
+        const float open = app.motion.turn(said_, wanted);
+        const int focus = said_.shown;
         const Jaw jaw = focus == Courses ? Jaw::Flat : focus == Puzzles ? Jaw::Pout : Jaw::Grin;
-        app.gfx.cat(focus == Courses ? "accueil/lunettes" : "accueil/normal", 0, 0, 1, t.back);
         const bool grin = jaw == Jaw::Grin;
         const SDL_FRect mouth{82, grin ? 414.0F : jaw == Jaw::Pout ? 436.0F : 446.0F, 700, grin ? 278.0F : 226.0F};
         const float bend = grin ? 0.2F : 0.12F;
-        app.gfx.mouth(mouth, jaw, t.jaw, bend);
-        const std::string word = upper(tr(entries()[focus]));
-        app.gfx.teeth(word, mouth, jaw, t.teeth, bend, grin ? 0.05F : 0.075F, letters(word) < 7 ? 0.15F : grin ? 0.075F : 0.06F);
+        app.pose.home = true;
+        const std::string thing = thingOf(wanted);
+        app.pose.glasses = thing == "accueil/monture";
+        app.pose.worn = app.pose.glasses ? "" : thing;
+        app.pose.mouth = mouth;
+        const std::string word = upper(tr(focus == Today ? "Séance" : focus == Profile ? "Profil" : entries()[focus]));
+        const SDL_Rect side{0, 0, Side, ScreenHeight};
+        const Gfx::Clipped clipped(app.gfx, side);
+        costume_.draw(app, thing, 0, 0, 1, [&](float cx, float cy) {
+            const SDL_FRect moved{mouth.x + cx, mouth.y + cy, mouth.w, mouth.h};
+            const Gfx::Squashed squashed(app.gfx, {432 + cx, moved.y + moved.h * 0.35F}, 0.75F + 0.25F * open, 0.2F + 0.8F * open);
+            app.gfx.mouth(moved, jaw, t.jaw, bend);
+            app.gfx.teeth(word, moved, jaw, t.teeth, bend, grin ? 0.05F : 0.075F, letters(word) < 7 ? 0.15F : grin ? 0.075F : 0.06F);
+        });
+    }
+
+    // Une chose par famille : elle ne change pas d'une entrée à l'autre de la même.
+    static std::string thingOf(int id) {
+        switch (id) {
+            case Today: case Practise: case Puzzles: case Finals: return "accueil/bandeau";
+            case Courses: case Openings: return "accueil/monture";
+            case ChessCom: return "accueil/casquette";
+            case Profile: case Rewards: case Abilities: return "accueil/couronne";
+            case Settings: return "accueil/engrenage";
+            default: return "piece/wp";
+        }
     }
 
     // La partie quittée en dernier. Renvoie l'ordonnée de la suite.
@@ -226,7 +559,10 @@ private:
         return y + size + (focused ? 26 : 10);
     }
 
-    int focus_ = BotGame;
+    int focus_ = BotGame, tab_ = 0, left_ = 0, unfolded_ = 0;
+    Uint32 tabAt_ = 0, unfoldedAt_ = 0, foldFrame_ = 0;
+    Costume costume_;
+    Motion::Turn<int> said_;  // l'entrée qu'il est en train de dire
     bool first_ = true;
 };
 
@@ -247,13 +583,16 @@ public:
             first_ = true;  // le curseur rejoint le bot tiré
             return;
         }
-        if (input.action == Action::X) return app.push(makePaceScreen(app.settings.botPace));
-        if (input.action == Action::Minus) {
+        if (tall()) list_.update(input, listHeight(app));
+        const int touched = tall() && input.tapped ? app.hit(input.x, input.y) : -1;
+        if (input.action == Action::X || touched == PaceId) return app.push(makePaceScreen(app.settings.botPace));
+        if (input.action == Action::Minus || touched == SideId) {
+            app.audio.play("cran");
             app.settings.botColor = (app.settings.botColor + 1) % 3;
             app.settings.save();
             return;
         }
-        const int chosen = focus_.update(app, input);
+        const int chosen = tall() && !input.tapped ? -1 : focus_.update(app, input);  // un doigt qui défile ne choisit rien
         const bool other = input.action == Action::L || input.action == Action::R;
         if (other || (chosen >= TabId && chosen < TabId + 2)) return open(app, other ? !famous(app) : chosen == TabId + 1);
         if (focus_.id < count(app)) {
@@ -267,6 +606,7 @@ public:
     }
 
     void draw(App& app) override {
+        if (tall()) return drawTall(app);
         const Theme& t = app.theme();
         app.gfx.middle("Qui sort ses griffes ?", 26, 46, 64, t.onBack, Align::Left, Title, 430);
         tabs(app, {"Bots", "Grands joueurs"}, famous(app) ? 1 : 0, {476, 24, 384, 44}, 28, TabId);
@@ -278,7 +618,102 @@ public:
     }
 
 private:
-    static constexpr int TabId = 400, LevelId = 300, Play = 100;
+    static constexpr int TabId = 400, LevelId = 300, Play = 100, SideId = 500, PaceId = 501;
+
+    // --- À la verticale : le damier défile, l'adversaire choisi reste en bas.
+    static constexpr int CellW = 172, CellH = 184, CellGap = 6;
+
+    static int listHeight(const App& app) { return famous(app) ? (count(app) + 2) / 3 * (CellH + CellGap) + 66 : static_cast<int>(botTiers().size()) * (CellH + 46); }
+
+    void drawTall(App& app) {
+        const Theme& t = app.theme();
+        title(app, "Qui sort ses griffes ?");
+        backButton(app);
+        tabs(app, {"Bots", "Grands joueurs"}, famous(app) ? 1 : 0, {}, 36, TabId);
+        const int go = bottomButtonTop(), panel = go - 224;
+        list_.view = {0, Content.y, ScreenWidth, panel - Content.y};
+        const int chosen = current(app), top = list_.view.y - static_cast<int>(list_.offset);
+        if (seen_ != app.settings.bot) {  // le bot choisi est visible à l'ouverture
+            if (seen_.empty() || famous(app) != isPlayerKey(seen_)) {
+                // Juste assez pour voir toute sa rangée, calé sur un titre de catégorie.
+                const int step = famous(app) ? CellH + CellGap : CellH + 46, end = (chosen / 3 + 1) * step + (famous(app) ? 66 : 0);
+                const int rows = std::max(0, (end - list_.view.h + step - 1) / step);
+                list_.offset = static_cast<float>(std::clamp(rows * step, 0, std::max(0, listHeight(app) - list_.view.h)));
+            }
+            seen_ = app.settings.bot;
+        }
+        {
+            const Gfx::Clipped clipped(app.gfx, list_.view);
+            int y = top;
+            if (famous(app)) {
+                const int level = botByKey(app.settings.bot).elo;
+                for (int k = 0; k < 4; ++k) {
+                    const SDL_Rect rect{16 + k * 133, y, 129, 60};
+                    const SDL_Color ink = tile(app, rect, level == PlayerLevels[k] ? t.accent : t.card);
+                    app.gfx.middle(std::to_string(PlayerLevels[k]), rect.x + rect.w / 2, y + 30, 32, ink, Align::Center, Title);
+                    clippedZone(app, rect, list_.view, LevelId + k);
+                }
+                y += 66;
+            }
+            for (int i = 0; i < count(app); ++i) {
+                const int row = i / 3, column = i % 3;
+                int at = y + row * (CellH + CellGap);
+                if (!famous(app)) {
+                    at = y + row * (CellH + 46) + 40;
+                    if (column == 0) {
+                        app.gfx.middle(botTiers()[row], 20, at - 20, 32, t.onBack, Align::Left, Title, 300);
+                        app.gfx.middle(say("{0} à {1}", {std::to_string(bots()[i].elo), std::to_string(bots()[i + 2].elo)}), ScreenWidth - 20, at - 19, 19, t.onBack, Align::Right, Plain, 200);
+                    }
+                }
+                const SDL_Rect rect{16 + column * (CellW + CellGap), at, CellW, CellH};
+                if (rect.y > list_.view.y + list_.view.h || rect.y + rect.h < list_.view.y) continue;
+                drawTallCell(app, i, rect, i == chosen);
+            }
+        }
+        list_.bar(app, listHeight(app));
+
+        const BotProfile& bot = botByKey(app.settings.bot);
+        app.gfx.fill({0, panel, ScreenWidth, go - panel}, t.deep);
+        const int elo = app.gfx.middle(std::to_string(bot.elo), 24, panel + 40, 62, t.accent);
+        const int x = 24 + elo + 18;
+        app.gfx.middle(bot.name, x, panel + 27, 36, t.onDeep, Align::Left, Title, ScreenWidth - 24 - x);
+        app.gfx.middle(bot.title, x, panel + 57, 19, t.soft, Align::Left, Bold, ScreenWidth - 24 - x);
+        app.gfx.paragraph(bot.description, 24, panel + 78, ScreenWidth - 48, 20, t.onDeep, 56);
+        static const char* sides[3] = {"Blancs", "Noirs", "Hasard"};
+        const std::string values[2] = {tr(sides[app.settings.botColor]), shortPace(app.settings.botPace)};
+        static const char* labels[2] = {"Votre couleur", "Pendule"};
+        for (int i = 0; i < 2; ++i) {
+            const SDL_Rect rect{16 + i * 267, panel + 142, 261, 70};
+            const SDL_Color ink = tile(app, rect, t.raised);
+            app.gfx.middle(labels[i], rect.x + 16, rect.y + 22, 17, t.soft, Align::Left, Plain, 200);
+            app.gfx.middle(values[i], rect.x + 16, rect.y + 47, 22, ink, Align::Left, Bold, 204);
+            chevron(app, rect.x + rect.w - 22, rect.y + 35, 8, ink);
+            app.zone(rect, SideId + i);
+        }
+        bottomButton(app, say("Jouer contre {0}", {shortName(bot.name)}), Play);
+    }
+
+    void drawTallCell(App& app, int i, const SDL_Rect& rect, bool on) {
+        const Theme& t = app.theme();
+        const bool player = famous(app);
+        const std::string key = player ? famousPlayers()[i].key : bots()[i].key, name = player ? tr(famousPlayers()[i].name) : std::string(bots()[i].name);
+        const SDL_Color ground = (i / 3 + i % 3) % 2 == 0 ? t.light : t.dark;
+        app.gfx.fill(rect, ground);
+        {
+            const Gfx::Clipped clipped(app.gfx, rect);
+            // Le menton touche le bas de la case ; l'elo reste au-dessus des oreilles.
+            const float s = player ? (on ? 0.55F : 0.60F) : on ? 0.49F : 0.55F;
+            const std::string word = upper(shortName(name));
+            talkingCat(app, "bot/" + key, rect.x + rect.w / 2.0F - 100 * s, rect.y + rect.h - (on ? 15 : 0) - 282 * s, s, ground, {word, Jaw::Grin, 204, 74, -1});
+        }
+        if (!player) {
+            const int inset = on ? 18 : 10;
+            app.gfx.middle(std::to_string(bots()[i].elo), rect.x + rect.w - inset, rect.y + inset + (on ? 7 : 9), 18, ink::Night, Align::Right, Bold);
+            if (app.settings.beatenBots.count(key) > 0) medal(app, "meilleur", {rect.x + inset - 2, rect.y + inset - 4, 26, 26});
+        }
+        if (on) cursor(app, rect);
+        clippedZone(app, rect, list_.view, i);
+    }
 
     static bool famous(const App& app) { return isPlayerKey(app.settings.bot); }
     static int count(const App& app) { return static_cast<int>(famous(app) ? famousPlayers().size() : bots().size()); }
@@ -304,8 +739,15 @@ private:
     void drawChosen(App& app, const BotProfile& bot) {
         const Theme& t = app.theme();
         const std::string key = std::string(bot.key).substr(0, std::string(bot.key).find('@'));
-        constexpr int X = 866, W = ScreenWidth - X;
-        namedCat(app, key, bot.name, {X, 0, W, 474}, groundOf(app, key), -5);
+        const int X = 866, W = ScreenWidth - X;
+        // Le précédent plonge, le suivant surgit.
+        const float up = app.motion.turn(portrait_, {key, bot.name});
+        const SDL_Rect frame{X, 0, W, 474};
+        {
+            const Gfx::Clipped clipped(app.gfx, frame);
+            app.gfx.fill(frame, groundOf(app, portrait_.shown.first));
+            namedCat(app, portrait_.shown.first, portrait_.shown.second, {X, static_cast<int>(std::lround(474 * (1 - up))), W, 474}, groundOf(app, portrait_.shown.first), -5);
+        }
         const SDL_Rect panel{X, 474, W, 182};
         const SDL_Color ink = tile(app, panel, t.deep);
         const int elo = app.gfx.middle(std::to_string(bot.elo), X + 24, 512, 58, t.accent);
@@ -321,7 +763,7 @@ private:
             for (int j = 0; j < 5; ++j) app.gfx.fill({X + 236 + j * 31, y - 5, 26, 10}, j < bot.traits[k] ? t.accent : t.raised);
         }
         const SDL_Rect go{X, 656, W, 64};
-        const SDL_Color word = tile(app, go, focus_.id == Play ? t.accent : t.action);
+        const SDL_Color word = pick(app, go, focus_.id == Play, t.action);
         app.gfx.middle("Jouer", X + W / 2, go.y + 32, 50, word, Align::Center);
         app.zone(go, Play);
     }
@@ -402,6 +844,9 @@ private:
     Focus focus_;
     bool first_ = true;
     std::string other_;    // l'adversaire choisi dans l'autre onglet
+    Motion::Turn<std::pair<std::string, std::string>> portrait_;
+    Flick list_;
+    std::string seen_;
     std::string greeted_;  // la dernière voix entendue
 };
 
@@ -418,7 +863,7 @@ public:
             drawStart(app, setup);
             setup.autoRotate = app.settings.autoRotate;
             chooseSide(app, setup, app.settings.hotseatSide);
-            setup.twoPads = app.settings.twoPads;
+            setup.twoPads = !Web && app.settings.twoPads;
             if (setup.twoPads && !app.pairPads()) return app.toast("Il faut deux Joy-Con ou deux manettes. Sinon, choisissez Tactile");
             return app.replace(makeGameScreen(setup));
         }
@@ -429,7 +874,50 @@ public:
         app.settings.save();
     }
 
+    // Les deux joueurs face à face, chacun tourné vers le sien.
+    void drawTall(App& app) {
+        const Theme& t = app.theme();
+        const bool black = app.settings.hotseatSide == 1;
+        const int go = bottomButtonTop(), choices = go - 392;
+        const int half = choices / 2;
+        const SDL_Rect high{0, 0, ScreenWidth, half}, low{0, half, ScreenWidth, choices - half};
+        app.gfx.fill(high, rgb(0x8f7cc4));
+        app.gfx.fill(low, t.accent);
+        const float scale = std::min(1.5F, (half - SafeTop / 2) / 205.0F), x = ScreenWidth / 2.0F - 100 * scale;
+        {
+            const Gfx::Clipped clipped(app.gfx, high);
+            app.gfx.upsideDown(ScreenWidth / 2, half / 2);
+            talkingCat(app, black ? "court/blanc-vus" : "court/vus", x, 8 - 71 * scale, scale, rgb(0x8f7cc4), {tr("J2"), Jaw::Grin, 196, 66, 0.34F});
+            app.gfx.upright();
+        }
+        {
+            const Gfx::Clipped clipped(app.gfx, low);
+            talkingCat(app, black ? "court/vus" : "court/blanc-vus", x, half + 8 - 71 * scale, scale, t.accent, {tr("J1"), Jaw::Grin, 196, 66, 0.34F});
+        }
+        app.gfx.fill({0, choices, ScreenWidth, ScreenHeight - choices}, t.back);
+        static const char* names[2] = {"Plateau fixe", "Plateau tournant"};
+        static const char* details[2] = {"Le joueur 1 reste en bas", "Il se tourne vers le joueur au trait"};
+        for (int i = 0; i < 2; ++i) {
+            const SDL_Rect rect{16 + i * 267, choices + 16, 261, 146};
+            const SDL_Color ink = tile(app, rect, app.settings.autoRotate == (i == 1) ? t.accent : t.card);
+            drawBoard(app, {rect.x + 12, rect.y + 13, 80, 80}, i == 1);
+            app.gfx.paragraph(names[i], rect.x + 104, rect.y + 16, 150, 33, ink, 78, Align::Left, Title);
+            app.gfx.middle(details[i], rect.x + 12, rect.y + 120, 17, ink, Align::Left, Plain, 240);
+            app.zone(rect, i);
+        }
+        app.gfx.middle("Le joueur 1 a les", 16, choices + 190, 21, t.onBack, Align::Left, Bold, 400);
+        for (int k = 0; k < 3; ++k) {
+            const SDL_Rect rect{16 + k * 178, choices + 210, 172, 70};
+            sideButton(app, rect, k, app.settings.hotseatSide == k, false);
+            app.zone(rect, 200 + k);
+        }
+        paceButton(app, {16, choices + 296, ScreenWidth - 32, 80}, app.settings.hotseatPace, false, 400);
+        bottomButton(app, "Commencer la partie", 100);
+        backButton(app);
+    }
+
     void draw(App& app) override {
+        if (tall()) return drawTall(app);
         const Theme& t = app.theme();
         // Les deux joueurs face à face.
         const bool black = app.settings.hotseatSide == 1;
@@ -460,13 +948,13 @@ public:
         }
         note(app, "Le joueur 1 a les", 424, 326, 400);
         for (int k = 0; k < 3; ++k) {
-            const SDL_Rect rect{424 + k * 138, 344, 134, 92};
+            const SDL_Rect rect = Web ? SDL_Rect{424 + k * 279, 344, 272, 92} : SDL_Rect{424 + k * 138, 344, 134, 92};
             sideButton(app, rect, k, app.settings.hotseatSide == k, focus_.id == 200 + k);
             app.zone(rect, 200 + k);
         }
-        note(app, "Commandes", 844, 326, 400);
+        if (!Web) note(app, "Commandes", 844, 326, 400);
         static const char* controls[2] = {"Tactile", "2 Joy-Con"};
-        for (int k = 0; k < 2; ++k) {
+        for (int k = 0; k < 2 && !Web; ++k) {
             const SDL_Rect rect{844 + k * 207, 344, 203, 92};
             const SDL_Color ink = choice(app, rect, app.settings.twoPads == (k == 1));
             app.gfx.middle(controls[k], rect.x + rect.w / 2, rect.y + 46, 36, ink, Align::Center, Title, rect.w - 20);
@@ -477,7 +965,7 @@ public:
         const SDL_Rect go{424, 548, 830, 108};
         const SDL_Color ink = choice(app, go, focus_.id == 100);
         app.gfx.middle("Commencer la partie", go.x + 28, go.y + 42, 56, ink, Align::Left, Title, 700);
-        app.gfx.middle(app.settings.twoPads ? "Un Joy-Con chacun, tenu de côté : le stick vise, le bouton de droite valide" : "Touchez une pièce puis sa case, ou faites-la glisser",
+        app.gfx.middle(!Web && app.settings.twoPads ? "Un Joy-Con chacun, tenu de côté : le stick vise, le bouton de droite valide" : "Touchez une pièce puis sa case, ou faites-la glisser",
                        go.x + 28, go.y + 86, 18, ink, Align::Left, Plain, 700);
         key(app, "+", go.x + go.w - 54, go.y + 54, 26, t.deep, inkOn(app, t.deep));
         app.zone(go, 100);
@@ -522,14 +1010,12 @@ public:
             first_ = false;
             for (std::size_t i = 0; i < themes().size(); ++i) if (app.settings.theme == themes()[i].key) focus_.id = static_cast<int>(i);
         }
-        const int chosen = focus_.update(app, input);
+        if (tall()) list_.update(input, height_);
+        const int chosen = tall() && !input.tapped ? -1 : focus_.update(app, input);
         if (changeTab(app, input, chosen, 1) || chosen < 0) return;
         Settings& s = app.settings;
         if (chosen < 100) {
-            s.theme = themes()[chosen].key;
-            app.applyTheme();
-            app.audio.stop("valide");
-            app.audio.play("robe");
+            return setting::wear(app, themes()[chosen]);
         } else if (chosen < 200) {
             s.board = boardStyles()[chosen - 100].key;
         } else if (chosen < 300) {
@@ -546,21 +1032,90 @@ public:
         if (!s.save()) app.toast("Enregistrement des réglages impossible");
     }
 
+    // Le plateau et les pièces choisis en haut, puis tout ce qu'on peut changer.
+    void drawTall(App& app) {
+        const Theme& t = app.theme();
+        title(app, "Réglages");
+        backButton(app);
+        drawTabs(app, 1);
+        const int bottom = ScreenHeight, size = ScreenWidth / 8;
+        const SDL_Rect strip{0, Content.y, ScreenWidth, 2 * size};
+        {
+            const Gfx::Clipped clipped(app.gfx, strip);
+            app.gfx.board({0, strip.y, ScreenWidth, ScreenWidth});
+            static constexpr PieceType order[8] = {PieceType::Rook, PieceType::Knight, PieceType::Bishop, PieceType::Queen, PieceType::King, PieceType::Pawn, PieceType::Pawn, PieceType::Pawn};
+            for (int i = 0; i < 8; ++i) for (int row = 0; row < 2; ++row) app.gfx.piece({order[row == 0 ? i : 7 - i], row == 0 ? Color::Black : Color::White}, {i * size, strip.y + row * size, size, size});
+        }
+        list_.view = {0, strip.y + strip.h + 8, ScreenWidth, bottom - strip.y - strip.h - 8};
+        int y = list_.view.y - static_cast<int>(list_.offset) + 8;
+        const int start = y;
+        const Gfx::Clipped clipped(app.gfx, list_.view);
+        const auto heading = [&](const char* name, const std::string& value) {
+            app.gfx.middle(name, 16, y + 18, 34, t.onBack);
+            app.gfx.middle(value, ScreenWidth - 16, y + 20, 19, t.onBack, Align::Right, Bold, 300);
+            y += 46;
+        };
+        const auto place = [&](int id, const SDL_Rect& rect, bool on) {
+            if (on) for (const auto& [inset, width, color] : {std::tuple{0, 6, t.deep}, {6, 4, t.accent}}) {
+                const SDL_Rect r{rect.x + inset, rect.y + inset, rect.w - 2 * inset, rect.h - 2 * inset};
+                app.gfx.fill({r.x, r.y, r.w, width}, color), app.gfx.fill({r.x, r.y + r.h - width, r.w, width}, color);
+                app.gfx.fill({r.x, r.y, width, r.h}, color), app.gfx.fill({r.x + r.w - width, r.y, width, r.h}, color);
+            }
+            clippedZone(app, rect, list_.view, id);
+        };
+        std::string worn;
+        for (const Theme& theme : themes()) if (app.settings.theme == theme.key) worn = tr(theme.name);
+        heading("Robe du chat", worn);
+        const Theme* current = &app.theme();
+        for (int i = 0; i < static_cast<int>(themes().size()); ++i) {
+            const Theme& coat = themes()[i];
+            const SDL_Rect rect{16 + i % 5 * 106, y + i / 5 * 106, 100, 100};
+            app.gfx.fill(rect, coat.back);
+            {
+                const Gfx::Clipped inside(app.gfx, rect);
+                app.gfx.setCoat(coat);
+                app.gfx.cat("chat/vus", rect.x + 8.0F, rect.y + 6.0F, 0.42F, coat.back);
+                app.gfx.setCoat(*current);
+            }
+            place(i, rect, app.settings.theme == coat.key);
+        }
+        y += (static_cast<int>(themes().size()) + 4) / 5 * 106 + 14;
+        std::string board;
+        for (const BoardStyle& style : boardStyles()) if (app.settings.board == style.key) board = tr(style.name);
+        heading("Plateau", board);
+        for (int i = 0; i < static_cast<int>(boardStyles().size()); ++i) {
+            const SDL_Rect rect{16 + i % 6 * 89, y + i / 6 * 89, 83, 83};
+            {
+                const Gfx::Clipped inside(app.gfx, rect);
+                app.gfx.board({rect.x, rect.y, 168, 168}, boardStyles()[i]);
+            }
+            place(100 + i, rect, app.settings.board == boardStyles()[i].key);
+        }
+        y += (static_cast<int>(boardStyles().size()) + 5) / 6 * 89 + 14;
+        std::string pieces;
+        for (const PieceSet& set : pieceSets()) if (app.settings.pieces == set.key) pieces = tr(set.name);
+        heading("Pièces", pieces);
+        for (int i = 0; i < static_cast<int>(pieceSets().size()); ++i) {
+            const SDL_Rect rect{16 + i % 3 * 178, y + i / 3 * 118, 172, 112};
+            const SDL_Color ink = tile(app, rect, t.card);
+            samples(app, pieceSets()[i].key, {rect.x + 22, rect.y + 14, 128, 62});
+            app.gfx.middle(pieceSets()[i].name, rect.x + 86, rect.y + 93, 18, ink, Align::Center, Bold, 150);
+            place(200 + i, rect, app.settings.pieces == pieceSets()[i].key);
+        }
+        y += (static_cast<int>(pieceSets().size()) + 2) / 3 * 118 + 14 + SafeBottom;
+        height_ = y - start + 8;
+        list_.bar(app, height_);
+    }
+
     void draw(App& app) override {
+        if (tall()) return drawTall(app);
         const Theme& t = app.theme();
         title(app, "Réglages");
         drawTabs(app, 1);
         drawPreview(app);
         app.gfx.middle("Robe du chat", 456, 114, 34, t.onBack);
         for (int i = 0; i < static_cast<int>(themes().size()); ++i) {
-            const Theme& coat = themes()[i];
-            const SDL_Rect rect{456 + i * 89, 140, 85, 85};
-            app.gfx.fill(rect, coat.back);
-            app.gfx.clip(&rect);
-            coatCat(app, coat, rect);
-            app.gfx.clip(nullptr);
-            app.gfx.middle(coat.name, rect.x + 42, rect.y + 103, 15, t.onBack, Align::Center, Plain, 87);
-            mark(app, rect, i, app.settings.theme == coat.key);
+            setting::coat(app, themes()[i], {456 + i * 89, 140, 85, 85}, i, focus_.id == i);
         }
         app.gfx.middle("Plateau", 456, 288, 34, t.onBack);
         for (int i = 0; i < static_cast<int>(boardStyles().size()); ++i) {
@@ -568,7 +1123,7 @@ public:
             app.gfx.clip(&rect);
             app.gfx.board({rect.x, rect.y, 122, 122}, boardStyles()[i]);
             app.gfx.clip(nullptr);
-            mark(app, rect, 100 + i, app.settings.board == boardStyles()[i].key);
+            setting::mark(app, rect, 100 + i, focus_.id == 100 + i, app.settings.board == boardStyles()[i].key);
         }
         const int shown = focus_.id >= 100 && focus_.id < 200 ? focus_.id - 100 : -1;
         std::string board;
@@ -578,18 +1133,18 @@ public:
         app.gfx.middle(board, 1254, 290, 18, t.onBack, Align::Right, Plain, 400);
         app.gfx.middle("Pièces", 456, 416, 34, t.onBack);
         const std::string active = app.skins->activePack();
-        for (int i = 0; i <= static_cast<int>(pieceSets().size()); ++i) {
-            const SDL_Rect rect{456 + i % 6 * 134, 442 + i / 6 * 109, 128, 104};
+        for (int i = 0; i <= static_cast<int>(pieceSets().size()) - (Web ? 1 : 0); ++i) {  // pas de carte SD dans une page
+            const SDL_Rect rect{456 + i % 7 * 115, 442 + i / 7 * 109, 108, 104};
             const bool card = i == static_cast<int>(pieceSets().size());
             const bool on = card ? !active.empty() : active.empty() && app.settings.pieces == pieceSets()[i].key;
             const int id = card ? SdCard : 200 + i;
             const SDL_Color ink = choice(app, rect, on);
             if (card) {
-                app.gfx.glyph("+", rect.x + 64.0F, rect.y + 38.0F, 54, on ? ink : t.action, Title);
+                app.gfx.glyph("+", rect.x + 54.0F, rect.y + 38.0F, 54, on ? ink : t.action, Title);
             } else {
-                samples(app, pieceSets()[i].key, {rect.x + 12, rect.y + 10, 104, 58});
+                samples(app, pieceSets()[i].key, {rect.x + 3, rect.y + 12, 102, 50});
             }
-            app.gfx.middle(!card ? pieceSets()[i].name : on ? active : "Carte SD", rect.x + 64, rect.y + 84, 17, ink, Align::Center, Bold, 118);
+            app.gfx.middle(!card ? pieceSets()[i].name : on ? active : "Carte SD", rect.x + 54, rect.y + 84, 15, ink, Align::Center, Bold, 104);
             if (focus_.id == id) frame(app, rect);
             app.zone(rect, id);
         }
@@ -599,33 +1154,12 @@ public:
 private:
     static constexpr int SdCard = 300;
 
-    // Le choix actif est entouré d'ambre ; le curseur, d'un cadre double.
-    void mark(App& app, const SDL_Rect& rect, int id, bool active) {
-        const Theme& t = app.theme();
-        if (focus_.id == id) {
-            frame(app, {rect.x - 4, rect.y - 4, rect.w + 8, rect.h + 8});
-        } else if (active) {
-            for (const SDL_Rect& side : {SDL_Rect{rect.x - 4, rect.y - 4, rect.w + 8, 6}, {rect.x - 4, rect.y + rect.h - 2, rect.w + 8, 6},
-                                         {rect.x - 4, rect.y - 4, 6, rect.h + 8}, {rect.x + rect.w - 2, rect.y - 4, 6, rect.h + 8}}) app.gfx.fill(side, t.accent);
-        }
-        if (active) medal(app, "bon", {rect.x + rect.w - 18, rect.y - 8, 26, 26});
-        app.zone(rect, id);
-    }
-
-    // Le chat du Chesshire dans une autre robe que celle de l'application.
-    static void coatCat(App& app, const Theme& coat, const SDL_Rect& rect) {
-        const Theme* current = &app.theme();
-        app.gfx.setCoat(coat);
-        app.gfx.cat("chat/vus", rect.x + 7.0F, rect.y + 3.0F, 71 / 200.0F, coat.back);
-        app.gfx.setCoat(*current);
-    }
-
     static void samples(App& app, const std::string& set, const SDL_Rect& rect) {
         const int size = rect.h, gap = rect.w - 2 * size;
         const SDL_Rect left{rect.x, rect.y, size, size}, right{rect.x + size + gap, rect.y, size, size};
-        if (set == "chats") {
-            app.gfx.sign("piece/wn", left);
-            app.gfx.sign("piece/bq", right);
+        if (!drawnPieces(set, true).empty()) {
+            app.gfx.sign(drawnPieces(set, true) + "wn", left);
+            app.gfx.sign(drawnPieces(set, false) + "bq", right);
         } else {
             app.gfx.image("pieces/" + set + "/wn", left);
             app.gfx.image("pieces/" + set + "/bq", right);
@@ -667,6 +1201,8 @@ private:
 
     Focus focus_;
     bool first_ = true;
+    Flick list_;
+    int height_ = 0;
 };
 
 class LanguageScreen : public Screen {
@@ -690,12 +1226,14 @@ public:
         for (int i = 0; i <= static_cast<int>(languages().size()); ++i) {
             // La première tuile, double, suit la console.
             const int place = i == 0 ? 0 : i + 1;
-            const SDL_Rect rect{Content.x + place % 3 * 280, Content.y + place / 3 * 113, i == 0 ? 550 : 270, 105};
+            const int row = std::min(104, Content.h / 8);
+            const SDL_Rect rect = tall() ? SDL_Rect{Content.x + (i == 0 ? 0 : (i - 1) % 2 * 267), Content.y + (i + 1) / 2 * row, i == 0 || (i % 2 == 1 && i == static_cast<int>(languages().size())) ? Content.w : 261, row - 6}
+                                         : SDL_Rect{Content.x + place % 3 * 280, Content.y + place / 3 * 113, i == 0 ? 550 : 270, 105};
             const bool on = i == 0 ? app.settings.language.empty() : app.settings.language == languages()[i - 1].code;
-            const SDL_Color ink = choice(app, rect, on);
-            app.gfx.middle(i == 0 ? "Langue de la console" : languages()[i - 1].name, rect.x + 22, rect.y + (i == 0 ? 42 : 52), 36, ink, Align::Left, Title, rect.w - 44);
-            if (i == 0) app.gfx.middle(on ? language().name : "Automatique", rect.x + 22, rect.y + 78, 18, ink, Align::Left, Plain, rect.w - 44);
-            if (focus_.id == i) frame(app, rect);
+            const SDL_Color ink = tall() ? tile(app, rect, on ? app.theme().accent : app.theme().card) : choice(app, rect, on);
+            app.gfx.middle(i == 0 ? "Langue de la console" : languages()[i - 1].name, rect.x + 22, rect.y + (i == 0 ? rect.h * 2 / 5 : rect.h / 2), 36, ink, Align::Left, Title, rect.w - 44);
+            if (i == 0) app.gfx.middle(on ? language().name : "Automatique", rect.x + 22, rect.y + rect.h * 3 / 4, 18, ink, Align::Left, Plain, rect.w - 44);
+            if (focus_.id == i && !tall()) frame(app, rect);
             app.zone(rect, i);
         }
         footer(app, {{Action::Confirm, "Choisir"}, {Action::Back, "Retour"}}, Content.x);
@@ -705,19 +1243,22 @@ private:
     Focus focus_;
 };
 
-constexpr int RowStep = 70, RowHeight = 64;  // lignes des réglages et des crédits
+constexpr int RowStep = 70, RowHeight = 64;  // lignes des crédits
 
 // Les auteurs et les licences ; les liens et les textes complets sont dans THIRD_PARTY_NOTICES.
 class CreditsScreen : public Screen {
 public:
     void update(App& app, const Input& input) override {
+        if (tall()) list_.update(input, height_);
         if (input.action == Action::Back) app.pop();
     }
+
+    Flick list_;
+    int height_ = 0;
 
     void draw(App& app) override {
         struct Entry { const char *name, *role, *licence; };
         static constexpr Entry Entries[] = {
-            {"Chess NX v2", "Par DanyBOMB : règles, Lichess, skins et audio", "MIT"},
             {"Stockfish 11", "Par les auteurs de Stockfish : le moteur des bots, modifié", "GPLv3"},
             {"Green Chess", "Les pièces, sauf les chats, d'après des images de Wikipédia", "CC BY-SA 3.0"},
             {"Lichess", "Les problèmes et les noms des ouvertures", "CC0"},
@@ -729,6 +1270,25 @@ public:
                "Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.");
         title(app, "Crédits", Content.x);
         int y = Content.y;
+        if (tall()) {
+            list_.view = {0, Content.y, ScreenWidth, ScreenHeight - Content.y};
+            backButton(app);
+            const Gfx::Clipped clipped(app.gfx, list_.view);
+            y -= static_cast<int>(list_.offset);
+            const int start = y;
+            for (const Entry& entry : Entries) {
+                const int text = app.gfx.paragraphHeight(entry.role, Content.w - 36, 19);
+                const SDL_Rect rect{Content.x, y, Content.w, text + 66};
+                const SDL_Color ink = tile(app, rect, app.theme().card);
+                app.gfx.middle(entry.name, rect.x + 18, y + 28, 35, ink, Align::Left, Title, 330);
+                app.gfx.middle(entry.licence, rect.x + rect.w - 18, y + 29, 24, app.theme().action, Align::Right, Title, 170);
+                app.gfx.paragraph(entry.role, rect.x + 18, y + 50, Content.w - 36, 19, ink);
+                y += rect.h + 6;
+            }
+            y += 10 + app.gfx.paragraph("Projet non officiel, sans lien avec Nintendo, Chess.com ou Lichess.", Content.x, y + 10, Content.w, 19, app.theme().onBack);
+            height_ = y - start + 30 + SafeBottom;
+            return;
+        }
         for (const Entry& entry : Entries) {
             const SDL_Rect rect{Content.x, y, Content.w, RowHeight};
             const SDL_Color ink = choice(app, rect, false);
@@ -746,118 +1306,64 @@ class SettingsScreen : public Screen {
 public:
     void update(App& app, const Input& input) override {
         if (input.action == Action::Back) return app.pop();
-        Settings& s = app.settings;
-        // Gauche et droite règlent le volume de la ligne ; A passe au suivant, puis revient à zéro.
-        if (int* volume = volumeOf(s, focus_.id); volume != nullptr && (input.action == Action::Left || input.action == Action::Right)) {
-            return setVolume(app, *volume, *volume + (input.action == Action::Left ? -1 : 1));
+        const int chosen = setting::update(app, focus_, input);
+        if (changeTab(app, input, chosen, 0)) return;
+        if (chosen == UpdateId) app.push(makeUpdateScreen());
+        else if (chosen == TutorialId) app.push(makeTutorialScreen(true));
+        else if (chosen == CreditsId) app.push(makeCreditsScreen());
+    }
+
+    void drawTall(App& app) {
+        title(app, "Réglages");
+        backButton(app);
+        drawTabs(app, 0);
+        static constexpr setting::Row rows[] = {setting::Effects, setting::Music, setting::Animations, setting::LegalMoves, setting::Coordinates, setting::Letters, setting::Tongue};
+        int need = 74;
+        for (const setting::Row row : rows) need += setting::heightOf(row) + 6;
+        if (Content.h >= need + 152) column(app, "chat/calme", {upper(language().name), Jaw::Flat, 202, 82}, "Paws and Pawns",
+                                            say("Version {0}, par lucarchives. Logiciel libre, GPLv3.", {update::currentVersion()}));
+        // Ce qui reste de place écarte un peu les lignes.
+        const int gap = 6 + std::clamp((Content.h - need) / 8, 0, 8);
+        SDL_Rect rect = Content;
+        for (const setting::Row row : rows) {
+            rect.h = setting::heightOf(row);
+            setting::draw(app, row, rect, focus_);
+            rect.y += rect.h + gap;
         }
-        const int chosen = focus_.update(app, input);
-        if (focus_.id >= BarId) focus_.id = focus_.id / BarId == 1 ? EffectsRow : MusicRow;  // un doigt sur une barre
-        if (changeTab(app, input, chosen, 0) || chosen < 0) return;
-        if (chosen >= BarId) {
-            int& volume = *volumeOf(s, focus_.id);
-            // Toucher la seule barre allumée coupe le son.
-            const int wanted = chosen % BarId;
-            return setVolume(app, volume, wanted == 1 && volume == 1 ? 0 : wanted);
+        static const char* last[2] = {"Par où commencer", "Crédits"};
+        for (int i = 0; i < 2; ++i) {
+            const SDL_Rect button{16 + i * 267, rect.y, 261, 68};
+            const SDL_Color ink = tile(app, button, app.theme().card);
+            app.gfx.middle(last[i], button.x + button.w / 2, button.y + 34, 33, ink, Align::Center, Title, button.w - 20);
+            app.zone(button, i == 0 ? TutorialId : CreditsId);
         }
-        const auto toggle = [&](bool& value) {
-            value = !value;
-            app.toggled(value);
-        };
-        switch (chosen) {
-            case EffectsRow:
-            case MusicRow: {
-                int& volume = *volumeOf(s, chosen);
-                return setVolume(app, volume, (volume + 1) % (VolumeSteps + 1));
-            }
-            case 2: toggle(s.localNotation); break;
-            case 3: toggle(s.coordinates); break;
-            case 4: toggle(s.legalMoves); break;
-            case 5: return app.push(std::make_unique<LanguageScreen>(app));
-            case 6: return app.push(makeUpdateScreen());
-            case 7: return app.push(makeCreditsScreen());
-            default: break;
-        }
-        if (!s.save()) app.toast("Enregistrement des réglages impossible");
     }
 
     void draw(App& app) override {
-        const Settings& s = app.settings;
+        if (tall()) return drawTall(app);
         column(app, "chat/calme", {upper(language().name), Jaw::Flat, 202, 82}, "Paws and Pawns",
-               say("Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.", {update::currentVersion()}));
+               say("Version {0}, par lucarchives. Avec Stockfish 11. Logiciel libre, GPLv3.", {update::currentVersion()}));
         title(app, "Réglages", Content.x, 380);
         drawTabs(app, 0);
-        // Toujours lisible sans connaître la langue affichée.
-        const std::string code = language().code;
-        row(app, 0, 5, code == "en" ? "Language" : tr("Langue") + " / Language", s.language.empty() ? "Suit la langue de la console" : "Choisie dans l'application", language().name);
-        volumeRow(app, 1, EffectsRow, "Effets sonores", "Les pièces, les menus et la voix des chats", s.effects);
-        volumeRow(app, 2, MusicRow, "Musique", "La valse des menus", s.music);
-        // Certaines langues n'ont pas d'initiales à elles : la notation internationale y est la seule.
-        const bool local = s.localNotation && language().pieces[0] != 0;
-        std::string letters;
-        for (const char* piece : {"K", "Q", "R", "B", "N"}) letters += (letters.empty() ? "" : ", ") + (local ? localSan(piece) : piece);
-        row(app, 3, 2, "Notation des coups", say("Exemple : {0}", {local ? localSan("Nf3") + ", " + localSan("Qxd5+") : "Nf3, Qxd5+"}), letters);
-        row(app, 4, 3, "Coordonnées", "Lettres et chiffres dans les cases", {}, s.coordinates);
-        row(app, 5, 4, "Coups possibles", "Une patte sur les cases où la pièce peut aller", {}, s.legalMoves);
-        row(app, 6, 6, "Mise à jour", "Cherche une nouvelle version sur GitHub", update::currentVersion());
-        row(app, 7, 7, "Crédits", "Les auteurs et les licences", "Voir");
+        SDL_Rect rect{Content.x, Content.y, Content.w, setting::Height};
+        for (const setting::Row row : {setting::Tongue, setting::Effects, setting::Music, setting::Animations, setting::Letters, setting::Coordinates, setting::LegalMoves}) {
+            setting::draw(app, row, rect, focus_);
+            rect.y += setting::Step;
+        }
+        if (!Web) {  // une page web est toujours à jour
+            setting::line(app, rect, UpdateId, focus_.id == UpdateId, "Mise à jour", "Cherche une nouvelle version sur GitHub", update::currentVersion());
+            rect.y += setting::Step;
+        }
+        rect.w = (Content.w - 6) / 2;
+        setting::line(app, rect, TutorialId, focus_.id == TutorialId, "Par où commencer", "La page de bienvenue", "Voir");
+        rect.x += rect.w + 6;
+        setting::line(app, rect, CreditsId, focus_.id == CreditsId, "Crédits", "Les auteurs et les licences", "Voir");
         footer(app, {{Action::Confirm, "Modifier"}, {Action::L, "Onglet"}, {Action::Back, "Retour"}}, Content.x);
     }
 
 private:
-    static constexpr int EffectsRow = 1, MusicRow = 8, BarId = 100;  // barres : 101 à 105, puis 201 à 205
-
-    static int* volumeOf(Settings& settings, int id) { return id == EffectsRow ? &settings.effects : id == MusicRow ? &settings.music : nullptr; }
-
-    // On entend tout de suite le résultat : un coup joué, ou la valse elle-même.
-    static void setVolume(App& app, int& volume, int wanted) {
-        Settings& s = app.settings;
-        volume = std::clamp(wanted, 0, VolumeSteps);
-        app.audio.setVolumes(s.effects, s.music);
-        app.audio.stop("valide");
-        if (&volume == &s.effects) app.audio.play("pose");
-        if (!s.save()) app.toast("Enregistrement des réglages impossible");
-    }
-
-    // Cinq barres qui montent ; aucune quand le son est coupé.
-    void volumeRow(App& app, int line, int id, const char* label, const char* detail, int volume) {
-        const Theme& t = app.theme();
-        const bool on = focus_.id == id;
-        const SDL_Rect rect{Content.x, Content.y + line * RowStep, Content.w, RowHeight};
-        const SDL_Color ink = choice(app, rect, on);
-        constexpr int Width = 24, Step = 32;
-        const int left = rect.x + rect.w - 26 - VolumeSteps * Step + Step - Width, base = rect.y + rect.h - 12;
-        app.zone(rect, id);
-        for (int i = 0; i < VolumeSteps; ++i) {
-            const int height = 8 + i * 8, x = left + i * Step;
-            app.gfx.fill({x, base - height, Width, height}, i < volume ? (on ? ink : t.action) : mix(ink, on ? t.accent : t.card, 0.75F));
-            app.zone({x - (Step - Width) / 2, rect.y, Step, rect.h}, (id == EffectsRow ? BarId : 2 * BarId) + i + 1);
-        }
-        int room = left - 20 - rect.x - 26;
-        if (volume == 0) room -= 20 + app.gfx.middle("Coupé", left - 18, rect.y + rect.h / 2, 18, ink, Align::Right, Plain);
-        app.gfx.middle(label, rect.x + 26, rect.y + 22, 34, ink, Align::Left, Title, room);
-        app.gfx.middle(detail, rect.x + 26, rect.y + 49, 18, ink, Align::Left, Plain, room);
-    }
-
-    // Une valeur écrite, ou l'œil ouvert ou fermé.
-    void row(App& app, int line, int id, const std::string& label, const std::string& detail, const std::string& value, bool on = false) {
-        const Theme& t = app.theme();
-        const SDL_Rect rect{Content.x, Content.y + line * RowStep, Content.w, RowHeight};
-        const SDL_Color ink = choice(app, rect, focus_.id == id);
-        const int right = rect.x + rect.w - 26, middle = rect.y + rect.h / 2;
-        int room = rect.w - 52;
-        if (value.empty()) {
-            eye(app, {right - 78, middle - 24, 78, 48}, on, ink, focus_.id == id ? t.accent : t.card);
-            room -= 78 + 14 + 16 + app.gfx.middle(on ? "Oui" : "Non", right - 78 - 14, middle, 18, ink, Align::Right, Plain);
-        } else {
-            room -= 24 + app.gfx.middle(value, right, middle, 38, focus_.id == id ? ink : t.action, Align::Right, Title, 330);
-        }
-        app.gfx.middle(label, rect.x + 26, rect.y + 22, 34, ink, Align::Left, Title, room);
-        app.gfx.middle(detail, rect.x + 26, rect.y + 49, 18, ink, Align::Left, Plain, room);
-        app.zone(rect, id);
-    }
-
-    Focus focus_{5};
+    enum { UpdateId = 20, TutorialId, CreditsId };
+    Focus focus_{setting::Tongue};
 };
 
 }  // namespace
@@ -866,5 +1372,6 @@ std::unique_ptr<Screen> makeHomeScreen() { return std::make_unique<HomeScreen>()
 std::unique_ptr<Screen> makeBotsScreen() { return std::make_unique<BotsScreen>(); }
 std::unique_ptr<Screen> makeHotseatScreen() { return std::make_unique<HotseatScreen>(); }
 std::unique_ptr<Screen> makeAppearanceScreen() { return std::make_unique<AppearanceScreen>(); }
+std::unique_ptr<Screen> makeLanguageScreen(const App& app) { return std::make_unique<LanguageScreen>(app); }
 std::unique_ptr<Screen> makeSettingsScreen() { return std::make_unique<SettingsScreen>(); }
 std::unique_ptr<Screen> makeCreditsScreen() { return std::make_unique<CreditsScreen>(); }

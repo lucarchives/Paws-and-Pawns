@@ -9,7 +9,33 @@
 #include <map>
 #include <stdexcept>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+EM_JS(void, webSave, (const char* path, const char* text), {
+    const name = UTF8ToString(path), type = "text/plain";
+    const file = new File([UTF8ToString(text)], name, {type});
+    const save = () => {
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(file);
+        link.download = name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    };
+    const phone = matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({files: [file]});
+    if (phone) navigator.share({files: [file]}).catch(error => { if (error.name != "AbortError") save(); });
+    else save();
+});
+#endif
+
 namespace {
+
+#ifdef PAWS_WEB
+constexpr const char* Place = "Paws and Pawns";
+#else
+constexpr const char* Place = "Nintendo Switch";
+#endif
 
 using chess::Color;
 
@@ -120,7 +146,7 @@ std::string toPgn(const FinishedGame& game, const PgnPlayers& players) {
     std::string date = game.date;
     std::replace(date.begin(), date.end(), '-', '.');
     tag("Event", "Paws and Pawns");
-    tag("Site", game.reference.empty() ? "Nintendo Switch" : "https://lichess.org/" + game.reference);
+    tag("Site", game.reference.empty() ? Place : "https://lichess.org/" + game.reference);
     tag("Date", date);
     tag("Round", "-");
     tag("White", players.white);
@@ -272,6 +298,11 @@ Statistics History::statistics() const {
 }
 
 std::string History::writePgn(const std::string& name, const std::string& text) const {
+#ifdef __EMSCRIPTEN__
+    // Le navigateur n'a pas de carte SD à relire : le fichier se télécharge, ou se partage sur un téléphone.
+    webSave(name.c_str(), text.c_str());
+    return name;
+#endif
     std::error_code ignored;
     std::filesystem::create_directories(directory_ + "/pgn", ignored);
     return replaceFile(directory_ + "/pgn/" + name, text) ? "pgn/" + name : std::string{};

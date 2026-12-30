@@ -6,7 +6,8 @@
 </p>
 
 <p align="center">
-  Ajedrez con gatos, para Nintendo Switch, en formato homebrew.<br>
+  Ajedrez con gatos, en el navegador y para Nintendo Switch, en formato homebrew.<br>
+  <a href="https://lucarchives.github.io/Paws-and-Pawns/"><b>Jugar ahora</b></a> | <a href="https://github.com/lucarchives/Paws-and-Pawns/releases/latest"><b>Descargar la aplicación para Switch</b></a><br>
   <a href="README.md">English</a> | <a href="README.fr.md">Français</a> | <b>Español</b> | <a href="README.ru.md">Русский</a>
 </p>
 
@@ -14,13 +15,30 @@
 
 Cada pieza es un gato, cada bot es un gato, y el que sonríe cuando te equivocas es el **Chesshire** (chess + gato de
 Cheshire). Detrás de los bigotes hay una aplicación de ajedrez completa: bots, lecciones, aperturas, problemas y análisis
-de partidas, todo sin conexión. Chess.com y Lichess necesitan Wi-Fi.
+de partidas, todo sin conexión. Chess.com y Lichess necesitan conexión a Internet.
 
-> [!IMPORTANT]
-> **Paws and Pawns está en desarrollo y todavía no hay ninguna versión publicada.** Las capturas muestran la
-> interfaz en inglés. Ya puedes [compilar la aplicación](#compilación) por tu cuenta. Las últimas novedades (sesión del
-> día, habilidades, logros, finales, ratones y aviso antes de un error grave) aún no están en el código fuente: llegarán
-> con la próxima actualización.
+| | Aplicación web | Aplicación para Switch |
+| --- | --- | --- |
+| **Para** | iPhone, iPad, Android, Mac y PC | Una Switch que ya ejecute homebrew |
+| **Cómo obtenerla** | [Abrir la página](https://lucarchives.github.io/Paws-and-Pawns/) | [Descargar el `.zip`](https://github.com/lucarchives/Paws-and-Pawns/releases/latest) |
+| **Controles** | Pantalla táctil o ratón | Pantalla táctil, mando o Joy-Con |
+
+Las dos salen del mismo código, con los mismos bots, lecciones, problemas y análisis. El progreso no se comparte entre
+ellas. Las capturas muestran la interfaz en inglés.
+
+## En tu teléfono
+
+![Paws and Pawns en iPhone](apercu/13-iphone.png)
+
+Cada pantalla tiene su versión vertical, dibujada para un teléfono que se sujeta con una mano. Para instalarla en un iPhone:
+
+1. Abre **[lucarchives.github.io/Paws-and-Pawns](https://lucarchives.github.io/Paws-and-Pawns/)** en Safari.
+2. Toca **Compartir** y luego **Añadir a pantalla de inicio**.
+3. Abre Paws and Pawns desde su icono. Ocupa toda la pantalla y funciona sin conexión.
+
+Instálala antes de empezar a jugar: la aplicación de la pantalla de inicio guarda sus propias partidas, separadas de las de
+la página de Safari. Si te quedas en Safari, puede borrarlas tras una semana sin visitas. Hace falta iOS 15.4 o posterior,
+o una versión reciente de Chrome, Edge, Firefox o Safari.
 
 ## Los gatos
 
@@ -46,7 +64,7 @@ Cada gato conserva la señal de su pieza: cruz, corona, almenas, mitra, cuerpo s
 - **18 bots** de 250 a 3000 Elo, cada uno con su carácter, su repertorio de aperturas y su estilo. Los tres Maestros
   juegan con Stockfish 11.
 - **16 grandes jugadores**, de Morphy a Carlsen: bots que imitan sus aperturas y su estilo, con la fuerza que elijas.
-- **Dos jugadores en una consola**, con la pantalla táctil o con un Joy-Con cada uno.
+- **Dos jugadores en una pantalla**, con la pantalla táctil o, en Switch, con un Joy-Con cada uno.
 - **Relojes, blitz y Chess960**, contra los bots o entre dos.
 - **En línea en Lichess**: rápidas, clásicas, por correspondencia y desafíos.
 - **Reanudar, abandonar o deshacer una jugada** cuando haga falta.
@@ -75,17 +93,18 @@ Cada gato conserva la señal de su pieza: cruz, corona, almenas, mitra, cuerpo s
 - **12 habilidades**, como la horquilla, la clavada o el enroque, que suben de nivel cuando las usas en tus partidas y
   problemas. La aplicación también muestra los temas que más fallas.
 - **12 logros** con ocho grados, de Gatito a León. Los últimos conseguidos aparecen en tu perfil.
-- **Aviso antes de un error grave** en el entrenamiento: cuando una jugada pierde mucho, el gato te deja deshacerla. Se
+- **Aviso antes de una pifia** en el entrenamiento: cuando una jugada pierde mucho, el gato te deja deshacerla. Se
   puede desactivar.
-- **Análisis completo** calculado en la consola: jugadas brillantes, errores, ocasiones perdidas, errores graves,
-  precisión y mejor jugada.
-- **Mis errores**: los fallos de tus partidas se convierten en problemas, que vuelven hasta que los comprendas.
+- **Análisis completo** calculado en tu dispositivo: jugadas brillantes, errores, ocasiones perdidas, pifias,
+  precisión y mejor jugada, con el porqué de cada jugada, buena o mala. Prueba otra jugada en cualquier momento: Stockfish te muestra cómo habría seguido la partida.
+- **Mis errores**: el fallo o los dos fallos más reveladores de cada partida se convierten en problemas, que vuelven
+  hasta que los comprendas.
 - **Perfil e historial**: Elo estimado, mejores aperturas, resultados contra cada bot y exportación PGN.
 - **Perfiles de Chess.com**: puntuaciones y archivos de cada mes, con el análisis de la partida que elijas.
 
 ![Sesión del día, errores, aviso, entrenamiento e historial](apercu/08-progresser.png)
 ![Habilidades, temas por mejorar y logros](apercu/12-competences.png)
-![Terminar y analizar una partida](apercu/09-bilan.png)
+![Terminar una partida, analizarla y probar otra jugada](apercu/09-bilan.png)
 
 ### Escuchar
 
@@ -98,16 +117,16 @@ Cada gato conserva la señal de su pieza: cruz, corona, almenas, mitra, cuerpo s
 
 ### En tu idioma, con tus colores
 
-La aplicación está disponible en **13 idiomas** y sigue el de la consola. Ofrece nueve temas de color, entre ellos Claro y
+La aplicación está disponible en **13 idiomas** y sigue el de la consola o el navegador. Ofrece nueve temas de color, entre ellos Claro y
 OLED. Además de los gatos, puedes elegir ratones, gatos contra ratones o piezas clásicas.
 
 ![Temas OLED y Claro](apercu/10-themes.png)
 
-## Instalación
+## Instalación en Switch
 
-Hace falta una Switch que ya ejecute homebrew.
+Hace falta una Switch que ya ejecute homebrew. Para la aplicación web, mira [En tu teléfono](#en-tu-teléfono).
 
-1. Cuando salga la primera versión, descarga el `.zip` desde la [página de versiones](https://github.com/lucarchives/Paws-and-Pawns/releases). Hasta entonces, puedes [compilar la aplicación](#compilación).
+1. Descarga el `.zip` de la [última versión](https://github.com/lucarchives/Paws-and-Pawns/releases/latest).
 2. Extráelo en la raíz de la tarjeta SD. La aplicación queda en `switch/pawsandpawns.nro`.
 3. Abre **Paws and Pawns** desde el Homebrew Menu.
 
@@ -116,6 +135,9 @@ Los ajustes, las partidas y el progreso se guardan en `switch/PawsAndPawns/`.
 ## Controles
 
 La pantalla táctil funciona en todas partes: toca o arrastra las piezas, y toca las indicaciones de los botones.
+En la aplicación web, el ratón hace lo mismo.
+
+En Switch:
 
 | Acción | Mando | Joy-Con de lado |
 | --- | --- | --- |
@@ -142,7 +164,8 @@ Para jugar entre dos, abre **Dos jugadores** y elige:
   [API pública](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it) no permite
   que otras aplicaciones hagan jugadas. Paws and Pawns solo pide el nombre de usuario, nunca la contraseña.
 - **Lichess**: las partidas usan la Board API oficial y un token personal con el permiso `board:play`. El token se
-  guarda sin cifrar en la tarjeta SD: cierra la sesión antes de prestarla.
+  guarda sin cifrar en la tarjeta SD, o en el navegador en la aplicación web: cierra la sesión antes de prestar cualquiera
+  de los dos.
 - Los problemas y ejercicios de Lichess no necesitan cuenta.
 
 ## Compilación
@@ -154,11 +177,12 @@ Solo hace falta Docker.
 ```
 
 El script compila la aplicación, ejecuta las pruebas y crea `dist/pawsandpawns.nro` y el paquete para la tarjeta SD,
-`dist/PawsAndPawns-1.0.0.zip`.
+`dist/PawsAndPawns-1.0.0.zip`. Para la aplicación web, `./web/build.sh` crea en `dist/web` un sitio listo para alojar.
 
 | Carpeta | Contenido |
 | --- | --- |
-| `src/` | Código de la aplicación (C++17, SDL2) |
+| `src/` | Código de la aplicación (C++17, SDL2), común a las dos versiones |
+| `web/` | Página web, red y compilación para el navegador (Emscripten) |
 | `assets/` | Fuentes, imágenes, sonidos, traducciones, problemas y aperturas |
 | `tests/` | Pruebas de reglas, datos, lecciones e interfaz |
 | `tools/` | Scripts que generan los dibujos, los sonidos y los datos |
@@ -175,8 +199,7 @@ tabulación y su traducción. `python3 tools/textes.py verifie` indica lo que fa
 
 ## Créditos y licencia
 
-Creado por **lucarchives**. Paws and Pawns se basa
-en [Chess NX v2](https://github.com/DanyBOMB/Chess-NX) de DanyBOMB (MIT). También utiliza
+Creado por **lucarchives**. La aplicación utiliza
 [Stockfish](https://github.com/official-stockfish/Stockfish) y los problemas y aperturas de
 [Lichess](https://database.lichess.org/). Las voces de los gatos son grabaciones de
 [Wikimedia Commons](https://commons.wikimedia.org/), de Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz y

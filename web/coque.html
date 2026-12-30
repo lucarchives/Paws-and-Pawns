@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paws and Pawns</title>
+<meta name="description" content="Chess between cats: bots, puzzles, lessons and openings.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paws and Pawns">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ff5233">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<style>
+html, body { margin: 0; height: 100%; background: #ff5233; overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#attente { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; color: #2a1540; background: #ff5233; font: 600 17px -apple-system, system-ui, sans-serif; }
+#attente img { width: 128px; height: 128px; border-radius: 28px; }
+#attente b { font-size: 28px; }
+#etat { max-width: 300px; line-height: 1.35; }
+#jauge { width: 200px; height: 10px; overflow: hidden; background: #d9402a; }
+#jauge i { display: block; width: 0; height: 100%; background: #2a1540; transition: width .25s linear; }
+.pret #attente { display: none; }
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+<div id="attente"><img src="icone-192.png" alt=""><b>Paws and Pawns</b><div id="jauge"><i></i></div><span id="etat">The cat is coming</span></div>
+<script>
+var Module = {
+  canvas: document.getElementById('canvas'),
+  // Le total annoncé est celui du fichier compressé, alors que les octets reçus sont comptés une fois décompressés :
+  // la vraie taille est écrite ici à la compilation. La jauge n'avance que vers la droite, et s'arrête au bord.
+  recu: 0,
+  setStatus: function (texte) {
+    var part = /data.*\((\d+)\//.exec(texte || ''), voulu = part ? 96 * part[1] / __OCTETS__ : /^Running/.test(texte || '') ? 100 : 0;
+    Module.recu = Math.min(100, Math.max(Module.recu, voulu));
+    document.querySelector('#jauge i').style.width = Module.recu + '%';
+  },
+  // L'encoche et la barre du bas de l'iPhone, en points. « ?marges=59,34 » les imite pour un essai.
+  marge: function (bord) { return Module.marges[bord]; },
+  // L'heure au-dessus de la page, ou la bande qui reste dessous, prend la couleur de ce qu'elle touche.
+  sombre: false,
+  teinte: function (haut, bas) {
+    var couleur = '#' + (Module.sombre ? bas : haut).toString(16).padStart(6, '0');
+    document.documentElement.style.background = document.body.style.background = couleur;
+    document.querySelector('meta[name=theme-color]').content = couleur;
+  },
+  marges: { Top: 0, Bottom: 0 },
+  locateFile: function (nom, dossier) { return dossier + nom + '?v=__VERSION__'; }
+};
+(function () {
+  var essai = /[?&]marges=(\d+),(\d+)/.exec(location.search);
+  // env() ne se lit pas en JavaScript : on le pose sur un élément pour le mesurer.
+  var regle = document.createElement('div');
+  regle.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;width:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+  document.body.appendChild(regle);
+  // Ajoutée à l'écran d'accueil d'un iPhone, la page est plus courte que l'écran, de la hauteur de la barre de l'heure
+  // (bugs.webkit.org 313800 et 301994), et les marges qu'annonce iOS peuvent être nulles ou compter cette barre deux fois.
+  // Les icônes créées depuis que manifest.webmanifest dit « ?barre » ont l'heure au-dessus de la page ; les plus anciennes
+  // l'ont par-dessus, et une bande que rien n'atteint au bas de l'écran.
+  var installee = navigator.standalone === true && /iPhone|iPod/.test(navigator.userAgent), dessus = /[?&]barre\b/.test(location.search);
+  function mesure() {
+    var style = getComputedStyle(regle), haut = Math.round(parseFloat(style.paddingTop) || 0), bas = Math.round(parseFloat(style.paddingBottom) || 0);
+    var manque = screen.height - innerHeight;
+    if (installee && innerWidth < innerHeight && manque >= 20 && manque <= 80) {
+      haut = dessus ? 0 : manque;
+      bas = !dessus ? 0 : bas || (manque > 40 ? 34 : 0);
+    }
+    Module.marges.Top = essai ? +essai[1] : haut;
+    Module.marges.Bottom = essai ? +essai[2] : bas;
+    Module.sombre = installee && !dessus;
+  }
+  mesure();
+  ['resize', 'load', 'pageshow', 'visibilitychange'].forEach(function (quand) { addEventListener(quand, mesure); });
+  // iOS n'annonce pas toujours ses marges tout de suite.
+  addEventListener('orientationchange', function () { setTimeout(mesure, 300); });
+  [100, 400, 1000, 2500].forEach(function (delai) { setTimeout(mesure, delai); });
+  // Deux doigts ou un double toucher n'agrandissent pas la page.
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  document.addEventListener('dblclick', function (e) { e.preventDefault(); });
+})();
+// Un clic sans mouvement (commande vocale, aide à la saisie) : la position vient avec lui.
+document.getElementById('canvas').addEventListener('mousedown', function (e) {
+  this.dispatchEvent(new MouseEvent('mousemove', { clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, bubbles: true }));
+}, true);
+// Les calculs en parallèle demandent une page isolée. Si l'hébergeur ne le fait pas, sw.js s'en charge, après un rechargement.
+(function () {
+  var etat = document.getElementById('etat'), francais = /^fr/i.test(navigator.language || '');
+  if (francais) document.documentElement.lang = 'fr', etat.textContent = 'Le chat arrive';
+  // Demande au navigateur de garder les parties, même s'il manque de place.
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  function lance() {
+    var script = document.createElement('script');
+    script.src = 'index.js?v=__VERSION__';
+    script.onerror = function () { etat.textContent = francais ? 'Connexion impossible. Rechargez la page.' : 'No connection. Reload the page.'; };
+    document.body.appendChild(script);
+  }
+  // Navigation privée, page ouverte à l'intérieur d'une autre application, navigateur ancien : on dit quoi faire.
+  function refus() {
+    etat.textContent = francais ? 'Le jeu ne peut pas démarrer ici. Ouvrez cette page dans Safari ou Chrome à jour, hors navigation privée.'
+      : 'The game cannot start here. Open this page in an up-to-date Safari or Chrome, not in a private tab.';
+  }
+  var possible = 'serviceWorker' in navigator && window.isSecureContext;
+  var installe = possible ? navigator.serviceWorker.register('sw.js') : null;
+  if (window.crossOriginIsolated) {
+    if (installe) installe.catch(function () {});
+    try { sessionStorage.removeItem('essais'); } catch (e) {}
+    return lance();
+  }
+  var essais = 0;
+  try { essais = +(sessionStorage.getItem('essais') || 0); sessionStorage.setItem('essais', essais + 1); } catch (e) {}
+  if (installe) installe.catch(refus);
+  if (!possible || essais > 2) return refus();
+  navigator.serviceWorker.ready.then(function () {
+    if (navigator.serviceWorker.controller) return location.reload();
+    navigator.serviceWorker.addEventListener('controllerchange', function () { location.reload(); });
+    setTimeout(function () { location.reload(); }, 1500);
+  });
+})();
+</script>
+<template>{{{ SCRIPT }}}</template>
+</body>
+</html>

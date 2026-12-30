@@ -14,6 +14,7 @@ public:
             if (!voice.empty()) greet(app, app.settings.bot, 220);
             greeted_ = voice;
         }
+        if (tall()) sheet_.update(input);
         const int chosen = focus_.update(app, input);
         if (input.action == Action::Plus || chosen == Start) return start(app);
         if (input.action == Action::Y && app.settings.trainSide != 2) return randomBot(app);
@@ -29,70 +30,87 @@ public:
     void draw(App& app) override {
         const Theme& t = app.theme();
         title(app, "Entraînement", 26, 440);
-        note(app, "Vous jouez", 26, 107, 430);
+        const int from = tall() ? sheet_.begin(app, SafeBottom + 84) : 0, side = tall() ? 126 : 104;
+        note(app, "Vous jouez", tall() ? 16 : 26, tall() ? from + 10 : 107, 430);
         static const char* sides[4] = {"Blancs", "Noirs", "Hasard", "Les deux"};
         static const char* cats[4] = {"blanc/vus", "chat/vus", "camp/hasard", "camp/deux"};
         for (int i = 0; i < 4; ++i) {
             static constexpr int order[4] = {0, 1, 3, 2};
-            const SDL_Rect rect{26 + i * 110, 124, 104, 140}, face{rect.x, rect.y, 104, 106};
+            const SDL_Rect rect{tall() ? 16 + i * 134 : 26 + i * 110, tall() ? from + 26 : 124, side, tall() ? 156 : 140}, face{rect.x, rect.y, side, rect.h - 34};
             const bool on = app.settings.trainSide == order[i];
             const SDL_Color ground = on ? t.accent : restOf(t), ink = tile(app, rect, ground);
-            app.gfx.clip(&face);
-            const float scale = 104 / 228.0F;
-            app.gfx.cat(cats[i], rect.x + 14 * scale, rect.y - 4 * scale + 4, scale, ground);
-            app.gfx.clip(nullptr);
-            app.gfx.middle(sides[i], rect.x + 52, rect.y + 122, 18, ink, Align::Center, Bold, 100);
+            {
+                const Gfx::Clipped clipped(app.gfx, face);
+                const float scale = side / 228.0F;
+                app.gfx.cat(cats[i], rect.x + 14 * scale, rect.y - 4 * scale + 4, scale, ground);
+            }
+            app.gfx.middle(sides[i], rect.x + side / 2, rect.y + rect.h - 18, 18, ink, Align::Center, Bold, side - 4);
             if (focus_.id == i) frame(app, rect);
             app.zone(rect, i);
         }
 
-        note(app, "Adversaire", 26, 293, 430);
-        const SDL_Rect face{26, 310, 210, 246}, box{236, 310, 224, 246};
+        note(app, "Adversaire", tall() ? 16 : 26, tall() ? from + 206 : 293, 430);
+        const SDL_Rect face = tall() ? SDL_Rect{16, from + 222, 200, 212} : SDL_Rect{26, 310, 210, 246}, box = tall() ? SDL_Rect{216, from + 222, 328, 212} : SDL_Rect{236, 310, 224, 246};
+        const int inside = box.w - 36;
         const SDL_Color ink = tile(app, box, t.card);
         if (app.settings.trainSide == 2) {
             app.gfx.fill(face, ink::Pink);
-            app.gfx.clip(&face);
-            app.gfx.cat("camp/deux", face.x + 21, face.y + 10, 0.84F, ink::Pink);
-            app.gfx.clip(nullptr);
-            app.gfx.middle("Sans adversaire", box.x + 18, box.y + 32, 32, ink, Align::Left, Title, 192);
-            app.gfx.paragraph("Vous déplacez les deux camps, pour essayer une idée ou refaire une partie.", box.x + 18, box.y + 58, 192, 18, ink, 170);
+            {
+                const Gfx::Clipped clipped(app.gfx, face);
+                app.gfx.cat("camp/deux", face.x + (face.w - 168) / 2.0F, face.y + 10, 0.84F, ink::Pink);
+            }
+            app.gfx.middle("Sans adversaire", box.x + 18, box.y + 32, 32, ink, Align::Left, Title, inside);
+            app.gfx.paragraph("Vous déplacez les deux camps, pour essayer une idée ou refaire une partie.", box.x + 18, box.y + 58, inside, 18, ink, 140);
         } else {
             const BotProfile& bot = botByKey(app.settings.bot);
             const std::string name = bot.key;
             namedCat(app, name.substr(0, name.find('@')), bot.name, face, ink::Pink, -13);
             app.gfx.middle(std::to_string(bot.elo), box.x + 20, box.y + 44, 52, ink);
-            app.gfx.paragraph(bot.title, box.x + 20, box.y + 78, 190, 18, ink, 76);
+            if (tall()) app.gfx.middle(bot.name, box.x + box.w - 20, box.y + 46, 30, ink, Align::Right, Title, 180);
+            app.gfx.paragraph(bot.title, box.x + 20, box.y + 78, inside, 18, ink, tall() ? 50 : 76);
             for (int i = 0; i < 2; ++i) {
-                const SDL_Rect rect{box.x + 20 + i * 96, box.y + 180, 88, 50};
+                const SDL_Rect rect = tall() ? SDL_Rect{box.x + 16 + i * 150, box.y + box.h - 78, 146, 64} : SDL_Rect{box.x + 20 + i * 96, box.y + 180, 88, 50};
                 const bool focused = focus_.id == Previous + i;
-                const SDL_Color arrow = tile(app, rect, focused ? t.accent : t.deep);
-                const float x = rect.x + 44.0F, y = rect.y + 25.0F, d = i == 0 ? -1.0F : 1.0F;
+                const SDL_Color arrow = pick(app, rect, focused, t.deep);
+                const float x = rect.x + rect.w / 2.0F, y = rect.y + rect.h / 2.0F, d = i == 0 ? -1.0F : 1.0F;
                 app.gfx.triangle({x + 9 * d, y}, {x - 8 * d, y - 13}, {x - 8 * d, y + 13}, arrow);
                 app.zone(rect, Previous + i);
             }
         }
-        const SDL_Rect go{26, 568, 434, 86};
-        const SDL_Color word = tile(app, go, focus_.id == Start ? t.accent : t.deep);
-        app.gfx.middle("Commencer", go.x + 26, go.y + 43, 52, word, Align::Left, Title, 310);
-        key(app, "+", go.x + go.w - 46, go.y + 43, 21, word, focus_.id == Start ? t.accent : t.deep);
-        app.zone(go, Start);
+        if (!tall()) {
+            const SDL_Rect go{26, 568, 434, 86};
+            const SDL_Color word = pick(app, go, focus_.id == Start, t.deep);
+            app.gfx.middle("Commencer", go.x + 26, go.y + 43, 52, word, Align::Left, Title, 310);
+            key(app, "+", go.x + go.w - 46, go.y + 43, 21, word, focus_.id == Start ? t.accent : t.deep);
+            app.zone(go, Start);
+        }
 
-        app.gfx.middle("Le chat garde l'œil sur...", 500, 58, 38, t.onBack, Align::Left, Title, 754);
+        const int eyes = from + 484;
+        app.gfx.middle("Le chat garde l'œil sur...", tall() ? 16 : 500, tall() ? from + 460 : 58, tall() ? 34 : 38, t.onBack, Align::Left, Title, tall() ? 528 : 754);
         static const std::pair<const char*, const char*> aids[AidCount] = {
             {"Bilan en direct", "Chaque coup est jugé et expliqué dès qu'il est joué"},
             {"Coups possibles", "Les cases où va la pièce que vous touchez"},
             {"Menaces", "Vos pièces en danger, et ce que prépare l'adversaire"},
             {"Meilleurs coups", "Les trois meilleurs coups selon Stockfish"},
             {"Pré-coups", "Préparez vos coups pendant que l'adversaire réfléchit"},
+            {"Prévenir avant une gaffe", "Si votre coup perd beaucoup, le chat vous laisse l'annuler"},
         };
         for (int i = 0; i < AidCount; ++i) {
-            const SDL_Rect rect{500, 96 + i * 113, 754, 105};
-            const bool on = app.settings.trainAids[i], focused = focus_.id == Aids + i;
+            const SDL_Rect rect = tall() ? SDL_Rect{16, eyes + i * 86, 528, 80} : SDL_Rect{500, 96 + i * 94, 754, 87};
+            const bool on = app.settings.trainAids[i], focused = focus_.id == Aids + i && !tall();
+            const int left = rect.x + (tall() ? 18 : 34), room = tall() ? 396 : 560;
             const SDL_Color ground = focused ? t.accent : on ? t.deep : restOf(t), text = tile(app, rect, ground);
-            app.gfx.middle(aids[i].first, rect.x + 34, rect.y + 38, 42, text, Align::Left, Title, 560);
-            app.gfx.middle(aids[i].second, rect.x + 34, rect.y + 77, 18, text, Align::Left, Plain, 560);
-            eye(app, {rect.x + rect.w - 140, rect.y + 20, 104, 64}, on, !focused && on ? t.accent : text, ground);
+            app.gfx.middle(aids[i].first, left, rect.y + (tall() ? 22 : 32), tall() ? 31 : 38, text, Align::Left, Title, room);
+            if (tall()) app.gfx.paragraph(aids[i].second, left, rect.y + 38, room, 17, text, 40);
+            else app.gfx.middle(aids[i].second, left, rect.y + 65, 18, text, Align::Left, Plain, room);
+            eye(app, tall() ? SDL_Rect{rect.x + rect.w - 94, rect.y + 17, 76, 46} : SDL_Rect{rect.x + rect.w - 128, rect.y + 16, 90, 55}, on, !focused && on ? t.accent : text, ground);
             app.zone(rect, Aids + i);
+        }
+        if (tall()) {
+            sheet_.end(app, eyes + AidCount * 86);
+            bottomButton(app, "Commencer", Start);
+            backButton(app);
+            return;
         }
         footer(app, {{Action::Confirm, "Choisir"}, {Action::L, "Précédent"}, {Action::R, "Suivant"}, {Action::Y, "Bot au hasard"},
                      {Action::Plus, "Commencer"}, {Action::Back, "Retour"}});
@@ -100,6 +118,7 @@ public:
 
 private:
     static constexpr int Previous = 10, Next = 11, Aids = 20, Start = 100;
+    Sheet sheet_;
 
     static void cycle(App& app, int step) {
         if (app.settings.trainSide == 2) return;

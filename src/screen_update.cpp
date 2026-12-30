@@ -89,7 +89,7 @@ public:
         if (state == State::Downloading) {
             tile(app, go, t.deep);
             const double part = updater.size() == 0 ? 0 : std::min(1.0, static_cast<double>(updater.received()) / updater.size());
-            app.gfx.fill({go.x, go.y, static_cast<int>(go.w * part), go.h}, t.accent);
+            app.gfx.fill({go.x, go.y, static_cast<int>(app.motion.glide("recu", static_cast<float>(go.w * part), 400)), go.h}, t.accent);
             app.gfx.middle(percent(static_cast<int>(part * 100)), go.x + 34, go.y + 62, 70, part > 0.2 ? t.onAccent : t.onDeep);
         }
         if (action.empty()) return footer(app, {{Action::Back, "Retour"}}, Content.x);

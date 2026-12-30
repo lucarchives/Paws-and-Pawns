@@ -39,8 +39,21 @@ def stroke(mask, width):
 
 
 # --- Pièces -----------------------------------------------------------------
+def source(side, kind):  # le jeu d'origine, tel quel
+    return Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "classique", f"{side}{kind}.png")).convert("RGBA")
+
+
 def classic(side, kind):
-    return Image.open(f"{OUT}/pieces/classique/{side}{kind}.png").convert("RGBA").resize((SIZE, SIZE), Image.LANCZOS)
+    return source(side, kind).resize((SIZE, SIZE), Image.LANCZOS)
+
+
+def rim(image, color, width=5):
+    """Contour clair autour d'une pièce noire : elle se détache aussi des cases sombres."""
+    edge = image.getchannel("A").point(lambda v: 255 if v > 90 else 0).filter(ImageFilter.GaussianBlur(width * 0.9))
+    edge = edge.point(lambda v: max(0, min(255, (v - 28) * 9)))
+    back = Image.new("RGBA", image.size, color + (0,))
+    back.putalpha(edge)
+    return Image.alpha_composite(back, image)
 
 
 def split(image):
@@ -123,6 +136,12 @@ def pixelated(side, kind):
             if not border and not detail and x > 11:
                 color = tuple(int(c * 0.86) for c in color)
             out.putpixel((x, y), color + (255,))
+    if side == "b":  # contour d'un pixel, clair
+        inside = lambda x, y: 0 <= x < 22 and 0 <= y < 22 and solid[y][x]
+        for y in range(22):
+            for x in range(22):
+                if not inside(x, y) and any(inside(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    out.putpixel((x, y), (196, 184, 236, 255))
     big = out.resize((198, 198), Image.NEAREST)
     canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     canvas.paste(big, (1, 1))
@@ -224,6 +243,7 @@ def pieces():
         for kind in KINDS:
             w = side == "w"
             sets = {
+                "classique": source(side, kind),
                 "bois": tinted(side, kind, (70, 40, 20) if w else (226, 186, 136), (246, 218, 170) if w else (124, 74, 46),
                                (206, 160, 104) if w else (66, 36, 24), woods[side], 0.16),
                 "metal": tinted(side, kind, (92, 66, 16) if w else (206, 214, 226), (255, 240, 178) if w else (104, 114, 130),
@@ -240,8 +260,12 @@ def pieces():
                                 (226, 229, 232) if w else (30, 33, 40)),
                 "jetons": token(kind, side),
             }
+            rims = {"classique": (255, 255, 255), "bois": (240, 208, 164), "metal": (214, 222, 234), "verre": (176, 216, 242),
+                    "bonbon": (255, 230, 242), "encre": (236, 240, 252)}
             for name, image in sets.items():
-                save(image, f"{OUT}/pieces/{name}/{side}{kind}.png", None if name in ("neon", "verre") else 128)
+                if side == "b" and name in rims:
+                    image = rim(image, rims[name], image.width / 40)
+                save(image, f"{OUT}/pieces/{name}/{side}{kind}.png", None if name in ("neon", "verre", "classique") else 128)
 
 
 # --- Plateaux texturés --------------------------------------------------------

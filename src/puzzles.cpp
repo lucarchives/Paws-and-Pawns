@@ -42,6 +42,16 @@ const std::vector<PuzzleTheme>& puzzleThemes() {
     return themes;
 }
 
+const std::vector<std::pair<const char*, std::vector<const char*>>>& puzzleFamilies() {
+    static const std::vector<std::pair<const char*, std::vector<const char*>>> list = {
+        {"Tactique", {"fork", "pin", "skewer", "discoveredAttack", "sacrifice", "deflection", "hangingPiece"}},
+        {"Mats", {"mateIn1", "mateIn2", "mateIn3", "backRankMate"}},
+        {"Finales", {"pawnEndgame", "rookEndgame", "endgame", "promotion"}},
+        {"En ligne", {}},
+    };
+    return list;
+}
+
 bool PuzzleSet::load(const std::string& path, std::string& error) {
     lines_.clear();
     std::ifstream file(path);
@@ -89,6 +99,18 @@ bool PuzzleSet::read(std::size_t index, Puzzle& puzzle) const {
         puzzle.moves.push_back(*move);
     }
     return puzzle.moves.size() >= 2;
+}
+
+bool PuzzleSet::find(const std::string& id, Puzzle& puzzle) const {
+    const auto line = std::find_if(lines_.begin(), lines_.end(), [&](const Line& one) { return one.id == id; });
+    return line != lines_.end() && read(static_cast<std::size_t>(line - lines_.begin()), puzzle);
+}
+
+int PuzzleSet::count(const std::vector<const char*>& themes, const std::unordered_set<std::string>& ids) const {
+    if (themes.empty() || ids.empty()) return 0;
+    return static_cast<int>(std::count_if(lines_.begin(), lines_.end(), [&](const Line& line) {
+        return ids.count(line.id) > 0 && std::any_of(themes.begin(), themes.end(), [&](const char* theme) { return containsWord(line.themes, theme); });
+    }));
 }
 
 bool PuzzleSet::pick(const std::string& theme, int rating,

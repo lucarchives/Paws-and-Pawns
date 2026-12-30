@@ -1,5 +1,7 @@
 #pragma once
 
+#include "gfx.hpp"
+
 #include <deque>
 #include <string>
 
@@ -17,8 +19,10 @@ struct Input {
     bool held = false;
     bool released = false;
     bool tapped = false;     // relâché sans avoir glissé
+    bool direct = false;     // l'action vient d'un bouton de l'écran, et non d'une touche
     bool touching = false;   // le pointeur a servi plus récemment que les boutons
     int x = 0, y = 0;
+    int dragX = 0;           // et horizontal
     int dragY = 0;           // glissement vertical depuis l'image précédente
     int wheel = 0;
 
@@ -60,7 +64,7 @@ private:
     std::string text_;
     Action heldAction_[2] = {Action::None, Action::None};
     unsigned nextRepeat_[2] = {0, 0};
-    bool held_ = false, moved_ = false, touching_ = false;
+    bool held_ = false, moved_ = false, touching_ = Web;
     int x_ = 0, y_ = 0, startX_ = 0, startY_ = 0;
     void* controller_ = nullptr;
 };

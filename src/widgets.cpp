@@ -6,6 +6,7 @@
 #include <set>
 #include <tuple>
 #include <cmath>
+#include <map>
 
 int Focus::update(App& app, const Input& input) {
     if (input.direction()) {
@@ -29,7 +30,7 @@ int Focus::update(App& app, const Input& input) {
 }
 
 SDL_Rect ScrollList::item(int index) const {
-    return {view.x, view.y + index * itemHeight - static_cast<int>(offset), view.w, itemHeight - 8};
+    return {view.x, view.y + index * itemHeight - static_cast<int>(offset + lag), view.w, itemHeight - 8};
 }
 
 bool ScrollList::visible(int index) const {
@@ -47,8 +48,10 @@ void ScrollList::ensureVisible(int count) {
 int ScrollList::update(App& app, const Input& input, int count, bool keys) {
     if (count == 0) return -1;
     focus = std::clamp(focus, 0, count - 1);
-    const SDL_Point point{input.x, input.y};
+    const SDL_Point point{input.x, input.y - down};
     const bool inside = SDL_PointInRect(&point, &view);
+    lag = lagFrom * (1 - Motion::ease((app.motion.now() - lagAt) / 120.0F));
+    const float shown = offset + lag;
     if (keys && (input.action == Action::Up || input.action == Action::Down)) {
         const int before = focus;
         focus = std::clamp(focus + (input.action == Action::Up ? -1 : 1), 0, count - 1);
@@ -60,8 +63,12 @@ int ScrollList::update(App& app, const Input& input, int count, bool keys) {
         offset = std::clamp(offset, 0.0F,
                             std::max(0.0F, static_cast<float>(count * itemHeight - 8 - view.h)));
     }
+    if (offset + lag != shown) {  // le doigt tient la liste ; les touches et la molette la font glisser
+        lagFrom = lag = app.motion.still || input.dragY != 0 ? 0 : shown - offset;
+        lagAt = app.motion.now();
+    }
     if (inside && input.tapped) {
-        const int index = (input.y - view.y + static_cast<int>(offset)) / itemHeight;
+        const int index = (input.y - down - view.y + static_cast<int>(offset + lag)) / itemHeight;
         if (index >= 0 && index < count) {
             focus = index;
             return index;
@@ -71,6 +78,8 @@ int ScrollList::update(App& app, const Input& input, int count, bool keys) {
 }
 
 void ScrollList::drawBar(App& app, int count, bool dark) const {
+    down = app.lowered();
+    if (tall()) return;  // au doigt, la ligne coupée suffit à dire que la liste continue
     const int total = count * itemHeight - 8;
     if (total <= view.h) return;
     const int height = std::max(30, view.h * view.h / total);
@@ -78,13 +87,80 @@ void ScrollList::drawBar(App& app, int count, bool dark) const {
     app.gfx.fill({view.x + view.w + 8, y, 6, height}, dark ? app.theme().soft : app.theme().onBack);
 }
 
+// La ligne des coups a déjà ses deux flèches : « Reculer » et « Avancer » quittent la barre du bas.
+static bool steppable = false;
+
+void MoveList::drawRibbon(App& app, const GameRecord& record) {
+    const Theme& t = app.theme();
+    const int first = record.at(0).sideToMove == chess::Color::Black ? 1 : 0, y = view.y + view.h / 2, count = static_cast<int>(record.size());
+    if (count == 0) {
+        app.gfx.middle("Les coups s'afficheront ici", view.x + 12, y, 19, t.soft, Align::Left, Plain, view.w - 24);
+        return;
+    }
+    const SDL_Rect whole = view;
+    const int left = std::max(8, whole.x), right = std::min(ScreenWidth - 8, whole.x + whole.w);
+    back = {left, y - 22, 54, 44}, forth = {right - 54, y - 22, 54, 44};
+    for (const SDL_Rect& arrow : {back, forth}) {
+        const bool before = arrow.x == back.x, able = before ? record.view() > 0 : !record.atEnd();
+        tile(app, arrow, able ? t.raisedToo : t.deep);
+        chevron(app, arrow.x + arrow.w / 2.0F, static_cast<float>(y), 10, able ? t.onDeep : withAlpha(t.soft, 110), before);
+    }
+    view = {back.x + back.w + 4, whole.y, forth.x - back.x - back.w - 8, whole.h};  // les coups, entre les deux
+    const Gfx::Clipped clipped(app.gfx, view);
+    // Tout est mesuré d'abord : le coup affiché doit rester en vue.
+    std::vector<std::pair<int, int>> spans;
+    std::vector<int> starts;  // où commence chaque tour : la bande s'arrête là, pour ne rien couper à gauche
+    int width = 12;
+    for (int ply = 1; ply <= count; ++ply) {
+        const int side = (ply - 1 + first) % 2;
+        if (side == 0 || ply == 1) starts.push_back(width - 6), width += app.gfx.textWidth(std::to_string(record.at(0).fullmoveNumber + (ply - 1 + first) / 2), 19, Plain) + 16;
+        const int left = badge && badge(static_cast<std::size_t>(ply - 1)) != nullptr ? 30 : 0, word = left + app.gfx.textWidth(app.san(record.sans()[ply - 1]), 21, Bold);
+        spans.emplace_back(width, word);
+        width += word + (side == 0 ? 18 : 28);
+    }
+    const auto turn = [&](float from) {
+        const auto start = std::lower_bound(starts.begin(), starts.end(), static_cast<int>(from));
+        return from <= 0 || start == starts.end() ? from : static_cast<float>(*start);
+    };
+    const float most = turn(static_cast<float>(std::max(0, width - view.w)));
+    if (record.view() != lastView) {
+        lastView = record.view();
+        const int at = static_cast<int>(std::max<std::size_t>(1, lastView)) - 1;
+        offset = std::clamp(offset, static_cast<float>(spans[at].first + spans[at].second + 40 - view.w), std::max(0.0F, spans[at].first - 60.0F));
+        if (const float next = turn(offset); next < static_cast<float>(spans[at].first)) offset = next;
+    }
+    offset = std::clamp(offset, 0.0F, most);
+    const int from = view.x - static_cast<int>(offset);
+    for (int ply = 1; ply <= count; ++ply) {
+        const auto [x, word] = spans[static_cast<std::size_t>(ply - 1)];
+        const SDL_Rect cell{from + x - 9, y - 21, word + 18, 42};
+        if (cell.x > view.x + view.w || cell.x + cell.w < view.x - 60) continue;
+        const bool current = ply == static_cast<int>(record.view());
+        const int side = (ply - 1 + first) % 2;
+        if (side == 0 || ply == 1) app.gfx.middle(std::to_string(record.at(0).fullmoveNumber + (ply - 1 + first) / 2), from + x - 15, y, 19, t.soft, Align::Right, Plain);
+        if (current) app.gfx.fill(cell, t.accent);
+        const char* mark = badge ? badge(static_cast<std::size_t>(ply - 1)) : nullptr;
+        if (mark != nullptr) medal(app, mark, {from + x, y - 12, 24, 24});
+        app.gfx.middle(app.san(record.sans()[ply - 1]), from + x + (mark != nullptr ? 30 : 0), y, 21, current ? t.onAccent : t.onDeep, Align::Left, Bold);
+        SDL_Rect touch{cell.x, view.y, cell.w, view.h};
+        if (SDL_IntersectRect(&touch, &view, &touch)) shown.push_back({touch, static_cast<std::size_t>(ply)});
+    }
+}
+
 std::optional<std::size_t> MoveList::update(App&, const Input& input, const GameRecord& record) {
-    const SDL_Point point{input.x, input.y};
+    const SDL_Point point{input.x, input.y - down};
+    if (ribbon && input.tapped && SDL_PointInRect(&point, &back) && record.view() > 0) return record.view() - 1;
+    if (ribbon && input.tapped && SDL_PointInRect(&point, &forth) && !record.atEnd()) return record.view() + 1;
     if (!SDL_PointInRect(&point, &view)) return std::nullopt;
+    if (ribbon) {
+        offset = std::max(0.0F, offset - input.dragX - input.wheel * 60);
+        if (input.tapped) for (const auto& [cell, ply] : shown) if (SDL_PointInRect(&point, &cell)) return ply;
+        return std::nullopt;
+    }
     offset = std::max(0.0F, offset - input.dragY - input.wheel * 34);
     if (!input.tapped) return std::nullopt;
     const int first = record.at(0).sideToMove == chess::Color::Black ? 1 : 0;
-    const int row = (input.y - view.y - 10) / 34 + static_cast<int>(std::lround(offset / 34));
+    const int row = (point.y - view.y - 10) / 34 + static_cast<int>(std::lround(offset / 34));
     const int column = input.x < view.x + 66 + (view.w - 76) / 2 ? 0 : 1;
     const int ply = row * 2 + column - first + 1;
     if (row < 0 || ply < 1 || ply > static_cast<int>(record.size())) return std::nullopt;
@@ -93,6 +169,13 @@ std::optional<std::size_t> MoveList::update(App&, const Input& input, const Game
 
 void MoveList::draw(App& app, const GameRecord& record) {
     const Theme& t = app.theme();
+    down = app.lowered();
+    ribbon = tall() && view.h < 112;
+    shown.clear();
+    back = forth = {};
+    if (tall() && view.h < 44) return;
+    steppable = ribbon;
+    if (ribbon) return drawRibbon(app, record);
     const int first = record.at(0).sideToMove == chess::Color::Black ? 1 : 0;
     const int rows = (static_cast<int>(record.size()) + first + 1) / 2;
     // Toujours des lignes entières, même quand le doigt s'arrête entre deux.
@@ -134,6 +217,15 @@ void MoveList::draw(App& app, const GameRecord& record) {
 
 // ---------- briques des écrans ----------
 
+std::vector<std::string> split(const std::string& text) {
+    std::vector<std::string> list;
+    for (const char c : text) {
+        if (list.empty() || (static_cast<unsigned char>(c) & 0xC0) != 0x80) list.emplace_back();
+        list.back() += c;
+    }
+    return list;
+}
+
 std::size_t letters(const std::string& text) {
     std::size_t wide = 0, count = 0;
     for (const char c : text) {
@@ -156,12 +248,32 @@ SDL_Color tile(App& app, const SDL_Rect& rect, SDL_Color color) {
     return inkOn(app, color);
 }
 
+SDL_Color pick(App& app, const SDL_Rect& rect, bool focused, SDL_Color base) {
+    const SDL_Color amber = app.theme().accent;
+    SDL_Rect part{};
+    if (tall()) return tile(app, rect, base);  // au doigt, pas de curseur
+    if (focused) {
+        const SDL_Rect at = app.motion.follow(Motion::Amber, rect);
+        if (SDL_RectEquals(&at, &rect)) return tile(app, rect, amber);
+        app.gfx.round(rect, 0, base);
+        if (SDL_IntersectRect(&at, &rect, &part)) app.gfx.fill(part, amber);
+        return inkOn(app, amber);
+    }
+    const SDL_Color ink = tile(app, rect, base);
+    if (app.motion.crossing(rect, part)) app.gfx.fill(part, amber);
+    return ink;
+}
+
 SDL_Color choice(App& app, const SDL_Rect& rect, bool focused, bool alternate) {
     const Theme& t = app.theme();
-    return tile(app, rect, focused ? t.accent : alternate ? t.other : t.card);
+    return pick(app, rect, focused, alternate ? t.other : t.card);
 }
 
 void title(App& app, const std::string& text, int x, int width) {
+    if (tall()) {
+        app.gfx.middle(text, 92, backTop() + 32, 50, app.theme().onBack, Align::Left, Title, width > 0 && width < 500 ? ScreenWidth - 92 - 230 : ScreenWidth - 108);
+        return;
+    }
     app.gfx.middle(text, x, 52, 72, app.theme().onBack, Align::Left, Title, width);
 }
 
@@ -177,12 +289,31 @@ void note(App& app, const std::string& text, int x, int y, int width) {
 }
 
 void key(App& app, const std::string& glyph, int x, int y, int radius, SDL_Color ground, SDL_Color ink) {
+    if (Web && (glyph.empty() || glyph[0] < '0' || glyph[0] > '9')) return;  // pas de lettres de touches sans manette
     app.gfx.circle(x, y, radius, ground);
     app.gfx.glyph(glyph, static_cast<float>(x), static_cast<float>(y), radius * (glyph.size() > 1 && glyph[0] > 0 ? 9 : 11) / 10, ink, Bold);
 }
 
 void tabs(App& app, const std::vector<std::string>& names, int active, const SDL_Rect& area, int size, int firstZone, Align align) {
     const Theme& t = app.theme();
+    if (tall()) {
+        const int count = static_cast<int>(names.size()), y = Content.y;
+        const auto fitting = [&](int perRow) {
+            int fit = 36;
+            for (const std::string& name : names) while (fit > 18 && app.gfx.textWidth(name, fit, Title) > Content.w / perRow - 20) --fit;
+            return fit;
+        };
+        const int rows = count > 3 && fitting(count) < 27 ? 2 : 1, perRow = (count + rows - 1) / rows, fit = std::min(fitting(perRow), rows > 1 ? 32 : 36), high = rows > 1 ? 54 : 64;
+        for (int i = 0; i < count; ++i) {
+            const int line = i / perRow, inLine = std::min(perRow, count - line * perRow), k = i % perRow;
+            const SDL_Rect rect{Content.x + Content.w * k / inLine, y + line * (high + 4), Content.w * (k + 1) / inLine - Content.w * k / inLine, high};
+            const SDL_Color ink = tile(app, rect, i == active ? t.deep : t.card);
+            app.gfx.middle(names[i], rect.x + rect.w / 2, rect.y + high / 2, fit, ink, Align::Center, Title, rect.w - 10);
+            app.zone(rect, firstZone + i);
+        }
+        Content.y += rows * (high + 4) + 6, Content.h -= rows * (high + 4) + 6;
+        return;
+    }
     const int count = static_cast<int>(names.size()), pad = 16;
     const auto total = [&](int s) {
         int width = 4 * (count - 1);
@@ -191,12 +322,17 @@ void tabs(App& app, const std::vector<std::string>& names, int active, const SDL
     };
     while (size > 16 && total(size) > area.w) --size;
     int x = align == Align::Right ? area.x + area.w - total(size) : area.x;
+    std::vector<SDL_Rect> words;
     for (int i = 0; i < count; ++i) {
         const SDL_Rect rect{x, area.y, app.gfx.textWidth(names[i], size, Title) + pad * 2, area.h};
-        if (i == active) app.gfx.round(rect, 0, t.deep);
-        app.gfx.middle(names[i], rect.x + pad, area.y + area.h / 2, size, i == active ? t.onDeep : t.onBack);
+        if (i == active) app.gfx.round(app.motion.glide("onglet" + std::to_string(firstZone), rect), 0, t.deep);
+        words.push_back(rect);
         app.zone(rect, firstZone + i);
         x += rect.w + 4;
+    }
+    for (int i = 0; i < count; ++i) {
+        const SDL_Rect& rect = words[static_cast<std::size_t>(i)];
+        app.gfx.middle(names[i], rect.x + pad, area.y + area.h / 2, size, i == active ? t.onDeep : t.onBack);
     }
 }
 
@@ -243,24 +379,25 @@ float sideOf(const std::string& word) {
     return count < 2 ? 0.34F : count < 3 ? 0.26F : count < 4 ? 0.19F : count < 6 ? 0.13F : 0.085F;
 }
 
-void speak(App& app, const Speech& speech, float x, float y, float scale, SDL_Color jaw, SDL_Color teeth) {
+void speak(App& app, const Speech& speech, float x, float y, float scale, SDL_Color jaw, SDL_Color teeth, float open = 1) {
     const SDL_FRect rect{x + 14 * scale, y + speech.top * scale, 172 * scale, speech.height * scale};
+    const Gfx::Squashed squashed(app.gfx, {x + 100 * scale, rect.y + rect.h * 0.35F}, 0.7F + 0.3F * open, 0.2F + 0.8F * open);
     app.gfx.mouth(rect, speech.jaw, jaw);
     app.gfx.teeth(speech.word, rect, speech.jaw, teeth, 0.12F, 0.07F, speech.side > 0 ? speech.side : sideOf(speech.word));
 }
 
 }  // namespace
 
-void talkingCat(App& app, const std::string& cat, float x, float y, float scale, SDL_Color on, const Speech& speech) {
+void talkingCat(App& app, const std::string& cat, float x, float y, float scale, SDL_Color on, const Speech& speech, float open) {
     const Theme& t = app.theme();
     // Les flancs du chat, de 8 à 192 dans le dessin, tombent sur des pixels entiers.
     const float left = std::round((x + 8 * scale) / 2) * 2, width = std::round(184 * scale / 2) * 2;
     scale = width / 184;
     x = left - 8 * scale;
     if (cat.rfind("bot/", 0) != 0) {
-        app.gfx.cat(cat, x, y, scale, on);
+        app.gfx.cat(cat, x, y, scale, on, app.eyesShut());
         const bool white = cat.find("blanc") != std::string::npos;
-        speak(app, speech, x, y, scale, white ? ink::Red : t.jaw, white ? ink::Cream : t.teeth);
+        speak(app, speech, x, y, scale, white ? ink::Red : t.jaw, white ? ink::Cream : t.teeth, open);
         return;
     }
     const std::string name = cat.substr(0, cat.find('@'));
@@ -273,16 +410,59 @@ void talkingCat(App& app, const std::string& cat, float x, float y, float scale,
     own.jaw = jawOf(rest.substr(0, space));
     if (rest.size() > space + 8 && own.side < 0) own.side = std::strtof(rest.c_str() + space + 8, nullptr);
     if (own.side < 0) own.side = 0;
-    speak(app, own, x, y, scale, rgb(static_cast<unsigned>(std::strtoul(rest.c_str() + space + 1, nullptr, 16))), ink::Cream);
+    speak(app, own, x, y, scale, rgb(static_cast<unsigned>(std::strtoul(rest.c_str() + space + 1, nullptr, 16))), ink::Cream, open);
     app.gfx.draw(name + "+", x, y, scale);
 }
 
+// À la verticale : le chat dans un bandeau, ses deux lignes à côté.
+static void drawBand(App& app, const std::string& cat, const Speech& speech, const std::string& headline, const std::string& text) {
+    const Theme& t = app.theme();
+    const auto [wanted, under, unusedLeft, unusedLow] = band;
+    const int foot = ScreenHeight - SafeBottom - 16;
+    // La tête entière : ses oreilles à 18 du haut du dessin, le bas de sa mâchoire à 280.
+    const int height = wanted == 0 ? 138 : std::clamp(foot - Content.y - 12 - wanted, 138, 330);
+    const float scale = std::round(184 * (height - 4) / 262.0F / 2) * 2 / 184;
+    const SDL_Rect rect{0, Content.y, ScreenWidth, height};
+    static Motion::Turn<Speech> said;
+    const float open = app.motion.turn(said, speech);
+    {
+        const Gfx::Clipped clipped(app.gfx, rect);
+        const float x = 16 - 8 * scale, y = rect.y + 4 - 18 * scale;
+        app.gfx.cat(cat, x, y, scale, t.back, app.eyesShut());
+        const SDL_FRect mouth{x + 14 * scale, y + (said.shown.top - 6) * scale, 172 * scale, said.shown.height * scale};
+        const Gfx::Squashed squashed(app.gfx, {x + 100 * scale, mouth.y + mouth.h * 0.35F}, 0.7F + 0.3F * open, 0.2F + 0.8F * open);
+        app.gfx.mouth(mouth, said.shown.jaw, t.jaw);
+        app.gfx.teeth(said.shown.word, mouth, said.shown.jaw, t.teeth, 0.12F, 0.07F, said.shown.side > 0 ? said.shown.side : sideOf(said.shown.word));
+    }
+    const bool large = height > 220;
+    const int left = 16 + static_cast<int>(184 * scale) + (large ? 28 : 22), room = ScreenWidth - 16 - left;
+    int size = large ? 50 : 38;
+    while (size > 28 && app.gfx.textWidth(tr(headline), size, Title) > room) --size;
+    const int lines = text.empty() ? 0 : app.gfx.paragraphHeight(text, room, large ? 21 : 19);
+    int y = rect.y + std::max(0, (height - (size + 10 + lines + under)) / 2);
+    app.gfx.middle(headline, left, y + size / 2, size, t.onBack, Align::Left, Title, room);
+    y += size + 10;
+    if (!text.empty()) app.gfx.paragraph(text, left, y, room, large ? 21 : 19, t.onBack, rect.y + height - under - y);
+    band = {0, 0, left, y + lines};
+    Content.y += height + 12, Content.h -= height + 12;
+}
+
 void column(App& app, const std::string& cat, const Speech& speech, const std::string& headline, const std::string& text) {
+    if (tall()) return drawBand(app, cat, speech, headline, text);
     constexpr int Left = 26, Width = 348;
     constexpr float Scale = Width / 184.0F, x = Left - 8 * Scale, y = 4 * Scale;
     const Theme& t = app.theme();
     app.gfx.fill({Left, 540, Width, 180}, t.cat);
-    talkingCat(app, cat, x, y, Scale, t.back, speech);
+    static Motion::Turn<Speech> said;
+    const float open = app.motion.turn(said, speech);
+    app.pose.column = true;
+    app.pose.glasses = cat == "chat/lun";
+    app.pose.mouth = {x + 14 * Scale, y + said.shown.top * Scale, 172 * Scale, said.shown.height * Scale};
+    app.gfx.cat(cat, x, y, Scale, t.back, app.eyesShut());
+    {
+        const Gfx::Squashed squashed(app.gfx, {x + 100 * Scale, app.pose.mouth.y + app.pose.mouth.h * 0.35F}, 0.7F + 0.3F * open, 0.2F + 0.8F * open);
+        speak(app, said.shown, x, y, Scale, t.jaw, t.teeth);
+    }
     const SDL_Color ink = inkOn(app, t.cat);
     const int middle = static_cast<int>(x + 100 * Scale);
     app.gfx.middle(headline, middle, 580, 44, ink, Align::Center, Title, 316);
@@ -293,9 +473,26 @@ void stage(App& app, const SDL_Rect& rect, SDL_Color ground, const std::string& 
     app.gfx.round(rect, 0, ground);
     app.gfx.clip(&rect);
     const bool bot = cat.rfind("bot/", 0) == 0, tall = !bot && cat.rfind("court/", 0) != 0;
-    const float from = bot ? -4.0F : tall ? 4.0F : 71.0F, span = bot ? 281.0F : tall ? 284.0F : 193.0F, scale = rect.h / span;
+    // Tout en haut d'un téléphone, les oreilles restent sous l'heure.
+    const int top = ::tall() && rect.y == 0 && app.lowered() == 0 ? SafeTop + 6 : 0;
+    const float from = bot ? -4.0F : tall ? 4.0F : 71.0F, span = bot ? 281.0F : tall ? 284.0F : 193.0F, scale = (rect.h - top) / span;
     Speech speech{word, jaw, bot ? 204.0F : tall ? 204.0F : 196.0F, bot ? 66.0F : tall ? 72.0F : 62.0F, 0};
-    talkingCat(app, cat, rect.x + rect.w / 2.0F - 100 * scale, rect.y - from * scale, scale, ground, speech);
+    // Sa bouche se ferme et se rouvre sur le mot suivant ; une pendule, elle, croque ses dix dernières secondes.
+    static std::map<int, Motion::Turn<Speech>> said;
+    const auto digit = [](char c) { return c >= '0' && c <= '9'; };
+    const bool clock = !word.empty() && digit(word.front()) && digit(word.back());
+    float open = 1;
+    if (!clock) {
+        Motion::Turn<Speech>& turn = said[rect.y * 4096 + rect.x];
+        open = app.motion.turn(turn, speech);
+        speech = turn.shown;
+    } else if (!app.motion.still && app.now() - app.bitAt < 300) {
+        open = std::fabs(1 - 2 * std::min(1.0F, (app.now() - app.bitAt) / 240.0F));
+    }
+    const SDL_FPoint lean = app.gesture();
+    const float x = rect.x + rect.w / 2.0F - 100 * scale + lean.x * scale;
+    const Gfx::Squashed body(app.gfx, {x + 100 * scale, static_cast<float>(rect.y + rect.h)}, 1, 1 + lean.y);
+    talkingCat(app, cat, x, rect.y + top - from * scale, scale, ground, speech, open);
     app.gfx.clip(nullptr);
 }
 
@@ -315,20 +512,19 @@ void plainCat(App& app, const std::string& cat, const SDL_Rect& rect, SDL_Color 
 
 void namedCat(App& app, const std::string& bot, const std::string& name, const SDL_Rect& rect, SDL_Color ground, float top) {
     app.gfx.fill(rect, ground);
-    app.gfx.clip(&rect);
-    const float scale = rect.w / 252.0F;
+    const Gfx::Clipped clipped(app.gfx, rect);
+    const float scale = tall() ? std::min(rect.w / 252.0F, rect.h / 290.0F) : rect.w / 252.0F;
     Speech speech{upper(shortName(name)), Jaw::Grin, 204, 74, -1};
+    if (tall()) return talkingCat(app, "bot/" + bot, rect.x + rect.w / 2.0F - 100 * scale, rect.y + rect.h - 282 * scale, scale, ground, speech);
     talkingCat(app, "bot/" + bot, rect.x + 26 * scale, rect.y - top * scale, scale, ground, speech);
-    app.gfx.clip(nullptr);
 }
 
 void catTile(App& app, const SDL_Rect& rect, SDL_Color ground, const std::string& cat, const std::string& word, Jaw jaw, const std::string& extra) {
     app.gfx.fill(rect, ground);
-    app.gfx.clip(&rect);
+    const Gfx::Clipped clipped(app.gfx, rect);
     const float view = rect.w / 264.0F, scale = view * 0.82F, x = rect.x + 50 * view, y = rect.y - 6 * view;
     talkingCat(app, cat, x, y, scale, ground, {word, jaw, 194, 62});
     if (!extra.empty()) app.gfx.draw(extra, x, y, scale);
-    app.gfx.clip(nullptr);
 }
 
 std::string shortName(const std::string& name) {
@@ -348,13 +544,30 @@ int difficulty(App& app, int level, int right, int y, int height, SDL_Color ink,
 }
 
 void eye(App& app, const SDL_Rect& rect, bool open, SDL_Color ink, SDL_Color ground) {
-    app.gfx.tinted(open ? "signe/oui" : "signe/non", rect, ink, ground);
+    // Il se ferme, ou se rouvre, au moment où l'on change le réglage.
+    const float k = app.motion.glide("oeil" + std::to_string(rect.y * 4096 + rect.x), open ? 1.0F : 0.0F, 190), lid = k > 0.5F ? 2 * k - 1 : 1 - 2 * k;
+    const Gfx::Squashed lids(app.gfx, {rect.x + rect.w / 2.0F, rect.y + rect.h * (k > 0.5F ? 0.5F : 0.65F)}, 1, std::max(0.12F, lid));
+    app.gfx.tinted(k > 0.5F ? "signe/oui" : "signe/non", rect, ink, ground);
 }
 
 void result(App& app, const SDL_Rect& rect, int outcome) {
     const SDL_FRect box{rect.x + 3.0F, rect.y + 3.0F, rect.w - 6.0F, rect.h - 6.0F};
     app.gfx.mouth(box, outcome > 0 ? Jaw::Grin : outcome < 0 ? Jaw::Pout : Jaw::Flat, outcome > 0 ? Good : outcome < 0 ? ink::Red : rgb(0x8f7cc4));
 }
+
+SDL_Color gradeCat(App& app, int grade, const SDL_Rect& rect, SDL_Color beside) {
+    constexpr SDL_Color Violet = rgb(0x6b4bb8);
+    static constexpr SDL_Color grounds[GradeCount] = {ink::Lilac, ink::Night, Violet, ink::Lilac, Violet, ink::Amber, ink::Lilac, Violet};
+    const auto close = [](SDL_Color a, SDL_Color b) { return std::abs(a.r - b.r) + std::abs(a.g - b.g) + std::abs(a.b - b.b) < 90; };
+    SDL_Color ground = grounds[std::clamp(grade, 1, GradeCount) - 1];
+    // Le chat mauve ne se voit pas sur le lilas, ni la panthère sur la nuit : le violet va à tous.
+    for (const SDL_Color other : {Violet, ink::Pink}) if (close(ground, beside) || close(ground, app.theme().back)) ground = other;
+    app.gfx.fill(rect, ground);
+    app.gfx.draw("grade/" + std::to_string(grade), static_cast<float>(rect.x), static_cast<float>(rect.y + rect.h - rect.w), rect.w / 1000.0F);
+    return ground;
+}
+
+void padlock(App& app, const SDL_Rect& rect, SDL_Color color, SDL_Color ground) { app.gfx.tinted("signe/cadenas", rect, color, ground); }
 
 void medal(App& app, const std::string& name, const SDL_Rect& rect) {
     struct Mark { const char* name; unsigned color; const char* text; };
@@ -375,10 +588,19 @@ void fang(App& app, const SDL_Rect& rect, SDL_Color color, int radius, bool upwa
 
 void progress(App& app, const SDL_Rect& rect, int done, int count, SDL_Color on, SDL_Color off) {
     const int gap = count > 30 ? 2 : 4;
+    const float at = app.motion.glide("etapes", static_cast<float>(done), 260);
     for (int i = 0; i < count; ++i) {
         const int x0 = rect.x + (rect.w + gap) * i / count, x1 = rect.x + (rect.w + gap) * (i + 1) / count - gap;
-        app.gfx.fill({x0, rect.y, x1 - x0, rect.h}, i < done ? on : off);
+        app.gfx.fill({x0, rect.y, x1 - x0, rect.h}, off);
+        const float part = std::clamp(at - i, 0.0F, 1.0F);
+        if (part > 0) app.gfx.fill({x0, rect.y, static_cast<int>(std::lround((x1 - x0) * part)), rect.h}, on);
     }
+}
+
+void gauge(App& app, const SDL_Rect& rect, float part, SDL_Color on, SDL_Color off) {
+    app.gfx.fill(rect, off);
+    const int width = static_cast<int>(std::lround(rect.w * std::clamp(part, 0.0F, 1.0F) * app.motion.arrival(420)));
+    if (width > 0) app.gfx.fill({rect.x, rect.y, width, rect.h}, on);
 }
 
 SDL_Color panel(App& app, int y) { return tile(app, {SidePanel.x, y, SidePanel.w, KeysTop - y}, app.theme().deep); }
@@ -402,34 +624,44 @@ void strip(App& app, int y, const std::string& line1, const std::string& line2, 
 void waiting(App& app, const std::string& headline, double part) {
     if (app.top() != nullptr) app.top()->quiet = true;  // l'échiquier vient juste après
     const Theme& t = app.theme();
-    constexpr float Bend = 0.16F, Margin = 70, Step = (1200 - 2 * Margin) / 10;
+    const float Bend = 0.16F, Margin = tall() ? 30 : 70, Step = ((tall() ? ScreenWidth - 32 : 1200) - 2 * Margin) / 10;
     const SDL_Color ink = tile(app, {0, 0, ScreenWidth, ScreenHeight}, t.deep);
-    const SDL_FRect mouth{40, 246, 1200, 330};
-    app.gfx.middle(headline, ScreenWidth / 2, 70, 72, ink, Align::Center, Title, 1180);
-    app.gfx.tinted("regard/parcours", {436, 132, 408, 128}, t.deep, ink::Cream);
+    const int top = tall() ? ScreenHeight / 2 - 320 : 0;
+    const SDL_FRect mouth = tall() ? SDL_FRect{16, top + 290.0F, ScreenWidth - 32.0F, 190} : SDL_FRect{40, 246, 1200, 330};
+    app.gfx.middle(headline, ScreenWidth / 2, top + 70, tall() ? 52 : 72, ink, Align::Center, Title, ScreenWidth - (tall() ? 40 : 100));
+    app.gfx.tinted("regard/parcours", tall() ? SDL_Rect{ScreenWidth / 2 - 163, top + 150, 326, 102} : SDL_Rect{436, 132, 408, 128}, t.deep, ink::Cream);
     app.gfx.mouth(mouth, Jaw::Grin, t.jaw, Bend);
-    // Une dent pousse à chaque dixième.
-    for (int i = 0; i < 10; ++i) {
-        const float left = Margin + i * Step + 3;
-        app.gfx.tooth(mouth, Jaw::Grin, Bend, left / mouth.w, (left + Step - 6) / mouth.w, 13, part * 10 >= i + 1 ? ink::Cream : mix(t.jaw, ink::Night, 0.25F));
+    // Dix dents, que le crème remplit de gauche à droite sans s'arrêter.
+    const auto row = [&](SDL_Color color) {
+        for (int i = 0; i < 10; ++i) {
+            const float left = Margin + i * Step + 3;
+            app.gfx.tooth(mouth, Jaw::Grin, Bend, left / mouth.w, (left + Step - 6) / mouth.w, tall() ? 8 : 13, color);
+        }
+    };
+    row(mix(t.jaw, ink::Night, 0.25F));
+    {
+        const Gfx::Clipped clipped(app.gfx, {static_cast<int>(mouth.x), 0, static_cast<int>(std::lround(Margin + 10 * Step * part)), ScreenHeight});
+        row(ink::Cream);
     }
-    app.gfx.middle(percent(static_cast<int>(part * 100)), ScreenWidth / 2, 622, 60, t.accent, Align::Center);
-    hints(app, {40, 675, 1200, 28}, {{Action::Back, "Arrêter"}}, ink);
+    app.gfx.middle(percent(static_cast<int>(part * 100)), ScreenWidth / 2, top + (tall() ? 540 : 622), 60, t.accent, Align::Center);
+    if (tall()) backButton(app, "Arrêter", true);
+    else hints(app, {40, 675, 1200, 28}, {{Action::Back, "Arrêter"}}, ink);
 }
 
 void lastSeconds(App& app, long left, int& second) {
     const int now = left > 0 && left < 10000 ? static_cast<int>(left / 1000) : -1;
-    if (now >= 0 && now != second) app.audio.play("croque");
+    if (now >= 0 && now != second) app.audio.play("croque"), app.bitAt = app.now();
     second = now;
 }
 
 void minusTag(App& app, const SDL_Rect& rect, const std::string& label, int level, SDL_Color ground) {
     const SDL_Color ink = tile(app, rect, ground);
     const int middle = rect.y + rect.h / 2;
+    const int left = Web ? 16 : 48;
     key(app, "−", rect.x + 26, middle, 14, ink, ground);
     int right = rect.x + rect.w - 16;
     if (level > 0) right -= difficulty(app, level, right, middle, std::min(32, rect.h - 14), ink, ground) + 10;
-    app.gfx.middle(label, (rect.x + 48 + right) / 2, middle, 18, ink, Align::Center, Bold, right - rect.x - 48);
+    app.gfx.middle(label, (rect.x + left + right) / 2, middle, 18, ink, Align::Center, Bold, right - rect.x - left);
     app.actionZone(rect, Action::Minus);
 }
 
@@ -462,11 +694,12 @@ int growing(App& app, int right, int middle, int height, bool down, SDL_Color in
 void SortPanel::tag(App& app, const SDL_Rect& rect, SDL_Color ground) {
     const SDL_Color ink = tile(app, rect, ground);
     const int middle = rect.y + rect.h / 2, sorting = app.settings.sorting;
+    const int left = Web ? 16 : 48;
     key(app, "−", rect.x + 26, middle, 14, ink, ground);
     int right = rect.x + rect.w - 16;
     if (sorting > 0) right -= growing(app, right, middle, std::min(30, rect.h - 14), sorting == 2, ink, ground) + 10;
-    const bool narrow = app.gfx.textWidth(Sorts[sorting], 18, Bold) > right - rect.x - 48;
-    app.gfx.middle(narrow ? "Trier" : Sorts[sorting], (rect.x + 48 + right) / 2, middle, 18, ink, Align::Center, Bold, right - rect.x - 48);
+    const bool narrow = app.gfx.textWidth(Sorts[sorting], 18, Bold) > right - rect.x - left;
+    app.gfx.middle(narrow ? "Trier" : Sorts[sorting], (rect.x + left + right) / 2, middle, 18, ink, Align::Center, Bold, right - rect.x - left);
     app.actionZone(rect, Action::Minus);
 }
 
@@ -510,13 +743,14 @@ void SortPanel::draw(App& app) {
     const Theme& t = app.theme();
     app.gfx.fill({0, 0, ScreenWidth, ScreenHeight}, withAlpha(t.deep, 205));
     app.zone({0, 0, ScreenWidth, ScreenHeight}, SortZone + 8);
-    const SDL_Rect box{400, 44, 480, 632};
+    const SDL_Rect box{ScreenWidth / 2 - 240, tall() ? 0 : 44, 480, 632};
+    if (tall()) app.lower((ScreenHeight - 632) / 2);
     const SDL_Color ink = tile(app, box, t.card);
     app.zone(box, SortZone + 9);
-    app.gfx.middle("Trier", box.x + 32, 92, 66, ink);
+    app.gfx.middle("Trier", box.x + 32, box.y + 48, 66, ink);
     const SDL_Color row = mix(t.card, ink, 0.1F);
     for (int i = 0; i < 6; ++i) {
-        const SDL_Rect rect{box.x + 32, i < 3 ? 146 + i * 72 : 404 + (i - 3) * 62, 416, i < 3 ? 64 : 54};
+        const SDL_Rect rect{box.x + 32, box.y + (i < 3 ? 102 + i * 72 : 360 + (i - 3) * 62), 416, i < 3 ? 64 : 54};
         const bool on = i < 3 && app.settings.sorting == i;
         const SDL_Color ground = on ? t.accent : row, word = tile(app, rect, ground);
         const int middle = rect.y + rect.h / 2;
@@ -532,8 +766,8 @@ void SortPanel::draw(App& app) {
         if (focus == i) frame(app, rect);
         app.zone(rect, SortZone + i);
     }
-    app.gfx.middle("Afficher", box.x + 32, 383, 18, ink, Align::Left, Plain, 416);
-    hints(app, {box.x + 32, 620, 420, 28}, {{Action::Confirm, "Choisir"}, {Action::Back, "Fermer"}}, ink);
+    app.gfx.middle("Afficher", box.x + 32, box.y + 339, 18, ink, Align::Left, Plain, 416);
+    hints(app, {box.x + 32, box.y + 576, 420, 28}, bare({{Action::Confirm, "Choisir"}, {Action::Back, "Fermer"}}), ink);
 }
 
 void header(App& app, const std::string& name, const std::string& subtitle) {
@@ -553,6 +787,13 @@ void sideButton(App& app, const SDL_Rect& rect, int side, bool on, bool focused)
 }
 
 void frame(App& app, const SDL_Rect& rect) {
+    if (tall()) return;
+    const SDL_Rect at = app.motion.follow(Motion::Frame, rect);
+    if (SDL_RectEquals(&at, &rect)) outline(app, rect);
+    else app.moving = {{at.x, at.y + app.lowered(), at.w, at.h}, {app.gfx.clipped().x, app.gfx.clipped().y + app.lowered(), app.gfx.clipped().w, app.gfx.clipped().h}};  // en chemin, il passe au-dessus de tout
+}
+
+void outline(App& app, const SDL_Rect& rect) {
     const Theme& t = app.theme();
     for (const auto& [inset, width, color] : {std::tuple{0, 5, t.onBack}, {5, 3, darkColor(t.onBack) ? t.accent : t.deep}}) {
         const SDL_Rect r{rect.x + inset, rect.y + inset, rect.w - 2 * inset, rect.h - 2 * inset};
@@ -565,7 +806,7 @@ void frame(App& app, const SDL_Rect& rect) {
 
 void button(App& app, const SDL_Rect& rect, const std::string& label, bool focused, bool primary) {
     const Theme& t = app.theme();
-    const SDL_Color ink = tile(app, rect, focused ? t.accent : primary ? t.deep : t.card);
+    const SDL_Color ink = pick(app, rect, focused, primary ? t.deep : t.card);
     app.gfx.middle(label, rect.x + rect.w / 2, rect.y + rect.h / 2, std::min(40, rect.h * 11 / 20), ink, Align::Center, Title, rect.w - 24);
 }
 
@@ -615,7 +856,7 @@ void drawHint(App& app, const Hint& hint, int x, int y, int size, SDL_Color ink,
 }
 
 // Place les rappels ligne par ligne ; renvoie le nombre de lignes.
-int place(App& app, const SDL_Rect& area, const std::vector<Hint>& items, int size, SDL_Color ink, bool draw) {
+int laid(App& app, const SDL_Rect& area, const std::vector<Hint>& items, int size, SDL_Color ink, bool draw) {
     const bool both = std::none_of(items.begin(), items.end(), [](const Hint& hint) { return hint.first == Action::R; });
     int x = area.x, row = 0;
     for (const Hint& hint : items) {
@@ -633,24 +874,83 @@ int place(App& app, const SDL_Rect& area, const std::vector<Hint>& items, int si
 }  // namespace
 
 // Les langues bavardes prennent des lettres plus petites plutôt qu'une ligne de trop.
+// Sans manette : des boutons, un dessin et un mot.
+static void labels(App& app, const SDL_Rect& area, const std::vector<Hint>& items, SDL_Color ink) {
+    if (items.empty()) return;
+    const Theme& t = app.theme();
+    const SDL_Color ground = darkColor(ink) || SDL_memcmp(&ink, &t.onBack, 3) == 0 ? t.deep : t.raised;
+    const int count = static_cast<int>(items.size()), height = tall() ? 62 : 46, y = area.y + 14 - height / 2;
+    const auto drawn = [](const std::string& name) { return name == "Retour" || name == "Quitter" || name == "Fermer" || name == "Arrêter" || name == "Menu" || name == "Revanche" || name == "Bilan complet" || name == "Voir le plateau" || name.rfind("Annuler", 0) == 0; };
+    int size = 20;
+    const auto widthOf = [&](const Hint& hint) { return app.gfx.textWidth(hint.second, size, Bold) + 36 + (drawn(hint.second) ? 30 : 0); };
+    const auto total = [&] { int width = 8 * (count - 1); for (const Hint& hint : items) width += widthOf(hint); return width; };
+    while (size > 13 && total() > area.w) --size;
+    const int spare = tall() ? std::max(0, area.w - total()) / count : 0;  // sur un téléphone, ils prennent toute la largeur
+    int x = area.x;
+    for (const Hint& hint : items) {
+        const SDL_Rect rect{x, y, widthOf(hint) + spare, height};
+        const SDL_Color word = tile(app, rect, hint.second == "Quitter" ? t.action : ground);
+        const int left = drawn(hint.second) ? 30 : 0;
+        const int from = rect.x + (rect.w - left - app.gfx.textWidth(hint.second, size, Bold)) / 2;
+        if (left > 0) icon(app, hint.second, from + 9.0F, y + height / 2.0F, 12, word);
+        app.gfx.middle(hint.second, from + left, y + height / 2, size, word, Align::Left, Bold, rect.w - 20 - left);
+        app.actionZone(rect, hint.first);
+        x += rect.w + 8;
+    }
+}
+
 void hints(App& app, const SDL_Rect& area, const std::vector<Hint>& items, SDL_Color ink) {
+    if (Web) return labels(app, area, items, ink);
     int size = 18;
-    while (size > 12 && place(app, area, items, size, ink, false) > std::max(1, (area.h + 12) / 40)) --size;
-    place(app, area, items, size, ink, true);
+    while (size > 12 && laid(app, area, items, size, ink, false) > std::max(1, (area.h + 12) / 40)) --size;
+    laid(app, area, items, size, ink, true);
 }
 
 void footer(App& app, const std::vector<Hint>& items, int x, int width) {
-    hints(app, {x, 675, width > 0 ? width : ScreenWidth - 26 - x, 28}, items, app.theme().onBack);
+    if (tall()) {
+        std::vector<Hint> kept = bare(items);
+        const auto back = std::find_if(kept.begin(), kept.end(), [](const Hint& hint) { return hint.first == Action::Back; });
+        if (back != kept.end()) backButton(app, back->second == "Retour" ? std::string{} : back->second), kept.erase(back);
+        return hints(app, {16, ScreenHeight - SafeBottom - 58, ScreenWidth - 32, 28}, kept, app.theme().onBack);
+    }
+    noticeSpot = {x, 658, width > 0 ? width : ScreenWidth - 26 - x, 54};
+    hints(app, {x, 675, noticeSpot.w, 28}, bare(items), app.theme().onBack);
 }
 
 void keys(App& app, const std::vector<Hint>& items, bool first) {
     const Theme& t = app.theme();
+    noticeSpot = {SidePanel.x, place.keys, SidePanel.w, ScreenHeight - place.keys};
+    if (Web) {
+        // Un dessin, un mot. À la verticale, la sortie est en haut à gauche, avec son nom.
+        app.lower(0);
+        std::vector<Hint> kept = items;
+        if (tall()) {
+            auto out = std::find_if(kept.begin(), kept.end(), [](const Hint& hint) { return hint.second == "Quitter"; });
+            if (out == kept.end()) out = std::find_if(kept.begin(), kept.end(), [](const Hint& hint) { return hint.first == Action::Back; });
+            if (out != kept.end()) backButton(app, out->second, false, out->first), kept.erase(out);
+            if (steppable) kept.erase(std::remove_if(kept.begin(), kept.end(), [](const Hint& hint) { return hint.second == "Reculer" || hint.second == "Avancer"; }), kept.end());
+            steppable = false;
+        }
+        const int count = static_cast<int>(kept.size()), top = place.keys, height = ScreenHeight - SafeBottom - top;
+        if (tall()) app.gfx.fill({0, top, ScreenWidth, ScreenHeight - top}, count == 0 ? t.deep : t.raised);  // sans bouton, pas de barre vide
+        for (int i = 0; i < count; ++i) {
+            const auto& [action, label] = kept[static_cast<std::size_t>(i)];
+            const int x0 = SidePanel.x + SidePanel.w * i / count, x1 = SidePanel.x + SidePanel.w * (i + 1) / count;
+            const SDL_Rect rect{x0, top, x1 - x0, ScreenHeight - top};
+            const SDL_Color ink = tile(app, rect, first && i == 0 ? t.accent : label == "Quitter" ? t.action : i % 2 == 0 ? t.raised : t.raisedToo);
+            const float x = rect.x + rect.w / 2.0F, y = top + height / 2.0F;
+            const bool drawn = icon(app, label, x, y - 15, 14, ink);
+            app.gfx.middle(label, rect.x + rect.w / 2, static_cast<int>(y) + (drawn ? 21 : 0), drawn ? 18 : 21, ink, Align::Center, Bold, rect.w - 8);
+            app.actionZone(rect, action);
+        }
+        return;
+    }
     const int count = static_cast<int>(items.size());
     for (int i = 0; i < count; ++i) {
         const auto& [action, label] = items[i];
         const int x0 = SidePanel.x + SidePanel.w * i / count, x1 = SidePanel.x + SidePanel.w * (i + 1) / count;
         const SDL_Rect rect{x0, KeysTop, x1 - x0, ScreenHeight - KeysTop};
-        const SDL_Color ground = action == Action::Back ? t.action : first && i == 0 ? t.accent : i % 2 == 0 ? t.raised : t.raisedToo;
+        const SDL_Color ground = action == Action::Back || label == "Quitter" ? t.action : first && i == 0 ? t.accent : i % 2 == 0 ? t.raised : t.raisedToo;
         const SDL_Color ink = tile(app, rect, ground);
         app.gfx.glyph(glyphOf(action), rect.x + rect.w / 2.0F, rect.y + 30.0F, 32, ink, Title);
         app.gfx.middle(label, rect.x + rect.w / 2, rect.y + 60, 18, ink, Align::Center, Plain, rect.w - 10);
@@ -667,7 +967,9 @@ void playerStage(App& app, const SDL_Rect& rect, const PlayerInfo& player, SDL_C
     const std::string white = player.color == chess::Color::White ? "blanc-" : "";
     const std::string cat = player.bot.empty() ? "court/" + white + (player.active ? "vus" : "dor") : "bot/" + player.bot;
     stage(app, rect, ground, cat, word, player.active ? Jaw::Grin : Jaw::Flat);
-    corner(app, rect.x + 20, rect.y + 36, player.name, player.detail, inkOn(app, ground), Align::Left, 138);
+    // Une scène basse : la flèche de retour prend la gauche, le nom passe à droite.
+    const bool shallow = tall() && rect.y == 0 && rect.h - SafeTop < 160;
+    corner(app, shallow ? rect.x + rect.w - 20 : rect.x + 20, tall() ? rect.y + rect.h - 58 : rect.y + 36, player.name, player.detail, inkOn(app, ground), shallow ? Align::Right : Align::Left, 138);
 }
 
 void clockTag(App& app, const SDL_Rect& rect, const PlayerInfo& player) {
@@ -726,6 +1028,37 @@ void verdict(App& app, const SDL_Rect& rect, Quality quality) {
 void poster(App& app, const Poster& p, const std::vector<Hint>& items) {
     constexpr float Scale = 1280 / 384.6F;
     const Theme& t = app.theme();
+    if (tall()) {
+        // Le chat en grand, la fin de l'histoire, puis les boutons empilés.
+        app.gfx.fill({0, 0, ScreenWidth, ScreenHeight}, p.ground);
+        const int count = static_cast<int>(items.size()), buttons = ScreenHeight - SafeBottom - 20 - 84 - 8 - ((count - 1 + 1) / 2) * 74 + 8, won = p.news.empty() ? 0 : 84;
+        const float scale = std::min(2.1F, (buttons - won - 194 - SafeTop) / 296.0F);
+        const int text = buttons - won - 190;
+        {
+            const SDL_Rect scene{0, 0, ScreenWidth, text};
+            const Gfx::Clipped clipped(app.gfx, scene);
+            talkingCat(app, p.cat, ScreenWidth / 2.0F - 100 * scale, text - 290 * scale, scale, p.ground, {p.word, p.jaw, 204, 72, letters(p.word) < 8 ? 0.15F : 0.07F});
+        }
+        app.gfx.fill({0, text, ScreenWidth, ScreenHeight - text}, t.deep);
+        app.gfx.middle(p.left, 24, text + 44, 48, t.accent, Align::Left, Title, ScreenWidth - 170);
+        app.gfx.middle(p.right, ScreenWidth - 24, text + 46, 30, t.onDeep, Align::Right, Title, 130);
+        app.gfx.paragraph(p.leftText, 24, text + 74, ScreenWidth - 48, 21, t.onDeep, 58);
+        app.gfx.middle(p.rightText, 24, text + 152, 18, t.soft, Align::Left, Plain, ScreenWidth - 48);
+        const int several = static_cast<int>(p.news.size()), share = several == 0 ? 0 : (ScreenWidth - 32 - 6 * (several - 1)) / several;
+        for (int i = 0; i < several; ++i) drawNews(app, p.news[static_cast<std::size_t>(i)], {16 + i * (share + 6), buttons - 84, share, 76});
+        for (int i = 0; i < count; ++i) {
+            const auto& [action, name] = items[static_cast<std::size_t>(i)];
+            const bool whole = i == 0;
+            const int row = i == 0 ? 0 : 1 + (i - 1) / 2;
+            const int inRow = i == 0 ? 1 : std::min(2, count - 1 - (row - 1) * 2), place = i == 0 ? 0 : (i - 1) % 2;
+            const int width = (ScreenWidth - 32 - 8 * (inRow - 1)) / inRow;
+            const SDL_Rect rect{16 + place * (width + 8), buttons + (row == 0 ? 0 : 92 + (row - 1) * 74), width, whole ? 84 : 66};
+            const SDL_Color word = tile(app, rect, whole ? t.accent : t.raised);
+            app.gfx.middle(name, rect.x + rect.w / 2, rect.y + rect.h / 2, whole ? 46 : 30, word, Align::Center, Title, rect.w - 24);
+            app.actionZone(rect, action);
+        }
+        return;
+    }
     app.gfx.round({0, 0, ScreenWidth, ScreenHeight}, 0, p.ground);
     talkingCat(app, p.cat, 92.3F * Scale, -84 * Scale, Scale, p.ground, {p.word, p.jaw, 204, 72, letters(p.word) < 8 ? 0.15F : 0.07F});
     const SDL_Color ink = inkOn(app, p.ground);
@@ -733,7 +1066,9 @@ void poster(App& app, const Poster& p, const std::vector<Hint>& items) {
     app.gfx.paragraph(p.leftText, 34, 556, 286, 19, ink, 92);
     app.gfx.middle(p.right, 1246, 466, 54, ink, Align::Right, Title, 268);
     app.gfx.paragraph(p.rightText, 978, 496, 268, 19, ink, 150, Align::Right);
+    for (std::size_t i = 0; i < p.news.size(); ++i) drawNews(app, p.news[i], {984, 34 + static_cast<int>(i) * 88, 262, 80});
     app.gfx.fill({0, 660, ScreenWidth, 60}, t.deep);
+    noticeSpot = {34, 662, 1212, 54};
     hints(app, {34, 676, 1220, 28}, items, t.onDeep);
 }
 

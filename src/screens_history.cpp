@@ -1,6 +1,7 @@
 // Parties jouées, et erreurs à revoir.
 #include "board_view.hpp"
 #include "bots.hpp"
+#include "puzzles.hpp"
 #include "review.hpp"
 #include "screens.hpp"
 #include "widgets.hpp"
@@ -59,9 +60,15 @@ public:
         title(app, "Mes parties", 26, 400);
         tabs(app, {"Toutes", "Contre un bot", "À deux", "Entraînement", "Lichess"}, tab_, {450, 28, 804, 48}, 38, TabId, Align::Right);
         const int count = static_cast<int>(shown_.size());
-        list_.view = {26, 100, 1228, 556};
-        list_.itemHeight = 94;
-        if (shown_.empty()) {
+        const int foot = ScreenHeight - (app.history.games().empty() ? 0 : SafeBottom + 76);
+        list_.view = tall() ? SDL_Rect{16, Content.y, 528, foot - Content.y} : SDL_Rect{26, 100, 1228, 556};
+        list_.itemHeight = tall() ? 100 : 94;
+        if (shown_.empty() && tall()) {
+            const SDL_Rect box{16, Content.y, 528, 420};
+            const SDL_Color ink = tile(app, box, t.card);
+            app.gfx.paragraph(app.history.games().empty() ? "Vos parties terminées apparaîtront ici." : "Aucune partie de ce type pour l'instant.", box.x + 24, box.y + 24, 480, 42, ink, 130, Align::Left, Title);
+            plainCat(app, "chat/dor", {box.x + 130, box.y + 150, 268, 270}, t.card);
+        } else if (shown_.empty()) {
             const SDL_Rect box{26, 100, 1228, 480};
             const bool none = app.history.games().empty();
             const SDL_Color ink = tile(app, box, t.card);
@@ -104,6 +111,7 @@ private:
 
     static void row(App& app, const ScrollList& list, int index, const FinishedGame& game) {
         const SDL_Rect rect = list.item(index), view = list.view;
+        if (tall()) return tallRow(app, rect, game);
         const SDL_Color ink = choice(app, rect, index == list.focus);
         const int middle = rect.y + rect.h / 2, high = rect.y + 31, low = rect.y + 62;
         // Le portrait, coupé aussi par le bord de la liste.
@@ -141,6 +149,29 @@ private:
         app.gfx.middle(dayText(game.date), rect.x + rect.w - 20, middle, 18, ink, Align::Right, Plain, 120);
     }
 
+    // Sur un téléphone : le portrait, l'adversaire et l'ouverture, puis le résultat et la précision.
+    static void tallRow(App& app, const SDL_Rect& rect, const FinishedGame& game) {
+        const SDL_Color ink = tile(app, rect, app.theme().card);
+        const SDL_Rect face{rect.x, rect.y, 92, rect.h};
+        if (!game.opponent.empty() && game.kind != FinishedGame::Lichess) avatar(app, game.opponent, face, groundOf(app, game.opponent));
+        else plainCat(app, game.kind == FinishedGame::Lichess ? "chat/cote" : game.kind == FinishedGame::Training ? "chat/lun" : "chat/vus", face, ink::Pink);
+        std::string name = opponentName(game);
+        if (name.empty()) name = tr(game.kind == FinishedGame::Training ? "Entraînement" : "À deux");
+        const int left = rect.x + 108, right = rect.x + rect.w - 16;
+        const bool draw = game.result == chess::Result::Draw, whiteWins = game.result == chess::Result::WhiteWins;
+        const int outcome = draw || !game.sided ? 0 : game.points() == 2 ? 1 : -1;
+        const char* const how = draw ? "Nulle" : !game.sided ? (whiteWins ? "Blancs" : "Noirs") : outcome > 0 ? "Gagnée" : "Perdue";
+        std::string precision;
+        if (game.sided && game.mine() >= 0) precision = percent(static_cast<int>(std::lround(game.mine())));
+        else if (!game.sided && game.reviewed()) precision = std::to_string(std::lround(game.accuracy[0])) + " / " + std::to_string(std::lround(game.accuracy[1]));
+        result(app, {right - 48, rect.y + 13, 48, 30}, outcome);
+        const int word = app.gfx.middle(how, right - 56, rect.y + 28, 18, ink, Align::Right, Bold, 110);
+        app.gfx.middle(name, left, rect.y + 27, 33, ink, Align::Left, Title, right - 72 - word - left);
+        if (!game.opening.empty()) app.gfx.middle(openingName(game.opening), left, rect.y + 54, 17, ink, Align::Left, Plain, right - left - 90);
+        app.gfx.middle(dayText(game.date) + ", " + plural(static_cast<std::size_t>((game.plies() + 1) / 2), "coup", "coups"), left, rect.y + (game.opening.empty() ? 62 : 76), 17, ink, Align::Left, Plain, 260);
+        app.gfx.middle(precision, right, rect.y + 68, 32, ink, Align::Right, Title, 110);
+    }
+
     void choose(App& app, int id) {
         const FinishedGame* game = app.history.find(id);
         if (game == nullptr) return;
@@ -175,7 +206,7 @@ private:
     }
 
     static void report(App& app, const std::string& file) {
-        app.toast(file.empty() ? tr("Écriture impossible sur la carte SD") : say("Enregistré : {0}", {"switch/PawsAndPawns/" + file}));
+        app.toast(file.empty() ? tr("Écriture impossible sur la carte SD") : say("Enregistré : {0}", {(Web ? "" : "switch/PawsAndPawns/") + file}));
     }
 
     ScrollList list_;
@@ -198,7 +229,7 @@ public:
             if (!open(app)) return;
         }
         if (input.action == Action::Back) {
-            if (!board_.cancel()) app.pop();
+            if (input.direct || !board_.cancel()) app.leave("Quitter l'exercice ?");
             return;
         }
         if (thread_.joinable()) {
@@ -210,8 +241,8 @@ public:
             if (board_.wrong >= 0 && app.now() - wrongAt_ > 900) board_.wrong = -1;
             if (input.action == Action::X) {
                 missed_ = true;
+                if (board_.hint != best_.from) app.audio.play("indice");
                 board_.hint = best_.from;
-                app.audio.play("indice");
             } else if (input.action == Action::Y) {
                 missed_ = revealed_ = true;
                 solve(app, best_);
@@ -229,22 +260,26 @@ public:
         if (!mistake_) return;
         board_.draw(app, !solved_);
         const bool checking = thread_.joinable(), refused = !solved_ && !checking && (board_.wrong >= 0 || refused_);
-        const SDL_Rect scene{SidePanel.x, 0, SidePanel.w, 264};
+        const SDL_Rect scene = sceneOf(264);
         if (checking) stage(app, scene, ink::Pink, "court/bas", upper(tr("Hum...")), Jaw::Flat);
         else if (solved_) stage(app, scene, missed_ ? ink::Lilac : t.accent, missed_ ? "court/lun" : "court/joi", upper(tr(revealed_ ? "Voilà" : "Bravo !")), missed_ ? Jaw::Flat : Jaw::Grin);
         else if (refused) stage(app, scene, ink::Red, "court/eff", upper(tr("Non !")), Jaw::Pout);
         else stage(app, scene, ink::Pink, "court/dou", upper(tr("Cherchez")));
 
-        const SDL_Color ink = panel(app, scene.h);
-        medal(app, mistake_->quality, {PanelLeft, 284, 50, 50});
-        app.gfx.middle(say("Vous aviez joué {0}", {app.san(chess::toSan(start_, played_))}), PanelLeft + 66, 298, 34, ink, Align::Left, Title, PanelWidth - 66);
+        below(app, 264);
+        const SDL_Color ink = panel(app, 264);
+        const bool packed = tight(264) && solved_;
+        const int up = tall() ? 12 : 0;
+        medal(app, mistake_->quality, {PanelLeft, 284 - up, 50, 50});
+        app.gfx.middle(say("Vous aviez joué {0}", {app.san(chess::toSan(start_, played_))}), PanelLeft + 66, 298 - up, 34, ink, Align::Left, Title, PanelWidth - 66);
         const std::string where = mistake_->opponent.empty() ? dayText(mistake_->date) : say("Contre {0}", {mistake_->opponent}) + ", " + dayText(mistake_->date);
-        app.gfx.middle(where, PanelLeft + 66, 326, 17, t.soft, Align::Left, Plain, PanelWidth - 66);
+        app.gfx.middle(where, PanelLeft + 66, 326 - up, 17, t.soft, Align::Left, Plain, PanelWidth - 66);
         const bool white = start_.sideToMove == Color::White;
-        app.gfx.circle(PanelLeft + 10, 362, 10, ink::Cream);
-        if (!white) app.gfx.circle(PanelLeft + 10, 362, 8, ink::Night);
-        app.gfx.middle(white ? "Vous avez les Blancs" : "Vous avez les Noirs", PanelLeft + 30, 362, 18, ink, Align::Left, Plain, 240);
-        app.gfx.middle(say("Erreur {0} sur {1}", {std::to_string(index_ + 1), std::to_string(positions_.size())}), PanelRight, 362, 18, t.accent, Align::Right, Bold, 210);
+        const int row = 362 - (tall() ? 18 : 0);
+        if (!packed) app.gfx.circle(PanelLeft + 10, row, 10, ink::Cream);
+        if (!white && !packed) app.gfx.circle(PanelLeft + 10, row, 8, ink::Night);
+        if (!packed) app.gfx.middle(white ? "Vous avez les Blancs" : "Vous avez les Noirs", PanelLeft + 30, row, 18, ink, Align::Left, Plain, 240);
+        if (!packed) app.gfx.middle(say("Erreur {0} sur {1}", {std::to_string(index_ + 1), std::to_string(positions_.size())}), PanelRight, row, 18, t.accent, Align::Right, Bold, 210);
 
         std::string title, text;
         if (checking) {
@@ -260,14 +295,15 @@ public:
             title = "Trouvez mieux";
             text = board_.hint >= 0 ? "Jouez la pièce en vert, ou Y pour voir le coup" : "Tout coup presque aussi fort que le meilleur est accepté.";
         }
-        strip(app, 390, title, text, solved_ && !missed_ ? Good : refused ? ink::Red : t.raised);
+        const int strips = packed ? 328 : tall() ? 364 : 390;
+        strip(app, strips, title, text, solved_ && !missed_ ? Good : refused ? ink::Red : t.raised);
         const std::string more = solved_ && other_ ? say("Meilleur : {0}", {app.san(chess::toSan(start_, best_))}) : mistake_->seen > 1 ? say("Commise {0} fois", {std::to_string(mistake_->seen)}) : std::string();
-        app.gfx.middle(more, PanelLeft, 494, 19, t.soft, Align::Left, Plain, PanelWidth);
-        if (solved_) goButton(app, 556, index_ + 1 < positions_.size() ? "Erreur suivante" : "Terminer", NextZone);
+        if (!tall() || KeysTop - strips > 176 || !solved_) app.gfx.middle(more, PanelLeft, strips + (tall() ? 94 : 104), 19, t.soft, Align::Left, Plain, PanelWidth);
+        if (solved_) goButton(app, tall() ? KeysTop - 68 : 556, index_ + 1 < positions_.size() ? "Erreur suivante" : "Terminer", NextZone);
         std::vector<Hint> commands;
         if (solved_) commands = {{Action::Confirm, index_ + 1 < positions_.size() ? "Suivant" : "Terminer"}};
         else commands = {{Action::X, "Indice"}, {Action::Y, "Solution"}};
-        commands.push_back({Action::Back, "Retour"});
+        commands.push_back({Action::Back, "Quitter"});
         keys(app, commands, solved_);
     }
 
@@ -300,8 +336,9 @@ private:
             open(app);
             return;
         }
-        app.toast(say("Révision terminée : {0} sur {1} du premier coup", {std::to_string(found_), std::to_string(positions_.size())}));
-        app.pop();
+        app.announce({say("Révision terminée : {0} sur {1} du premier coup", {std::to_string(found_), std::to_string(positions_.size())})});
+        if (onDone) app.completed();
+        else app.pop();
     }
 
     void solve(App& app, const chess::Move& move) {
@@ -319,8 +356,8 @@ private:
     void refuse(App& app, const chess::Move& move) {
         missed_ = refused_ = true;
         wrongAt_ = app.now();
-        board_.reject(move.to);
-        app.audio.play("faux");
+        board_.reject(app, move);
+        app.audio.play("faux"), app.feel(App::Mood::Sorry);
     }
 
     // Un autre coup peut valoir le meilleur : Stockfish tranche, sans figer l'écran.
@@ -371,9 +408,12 @@ public:
     void update(App& app, const Input& input) override {
         if (input.action == Action::Back) return app.pop();
         analyse(app);
+        const int touched = input.tapped ? app.hit(input.x, input.y) : -1;
+        if (input.action == Action::L || input.action == Action::R) return open(app, 1 - tab_);
+        if (touched == TabId || touched == TabId + 1) return open(app, touched - TabId);
+        if (tab_ == 1) return updatePuzzles(app, input, touched == StartId);
         const auto& all = app.revisions.mistakes();
-        const bool start = input.action == Action::Plus || (input.tapped && app.hit(input.x, input.y) == StartId);
-        if (start) {
+        if (input.action == Action::Plus || touched == StartId) {
             const std::vector<std::string> due = app.revisions.dueMistakes(today());
             if (due.empty()) return app.toast("Rien à revoir aujourd'hui");
             return practise(app, due);
@@ -396,17 +436,21 @@ public:
     void draw(App& app) override {
         const Theme& t = app.theme();
         const auto& all = app.revisions.mistakes();
-        const std::size_t due = app.revisions.dueMistakes(today()).size();
-        column(app, due > 0 ? "chat/dou" : "chat/joi", {std::to_string(due), due > 0 ? Jaw::Pout : Jaw::Grin}, "À revoir", "Vos erreurs reviennent, jusqu'à être comprises.");
-        title(app, "Mes erreurs", Content.x);
+        const std::size_t total = app.revisions.due(today()), due = tab_ == 1 ? app.revisions.duePuzzles(today()).size() : app.revisions.dueMistakes(today()).size();
+        if (tall()) title(app, "Mes erreurs"), backButton(app);
+        column(app, total > 0 ? "chat/dou" : "chat/joi", {std::to_string(total), total > 0 ? Jaw::Pout : Jaw::Grin}, "À revoir", "Vos erreurs reviennent, jusqu'à être comprises.");
+        if (!tall()) title(app, "Mes erreurs", Content.x, 400);
+        tabs(app, {tr("Parties"), tr("Problèmes")}, tab_, {854, 24, 400, 46}, 32, TabId, Align::Right);
+        if (tab_ == 1) return drawPuzzles(app, due);
 
-        list_.view = {424, 108, 830, 274};
-        list_.itemHeight = 141;
+        list_.view = listPlace();
+        list_.itemHeight = tall() ? 112 : 141;
         if (all.empty()) {
-            const SDL_Rect box{424, 108, 830, 274};
+            const SDL_Rect box = listPlace();
             const SDL_Color ink = tile(app, box, t.card);
             const int used = app.gfx.paragraph("Aucune erreur enregistrée pour l'instant", box.x + 28, box.y + 30, box.w - 56, 54, ink, 120, Align::Left, Title);
             app.gfx.paragraph("Vos propres erreurs deviennent des problèmes, qui reviennent quelques jours plus tard.", box.x + 28, box.y + 46 + used, box.w - 56, 20, ink, 80);
+            if (tall() && box.h > 430) plainCat(app, "chat/dor", {box.x + 130, box.y + box.h - 250, 268, 250}, t.card);
         }
         app.gfx.clip(&list_.view);
         for (int i = 0; i < static_cast<int>(all.size()); ++i) {
@@ -417,48 +461,156 @@ public:
             medal(app, mistake.quality, {rect.x + 28, rect.y + rect.h / 2 - 28, 56, 56});
             const chess::Position position = chess::positionFromFen(mistake.position);
             const std::string number = std::to_string(position.fullmoveNumber) + (position.sideToMove == Color::White ? ". " : "... ");
-            app.gfx.middle(number + app.san(chess::toSan(position, *chess::parseUci(mistake.played))), rect.x + 106, rect.y + 50, 54, ink, Align::Left, Title, 440);
+            app.gfx.middle(number + app.san(chess::toSan(position, *chess::parseUci(mistake.played))), rect.x + 100, rect.y + (tall() ? 34 : 50), tall() ? 40 : 54, ink, Align::Left, Title, rect.w - 390 + (tall() ? 110 : 0));
             app.gfx.middle(mistake.opponent.empty() ? dayText(mistake.date) : say("Contre {0}", {mistake.opponent}) + ", " + dayText(mistake.date),
-                           rect.x + 106, rect.y + 96, 19, ink, Align::Left, Plain, 440);
-            // Une dent par réussite.
-            for (int k = 0; k < Mistake::Learned; ++k) {
-                fang(app, {rect.x + rect.w - 22 - (Mistake::Learned - k) * 32, rect.y + 34, 26, 34}, k < mistake.card.step ? Good : mix(i == list_.focus ? t.accent : t.card, ink, 0.2F), 9);
-            }
-            app.gfx.middle(mistake.learned() ? tr("Comprise") : dueText(mistake.card), rect.x + rect.w - 28, rect.y + 96, 18, ink, Align::Right, Plain, 230);
+                           rect.x + 100, rect.y + (tall() ? 74 : 96), tall() ? 17 : 19, ink, Align::Left, Plain, rect.w - 390 + (tall() ? 130 : 0));
+            drawCard(app, rect, mistake.card, mistake.learned(), i == list_.focus, ink);
         }
         app.gfx.clip(nullptr);
         list_.drawBar(app, static_cast<int>(all.size()));
 
-        const SDL_Rect left{424, 392, 410, 120}, right{844, 392, 410, 120};
+        const SDL_Rect left = counter(0), right = counter(1);
         const SDL_Color ink = tile(app, left, t.deep);
         tile(app, right, t.deep);
         const int learned = app.revisions.learned();
-        app.gfx.middle(std::to_string(learned), left.x + 28, left.y + 46, 56, t.accent);
-        app.gfx.middle(learned == 1 ? "erreur comprise" : "erreurs comprises", left.x + 28, left.y + 92, 19, ink, Align::Left, Plain, 354);
+        app.gfx.middle(std::to_string(learned), left.x + 28, left.y + (tall() ? 36 : 46), tall() ? 46 : 56, t.accent);
+        app.gfx.middle(agreed(static_cast<std::size_t>(learned), "erreur comprise", "erreurs comprises"), left.x + 28, left.y + (tall() ? 74 : 92), 19, ink, Align::Left, Plain, left.w - 40);
         const std::size_t waiting = pending(app).size();
         if (waiting == 0) {
             const auto read = std::count_if(app.history.games().begin(), app.history.games().end(), [](const FinishedGame& game) { return game.reviewed(); });
-            app.gfx.middle(std::to_string(read), right.x + 28, right.y + 46, 56, t.accent);
-            app.gfx.middle(read == 1 ? "partie analysée" : "parties analysées", right.x + 28, right.y + 92, 19, ink, Align::Left, Plain, 354);
+            app.gfx.middle(std::to_string(read), right.x + 28, right.y + (tall() ? 36 : 46), tall() ? 46 : 56, t.accent);
+            app.gfx.middle(agreed(static_cast<std::size_t>(read), "partie analysée", "parties analysées"), right.x + 28, right.y + (tall() ? 74 : 92), 19, ink, Align::Left, Plain, right.w - 40);
         } else {
-            app.gfx.middle(say("{0} à analyser", {plural(waiting, "partie", "parties")}), right.x + 28, right.y + 34, 30, t.accent, Align::Left, Title, 354);
-            app.gfx.middle(name_, right.x + 28, right.y + 66, 17, ink, Align::Left, Plain, 354);
-            app.gfx.fill({right.x + 28, right.y + 90, 354, 12}, t.raised);
-            app.gfx.fill({right.x + 28, right.y + 90, static_cast<int>(354 * (review_ ? review_->progress() : 0)), 12}, t.accent);
+            app.gfx.middle(say("{0} à analyser", {plural(waiting, "partie", "parties")}), right.x + 28, right.y + (tall() ? 24 : 34), 30, t.accent, Align::Left, Title, right.w - 44);
+            app.gfx.middle(name_, right.x + 28, right.y + (tall() ? 50 : 66), 17, ink, Align::Left, Plain, right.w - 44);
+            app.gfx.fill({right.x + 28, right.y + right.h - 30, right.w - 56, 12}, t.raised);
+            app.gfx.fill({right.x + 28, right.y + right.h - 30, static_cast<int>(std::lround((right.w - 56) * steady_.shown())), 12}, t.accent);
         }
+        drawStart(app, due, !all.empty());
+    }
+
+private:
+    static constexpr int StartId = 5000, TabId = 5001;
+
+    // À la verticale : la liste, les deux compteurs, puis le bouton du bas.
+    static SDL_Rect listPlace() { return tall() ? SDL_Rect{16, Content.y, 528, bottomButtonTop() - 116 - Content.y} : SDL_Rect{424, 108, 830, 274}; }
+    static SDL_Rect counter(int i) { return tall() ? SDL_Rect{16 + i * 267, bottomButtonTop() - 108, 261, 100} : SDL_Rect{424 + i * 420, 392, 410, 120}; }
+
+    void drawStart(App& app, std::size_t due, bool any) {
+        const Theme& t = app.theme();
+        if (tall()) return bottomButton(app, due > 0 ? "Commencer" : "Rien à revoir aujourd'hui", StartId, due > 0);
         const SDL_Rect go{424, 522, 830, 134};
         const SDL_Color verb = tile(app, go, due > 0 ? t.accent : t.raisedToo);
         app.gfx.middle(due > 0 ? "Commencer" : "Rien à revoir aujourd'hui", go.x + 32, go.y + 67, due > 0 ? 76 : 50, verb, Align::Left, Title, 680);
         if (due > 0) key(app, "+", go.x + go.w - 62, go.y + 67, 28, t.deep, t.onDeep);
         app.zone(go, StartId);
-        std::vector<Hint> commands{{Action::Plus, "Commencer"}};
-        if (!all.empty()) commands.insert(commands.end(), {{Action::Confirm, "Revoir celle-ci"}, {Action::X, "Oublier"}});
+        std::vector<Hint> commands{{Action::Plus, "Commencer"}, {Action::L, "Onglet"}};
+        if (any) commands.insert(commands.end(), {{Action::Confirm, "Revoir"}, {Action::X, "Oublier"}});
         commands.push_back({Action::Back, "Retour"});
         footer(app, commands, Content.x);
     }
 
-private:
-    static constexpr int StartId = 5000;
+    void open(App& app, int tab) {
+        if (tab == tab_) return;
+        tab_ = tab;
+        list_.reset();
+        app.audio.play("cran");
+    }
+
+    // --- Problèmes ratés
+    struct Row {
+        Puzzle puzzle;
+        std::string theme;
+    };
+
+    // Relus dans la base quand la liste change, le plus récent en haut.
+    const std::vector<Row>& rows(const App& app) {
+        std::string stamp;
+        for (const FailedPuzzle& failed : app.revisions.puzzles()) stamp += failed.id + ',';
+        if (stamp == stamp_) return rows_;
+        stamp_ = stamp;
+        rows_.clear();
+        for (auto failed = app.revisions.puzzles().rbegin(); failed != app.revisions.puzzles().rend(); ++failed) {
+            Row row;
+            if (!app.puzzles.find(failed->id, row.puzzle)) continue;
+            for (const PuzzleTheme& theme : puzzleThemes()) if (row.theme.empty() && theme.key[0] != 0 && row.puzzle.hasTheme(theme.key)) row.theme = theme.name;
+            if (row.theme.empty()) row.theme = "Problème";
+            rows_.push_back(std::move(row));
+        }
+        return rows_;
+    }
+
+    static const FailedPuzzle& failure(const App& app, const std::string& id) {
+        return *std::find_if(app.revisions.puzzles().begin(), app.revisions.puzzles().end(), [&](const FailedPuzzle& one) { return one.id == id; });
+    }
+
+    void updatePuzzles(App& app, const Input& input, bool start) {
+        const std::vector<Row>& all = rows(app);
+        if (input.action == Action::Plus || start) {
+            std::vector<Puzzle> queue;
+            for (const std::string& id : app.revisions.duePuzzles(today())) {
+                for (const Row& row : all) if (row.puzzle.id == id) queue.push_back(row.puzzle);
+            }
+            if (queue.empty()) return app.toast("Rien à revoir aujourd'hui");
+            return app.push(makePuzzlesScreen(std::move(queue)));
+        }
+        const int chosen = list_.update(app, input, static_cast<int>(all.size()));
+        if (chosen >= 0) return app.push(makePuzzlesScreen({all[static_cast<std::size_t>(chosen)].puzzle}));
+        if (input.action != Action::X || list_.focus >= static_cast<int>(all.size())) return;
+        app.ask("Oublier ce problème ?", "Il ne reviendra plus dans vos révisions.", {"Garder", "Oublier"}, [this, &app, id = all[static_cast<std::size_t>(list_.focus)].puzzle.id](int choice) {
+            if (choice != 1) return;
+            app.revisions.forgetPuzzle(id);
+            list_.reset();
+        }, true);
+    }
+
+    void drawPuzzles(App& app, std::size_t due) {
+        const Theme& t = app.theme();
+        const std::vector<Row>& all = rows(app);
+        list_.view = listPlace();
+        list_.itemHeight = tall() ? 112 : 141;
+        if (all.empty()) {
+            const SDL_Rect box = listPlace();
+            const SDL_Color ink = tile(app, box, t.card);
+            const int used = app.gfx.paragraph("Aucun problème raté pour l'instant", box.x + 28, box.y + 30, box.w - 56, 54, ink, 120, Align::Left, Title);
+            app.gfx.paragraph("Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.", box.x + 28, box.y + 46 + used, box.w - 56, 20, ink, 80);
+        }
+        app.gfx.clip(&list_.view);
+        for (int i = 0; i < static_cast<int>(all.size()); ++i) {
+            if (!list_.visible(i)) continue;
+            const Row& row = all[static_cast<std::size_t>(i)];
+            const FailedPuzzle& failed = failure(app, row.puzzle.id);
+            const SDL_Rect rect = list_.item(i);
+            const SDL_Color ink = choice(app, rect, i == list_.focus);
+            result(app, {rect.x + 28, rect.y + rect.h / 2 - 24, 56, 48}, failed.learned() ? 1 : -1);
+            app.gfx.middle(row.theme, rect.x + 100, rect.y + (tall() ? 34 : 50), tall() ? 36 : 46, ink, Align::Left, Title, rect.w - 360 + (tall() ? 110 : 0));
+            app.gfx.middle(say("Difficulté {0}", {std::to_string(row.puzzle.rating)}) + ", " + say(failed.seen > 1 ? "raté {1} fois, dernière le {0}" : "raté le {0}", {dayText(failed.date), std::to_string(failed.seen)}),
+                           rect.x + 100, rect.y + (tall() ? 74 : 96), tall() ? 17 : 19, ink, Align::Left, Plain, rect.w - 360 + (tall() ? 110 : 0));
+            drawCard(app, rect, failed.card, failed.learned(), i == list_.focus, ink);
+        }
+        app.gfx.clip(nullptr);
+        list_.drawBar(app, static_cast<int>(all.size()));
+
+        const SDL_Rect left = counter(0), right = counter(1);
+        const SDL_Color ink = tile(app, left, t.deep);
+        tile(app, right, t.deep);
+        const auto learned = std::count_if(app.revisions.puzzles().begin(), app.revisions.puzzles().end(), [](const FailedPuzzle& one) { return one.learned(); });
+        const auto kept = static_cast<long>(app.revisions.puzzles().size()) - learned;
+        app.gfx.middle(std::to_string(learned), left.x + 28, left.y + (tall() ? 36 : 46), tall() ? 46 : 56, t.accent);
+        app.gfx.middle(agreed(static_cast<std::size_t>(learned), "problème compris", "problèmes compris"), left.x + 28, left.y + (tall() ? 74 : 92), 19, ink, Align::Left, Plain, left.w - 40);
+        app.gfx.middle(std::to_string(kept), right.x + 28, right.y + (tall() ? 36 : 46), tall() ? 46 : 56, t.accent);
+        app.gfx.middle(agreed(static_cast<std::size_t>(kept), "problème qui reviendra", "problèmes qui reviendront"), right.x + 28, right.y + (tall() ? 74 : 92), 19, ink, Align::Left, Plain, right.w - 40);
+        drawStart(app, due, !all.empty());
+    }
+
+    // Les réussites, et le jour de la prochaine fois.
+    static void drawCard(App& app, const SDL_Rect& rect, const Card& card, bool learned, bool focused, SDL_Color ink) {
+        const Theme& t = app.theme();
+        const int right = rect.x + rect.w - (tall() ? 18 : 28), up = tall() ? 10 : 0;
+        app.gfx.middle(say("{0} sur {1}", {std::to_string(card.step), std::to_string(static_cast<int>(Mistake::Learned))}), right, rect.y + 34 - up, 18, ink, Align::Right, Bold, 130);
+        gauge(app, {right - 130, rect.y + 52 - up, 130, 16}, card.step / static_cast<float>(Mistake::Learned), focused ? ink : Good, mix(focused && !tall() ? t.accent : t.card, ink, 0.2F));
+        app.gfx.middle(learned ? tr("Comprise") : dueText(card), right, rect.y + 96 - 2 * up, tall() ? 16 : 18, ink, Align::Right, Plain, tall() ? 140 : 230);
+    }
     static constexpr int ShortestGame = 10;
 
     // La plus récente en haut.
@@ -480,10 +632,12 @@ private:
     // Une partie après l'autre, de la plus récente à la plus ancienne.
     void analyse(App& app) {
         if (review_) {
-            if (!review_->ready()) return;
+            const float shown = steady_.follow(review_->progress(), 1.0 / static_cast<double>(review_->record().size() + 1), app.now(), app.motion.still);
+            if (shown < 1 || !review_->ready()) return;
             const FinishedGame* game = app.history.find(id_);
             if (game != nullptr) {
                 app.revisions.collect(review_->record(), review_->verdict(), game->human, opponentName(*game), game->date);
+                if (game->kind != FinishedGame::Training) app.skills.addBrilliant(review_->side(game->human).count[static_cast<std::size_t>(Quality::Brilliant)]);
                 app.history.reviewed(id_, review_->side(Color::White).accuracy, review_->side(Color::Black).accuracy);
             }
             review_.reset();
@@ -495,13 +649,18 @@ private:
         name_ = say("Contre {0}", {opponentName(game)}) + ", " + dayText(game.date);
         try {
             review_ = std::make_unique<GameReview>(recordOf(game), app.openings, 80000);
+            steady_ = {};
         } catch (const std::exception&) {
             skipped_.push_back(id_);
         }
     }
 
     ScrollList list_;
+    int tab_ = 0;
+    std::vector<Row> rows_;
+    std::string stamp_;
     std::unique_ptr<GameReview> review_;
+    Steady steady_;
     std::vector<int> skipped_;  // parties illisibles
     int id_ = 0;
     std::string name_;
@@ -539,4 +698,5 @@ ReviewSetup reviewOf(const FinishedGame& game) {
 }
 
 std::unique_ptr<Screen> makeHistoryScreen() { return std::make_unique<HistoryScreen>(); }
+std::unique_ptr<Screen> makeMistakesReview(std::vector<std::string> positions) { return std::make_unique<MistakeScreen>(std::move(positions)); }
 std::unique_ptr<Screen> makeMistakesScreen() { return std::make_unique<MistakesScreen>(); }

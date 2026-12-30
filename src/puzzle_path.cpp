@@ -38,4 +38,16 @@ int totalStars(const Settings& settings) {
     return total;
 }
 
+std::vector<std::string> weakThemes(const Settings& settings) {
+    std::vector<std::pair<int, std::string>> found;
+    for (const auto& [key, results] : settings.themeResults) {
+        const int percent = settings.themePercent(key);
+        if (percent >= 0 && percent < 60) found.push_back({percent, key});
+    }
+    std::sort(found.begin(), found.end());
+    std::vector<std::string> keys;
+    for (auto& [percent, key] : found) keys.push_back(std::move(key));
+    return keys;
+}
+
 int starsFor(int firstTry) { return std::clamp(firstTry - 2, 0, 3); }

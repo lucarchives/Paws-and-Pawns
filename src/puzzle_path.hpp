@@ -24,4 +24,5 @@ std::string levelName(int level);    // « Bronze, niveau 3 »
 bool levelOpen(const Settings& settings, int level);
 int currentLevel(const Settings& settings);  // premier niveau ouvert sans étoile
 int totalStars(const Settings& settings);
+std::vector<std::string> weakThemes(const Settings& settings);  // sous 60 % de réussite, le plus faible d'abord
 int starsFor(int firstTry);          // 5 réussis : 3 étoiles, 4 : 2, 3 : 1, sinon 0

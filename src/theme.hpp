@@ -86,12 +86,17 @@ inline const std::vector<BoardStyle>& boardStyles() {
 }
 
 struct PieceSet {
-    const char* key;  // dossier assets/images/pieces/<key> ; « chats » : tracés de assets/dessins.txt
+    const char* key;  // dossier assets/images/pieces/<key> ; sauf les trois premiers, tracés de assets/dessins.txt
     const char* name;
 };
+// Tracés d'un jeu dessiné : « piece/ » pour les chats, « souris/ » ; vide si ce sont des images.
+inline std::string drawnPieces(const std::string& set, bool white) {
+    if (set == "chats" || (set == "duel" && white)) return "piece/";
+    return set == "souris" || set == "duel" ? "souris/" : "";
+}
 inline const std::vector<PieceSet>& pieceSets() {
     static const std::vector<PieceSet> list = {
-        {"chats", "Chats"}, {"classique", "Classique"}, {"bois", "Bois"}, {"metal", "Or et acier"}, {"verre", "Cristal"},
+        {"chats", "Chats"}, {"duel", "Chat et souris"}, {"souris", "Souris"}, {"classique", "Classique"}, {"bois", "Bois"}, {"metal", "Or et acier"}, {"verre", "Cristal"},
         {"neon", "Néon"}, {"bonbon", "Bonbon"}, {"encre", "Encre"}, {"pixel", "Pixel"},
         {"minimal", "Minimal"}, {"jetons", "Jetons"},
     };

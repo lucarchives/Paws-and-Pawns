@@ -87,7 +87,7 @@ void variationRow(App& app, const SDL_Rect& rect, const Variation& variation, bo
 void otherRow(App& app, const SDL_Rect& rect, const Unfolded& family, int index, bool focused) {
     const Theme& t = app.theme();
     const Continuation& next = family.others[static_cast<std::size_t>(index)];
-    const SDL_Color ink = tile(app, rect, focused ? t.accent : t.raisedToo);
+    const SDL_Color ink = pick(app, rect, focused, t.raisedToo);
     const int width = app.gfx.middle(numbered(family.root.size(), app.san(chess::toSan(family.root.last(), next.move))), rect.x + 14, rect.y + rect.h / 2, 24, ink, Align::Left, Title, 110);
     label(app, variantName(next.opening->name), rect.x + 26 + width, rect.y + rect.h / 2, rect.w - width - 34, 16, ink);
 }
@@ -137,25 +137,28 @@ public:
 
     void draw(App& app) override {
         const Theme& t = app.theme();
+        share(318);
         board_.draw(app, false);
         const std::size_t ply = record_.size();
-        stage(app, {SidePanel.x, 0, SidePanel.w, 216}, ink::Pink, "court/lun-rouge", ply == 0 ? upper(tr("Départ")) : numbered(ply - 1, app.san(record_.sans()[ply - 1])));
+        stage(app, sceneOf(216), ink::Pink, "court/lun-rouge", ply == 0 ? upper(tr("Départ")) : numbered(ply - 1, app.san(record_.sans()[ply - 1])));
+        below(app, 216);
         const SDL_Color ink = panel(app, 216);
-        const int width = label(app, family_.name, PanelLeft - 8, 260, 296, 52, ink, Title);
-        SortPanel::tag(app, {PanelRight - 206, 238, 214, 46}, t.raised);
-        if (unfolded_.lines > 0 && width < 170) app.gfx.middle(plural(static_cast<std::size_t>(unfolded_.lines), "variante", "variantes"), PanelLeft + width + 4, 264, 18, t.soft, Align::Left, Plain, 290 - width);
-        int y = 298;
-        for (int i = 0; i < lessons(); ++i, y += 60) {
-            const SDL_Rect rect{PanelLeft - 8, y, PanelWidth + 16, 54};
+        const int head = tall() ? 244 : 260, width = label(app, family_.name, PanelLeft - 8, head, 296, tall() ? 40 : 52, ink, Title);
+        SortPanel::tag(app, {PanelRight - 206, head - 22, 214, 46}, t.raised);
+        if (unfolded_.lines > 0 && width < 170) app.gfx.middle(plural(static_cast<std::size_t>(unfolded_.lines), "variante", "variantes"), PanelLeft + width + 4, head + 4, 18, t.soft, Align::Left, Plain, 290 - width);
+        int y = tall() ? 272 : 298;
+        const int height = rowHeight();
+        for (int i = 0; i < lessons(); ++i, y += height + 6) {
+            const SDL_Rect rect{PanelLeft - 8, y, PanelWidth + 16, height};
             variationRow(app, rect, family_.variations[static_cast<std::size_t>(unfolded_.lessons[static_cast<std::size_t>(i)])], selected_ == i);
             app.zone(rect, EntryZone + i);
         }
         if (lessons() == 0) y += app.gfx.paragraph("Aucune leçon de cette difficulté ici. Appuyez sur − pour en afficher d'autres.", PanelLeft, y + 4, PanelWidth, 18, ink, 60) + 10;
         if (others() > 0) {
-            app.gfx.middle("Sans leçon, à explorer", PanelLeft - 8, y + 16, 18, t.soft, Align::Left, Bold, PanelWidth);
-            y += 34;
+            if (!tall()) app.gfx.middle("Sans leçon, à explorer", PanelLeft - 8, y + 16, 18, t.soft, Align::Left, Bold, PanelWidth);
+            y += tall() ? 0 : 34;
             for (int i = 0; i < others(); ++i) {
-                const SDL_Rect rect{PanelLeft - 8 + i % 2 * 262, y + i / 2 * 50, 258, 44};
+                const SDL_Rect rect{PanelLeft - 8 + i % 2 * (tall() ? 270 : 262), y + i / 2 * 50, tall() ? 266 : 258, 44};
                 otherRow(app, rect, unfolded_, i, selected_ == lessons() + i);
                 app.zone(rect, EntryZone + lessons() + i);
             }
@@ -163,6 +166,7 @@ public:
         const bool lesson = selected_ < lessons();
         std::vector<Hint> commands{{Action::Confirm, lesson ? "Apprendre" : "Explorer"}, {Action::Minus, "Trier"}, {Action::X, "Explorer"}, {Action::Y, "Réciter"}, {Action::Back, "Retour"}};
         if (!lesson) commands.erase(commands.begin() + 2, commands.begin() + 4);
+        if (Web) commands.erase(commands.begin() + 1);  // le bouton Trier est à côté du nom
         keys(app, commands, true);
         sort_.draw(app);
     }
@@ -171,7 +175,13 @@ private:
     static constexpr int EntryZone = 700;
 
     int lessons() const { return static_cast<int>(unfolded_.lessons.size()); }
-    int others() const { return std::min(static_cast<int>(unfolded_.others.size()), std::max(2, (584 - 298 - lessons() * 60 - 34 + 6) / 50 * 2)); }
+    // À la verticale, tout tient entre l'échiquier et la barre du bas.
+    int roomBelow() const { return place.keys - place.board.y - place.board.h - 62; }
+    int rowHeight() const { return !tall() ? 54 : std::clamp((roomBelow() - (unfolded_.others.empty() ? 0 : 50)) / std::max(1, lessons()) - 6, 30, 58); }
+    int others() const {
+        const int rows = tall() ? std::max(0, (roomBelow() - lessons() * (rowHeight() + 6) + 6) / 50) : std::max(1, (584 - 298 - lessons() * 60 - 34 + 6) / 50);
+        return std::min(static_cast<int>(unfolded_.others.size()), rows * 2);
+    }
     int entries() const { return lessons() + others(); }
 
     void shown(App& app) {
@@ -213,6 +223,16 @@ public:
             if (const Lesson* lesson = lessonToRevise(app)) return app.push(makeLessonScreen(*lesson, true));
             return app.toast(app.revisions.openings().empty() ? "Jouez d'abord une leçon de mémoire : elle reviendra ici" : "Rien à réviser aujourd'hui");
         }
+        if (tall()) {
+            sheet_.update(input);
+            if (touched >= FamilyId && touched < FamilyId + static_cast<int>(shown_.size())) {
+                list_.focus = touched - FamilyId;
+                unfolded_ = unfold(app, family());
+                app.audio.play("valide");
+                return app.push(std::make_unique<FamilyScreen>(family(), 0));
+            }
+            if (tab_ < 2) return;
+        }
         if (tab_ == 2) {
             const int chosen = focus_.update(app, input);
             if (chosen >= PlayerId) choosePlayer(app, famousPlayers()[static_cast<std::size_t>(chosen - PlayerId)]);
@@ -230,6 +250,7 @@ public:
     void draw(App& app) override {
         const Theme& t = app.theme();
         if (shown_.empty() && tab_ < 2) refresh(app);
+        if (tall()) return drawTall(app);
         const SDL_Color ink = tile(app, {0, 0, ScreenWidth, ScreenHeight}, t.deep);
         app.gfx.middle("Ouvertures", 40, 58, 70, ink, Align::Left, Title, 400);
         app.gfx.tinted("regard/ouvertures", {462, 16, 192, 76}, t.deep, ink::Cream);
@@ -261,12 +282,63 @@ public:
         }
         std::vector<Hint> commands{{Action::Confirm, "Ouvrir"}, {Action::L, "Onglet"}, {Action::Minus, "Trier"}, {Action::X, "Explorateur"}, {Action::Y, "Réviser"}, {Action::Back, "Retour"}};
         if (tab_ == 2) commands.erase(commands.begin() + 2);
-        hints(app, {40, 677, 1200, 28}, commands, ink);
+        hints(app, {40, 677, 1200, 28}, Web ? std::vector<Hint>{{Action::Back, "Retour"}} : commands, ink);  // le reste a déjà son bouton
         sort_.draw(app);
     }
 
 private:
-    static constexpr int TabId = 400, PlayerId = 500, VariantId = 700, ExplorerId = 1000, ReviseId = 1001;
+    static constexpr int TabId = 400, PlayerId = 500, VariantId = 700, ExplorerId = 1000, ReviseId = 1001, FamilyId = 1100;
+    Sheet sheet_;
+
+    void drawTall(App& app) {
+        const Theme& t = app.theme();
+        title(app, "Ouvertures", 0, 300);
+        if (tab_ < 2) SortPanel::tag(app, cornerTag(), t.deep);
+        tabs(app, {"Avec les Blancs", "Avec les Noirs", "Grands joueurs"}, tab_, {}, 36, TabId);
+        const int foot = SafeBottom + 92;
+        const int from = sheet_.begin(app, foot);
+        int y = from;
+        if (tab_ == 2) {
+            const auto& players = famousPlayers();
+            for (int i = 0; i < static_cast<int>(players.size()); ++i, y += 104) {
+                const FamousPlayer& player = players[static_cast<std::size_t>(i)];
+                const SDL_Rect rect{16, y, 528, 96};
+                const SDL_Color ink = tile(app, rect, t.card);
+                avatar(app, player.key, {rect.x, rect.y, 96, rect.h}, i % 2 == 0 ? ink::Pink : rgb(0xd3c6f2));
+                app.gfx.middle(player.name, rect.x + 114, rect.y + 34, 36, ink, Align::Left, Title, 380);
+                app.gfx.middle(player.opening, rect.x + 114, rect.y + 67, 19, ink, Align::Left, Plain, 380);
+                chevron(app, rect.x + rect.w - 24, rect.y + rect.h / 2.0F, 9, ink);
+                app.zone(rect, PlayerId + i);
+            }
+        } else {
+            if (shown_.empty()) y += app.gfx.paragraph("Aucune leçon de cette difficulté ici.", 16, y + 10, 528, 22, t.onBack) + 10;
+            for (int i = 0; i < static_cast<int>(shown_.size()); ++i, y += 84) {
+                const OpeningFamily& one = openingFamilies()[static_cast<std::size_t>(shown_[static_cast<std::size_t>(i)])];
+                const SDL_Rect rect{16, y, 528, 76};
+                const SDL_Color ink = tile(app, rect, t.card);
+                chevron(app, rect.x + rect.w - 24, rect.y + rect.h / 2.0F, 9, ink);
+                const int cats = difficulty(app, levelOf(one), rect.x + rect.w - 46, rect.y + 38, 34, ink, t.card);
+                app.gfx.middle(one.name, rect.x + 20, rect.y + 27, 34, ink, Align::Left, Title, rect.w - 86 - cats);
+                app.gfx.middle(plural(one.variations.size(), "leçon", "leçons"), rect.x + 20, rect.y + 56, 18, ink, Align::Left, Plain, 300);
+                app.zone(rect, FamilyId + i);
+            }
+        }
+        sheet_.end(app, y);
+        // En bas : tout explorer, ou réviser.
+        const std::size_t due = app.revisions.dueOpenings(today()).size();
+        const std::pair<const char*, std::string> low[2] = {
+            {"Explorateur libre", plural(app.openings.size(), "ligne", "lignes")},
+            {"Réviser", due > 0 ? plural(due, "leçon à réviser", "leçons à réviser") : tr("Rien à réviser aujourd'hui")}};
+        for (int i = 0; i < 2; ++i) {
+            const SDL_Rect rect{i * ScreenWidth / 2, ScreenHeight - foot, ScreenWidth / 2, foot};
+            const SDL_Color word = tile(app, rect, i == 0 ? t.deep : due > 0 ? t.accent : t.raised);
+            app.gfx.middle(low[i].first, rect.x + rect.w / 2, rect.y + 32, 32, word, Align::Center, Title, rect.w - 24);
+            app.gfx.middle(low[i].second, rect.x + rect.w / 2, rect.y + 64, 17, word, Align::Center, Plain, rect.w - 20);
+            app.zone(rect, i == 0 ? ExplorerId : ReviseId);
+        }
+        backButton(app);
+        sort_.draw(app);
+    }
 
     const OpeningFamily& family() const { return openingFamilies()[static_cast<std::size_t>(shown_[static_cast<std::size_t>(list_.focus)])]; }
 
@@ -392,10 +464,10 @@ public:
     void update(App& app, const Input& input) override {
         if (input.action == Action::Back) {
             if (asking_) return ask(app, false);
-            return app.pop();
+            return app.leave("Quitter la leçon ?");
         }
         if (input.action == Action::X) return app.push(makeExplorerScreen(&lesson_, record_.view()));
-        if (input.action == Action::Minus) return app.replace(makeLessonScreen(lesson_));
+        if (input.action == Action::Minus) return recite(app);
         if (input.action == Action::Y) board_.flipped = !board_.flipped;
         if (asking_) {
             const std::size_t before = record_.view();
@@ -406,7 +478,7 @@ public:
             return board_.show(app, record_);
         }
         const bool next = input.action == Action::Confirm || (input.tapped && app.hit(input.x, input.y) == NextZone);
-        if (next && record_.atEnd()) return app.replace(makeLessonScreen(lesson_));
+        if (next && record_.atEnd()) return recite(app);
         if (next && theirs()) return ask(app, true);
         if (next) record_.next();
         else if (browse(record_, input.action)) {}
@@ -426,6 +498,12 @@ private:
     static constexpr int NextZone = 700;
 
     bool theirs() const { return !record_.atEnd() && record_.shown().sideToMove != lesson_.side; }
+
+    void recite(App& app) {
+        auto recital = makeLessonScreen(lesson_);
+        recital->onDone = onDone;
+        app.replace(std::move(recital));
+    }
 
     void ask(App& app, bool on) {
         asking_ = on;
@@ -453,13 +531,17 @@ private:
 
     void drawReplies(App& app) {
         const Theme& t = app.theme();
+        share(354);
         board_.draw(app, true);
         const bool white = record_.shown().sideToMove == Color::White;
-        stage(app, {SidePanel.x, 0, SidePanel.w, 196}, rgb(0x8f7cc4), "court/cote", upper(tr("Et lui ?")));
+        stage(app, sceneOf(196), rgb(0x8f7cc4), "court/cote", upper(tr("Et lui ?")));
+        below(app, 196);
         const SDL_Color ink = panel(app, 196);
-        app.gfx.middle(white ? "À la place des Blancs" : "À la place des Noirs", PanelLeft - 8, 232, 44, ink, Align::Left, Title, PanelWidth);
-        app.gfx.middle("Chaque réponse ouvre sa variante.", PanelLeft - 8, 270, 19, t.soft, Align::Left, Plain, PanelWidth);
-        list_.view = {PanelLeft - 8, 292, PanelWidth + 16, 332};
+        const bool packed = tight(196);
+        app.gfx.middle(white ? "À la place des Blancs" : "À la place des Noirs", PanelLeft - 8, tall() ? 222 : 232, tall() ? 36 : 44, ink, Align::Left, Title, PanelWidth);
+        if (!packed) app.gfx.middle("Chaque réponse ouvre sa variante.", PanelLeft - 8, tall() ? 252 : 270, 19, t.soft, Align::Left, Plain, PanelWidth);
+        const int from = packed ? 246 : tall() ? 272 : 292;
+        list_.view = {PanelLeft - 8, from, PanelWidth + 16, KeysTop - 8 - from};
         list_.itemHeight = 67;
         app.gfx.clip(&list_.view);
         for (int i = 0; i < static_cast<int>(replies_.size()); ++i) {
@@ -487,29 +569,35 @@ private:
     void drawStep(App& app) {
         const Theme& t = app.theme();
         const std::size_t ply = record_.view(), total = record_.moves().size();
+        share(354);
         board_.draw(app, theirs());
         const bool mine = ply > 0 && (ply % 2 == 1) == (lesson_.side == Color::White);
         const std::string word = ply == 0 ? upper(tr("Départ")) : numbered(ply - 1, app.san(record_.sans()[ply - 1]));
-        stage(app, {SidePanel.x, 0, SidePanel.w, 250}, ply == 0 || mine ? ink::Pink : rgb(0x8f7cc4), ply == 0 || mine ? "court/lun-rouge" : "court/cote", word);
+        stage(app, sceneOf(250), ply == 0 || mine ? ink::Pink : rgb(0x8f7cc4), ply == 0 || mine ? "court/lun-rouge" : "court/cote", word);
 
+        below(app, 250);
         const SDL_Color ink = panel(app, 250);
+        const int head = tall() ? 276 : 286;
         const std::string where = ply == 0 ? tr("Introduction") : say("Coup {0} sur {1}", {std::to_string(ply), std::to_string(total)});
-        const int width = app.gfx.middle(where, PanelRight, 288, 18, t.soft, Align::Right, Plain, 150);
-        app.gfx.middle(lesson_.name, PanelLeft, 286, 44, ink, Align::Left, Title, PanelWidth - width - 20);
-        progress(app, {PanelLeft, 318, PanelWidth, 8}, static_cast<int>(ply), static_cast<int>(total), t.accent, t.raised);
-        int y = 340;
-        const SDL_Rect go{PanelLeft, ply == total ? 556 : 474, PanelWidth, ply == total ? 66 : 84};
+        const int width = app.gfx.middle(where, PanelRight, head + 2, 18, t.soft, Align::Right, Plain, 150);
+        app.gfx.middle(lesson_.name, PanelLeft, head, tall() ? 38 : 44, ink, Align::Left, Title, PanelWidth - width - 20);
+        progress(app, {PanelLeft, head + (tall() ? 26 : 32), PanelWidth, 8}, static_cast<int>(ply), static_cast<int>(total), t.accent, t.raised);
+        int y = head + (tall() ? 44 : 54);
+        const int foot = tall() ? KeysTop - 8 - (theirs() && ply > 0 ? 84 : 68) : ply == total ? 556 : 474;
+        const SDL_Rect go{PanelLeft, foot, PanelWidth, tall() ? KeysTop - 8 - foot : ply == total ? 66 : 84};
         const auto section = [&](const std::string& heading, const std::string& text, SDL_Color color, int room) {
+            if (tall()) room = std::min(room, go.y - 6 - y - 28);
+            if (room < 24) return;  // pas la place : l'essentiel d'abord
             app.gfx.middle(heading, PanelLeft, y + 12, 26, color, Align::Left, Title, PanelWidth);
             y += 28;
             y += app.gfx.paragraph(text, PanelLeft, y, PanelWidth, 17, ink, room) + 6;
         };
         if (ply == 0) {
-            section("L'idée", lesson_.idea, t.accent, 80);
+            section("L'idée", lesson_.idea, t.accent, tall() ? 160 : 80);
         } else if (ply < total) {
             app.gfx.paragraph(lesson_.notes[ply - 1], PanelLeft, y, PanelWidth, 21, ink, go.y - y - 10);
         } else {
-            y += app.gfx.paragraph(lesson_.notes[ply - 1], PanelLeft, y, PanelWidth, 18, ink, 48) + 4;
+            if (!tall()) y += app.gfx.paragraph(lesson_.notes[ply - 1], PanelLeft, y, PanelWidth, 18, ink, 48) + 4;
             section("Et ensuite ?", lesson_.plan, t.accent, 64);
             section("Piège à éviter", lesson_.trap, rgb(0xff7a63), 46);
         }
@@ -527,8 +615,9 @@ private:
         key(app, "A", go.x + go.w - 44, middle, 20, other ? t.accent : t.deep, other ? t.onAccent : t.onDeep);
         app.zone(go, NextZone);
         moves_.view = {PanelLeft - 12, go.y + go.h + 6, PanelWidth + 24, std::max(0, 624 - go.y - go.h - 6)};
-        if (ply > 0 && ply < total) moves_.draw(app, record_);
-        keys(app, {{Action::Confirm, "Suivant"}, {Action::L, "Reculer"}, {Action::R, "Avancer"}, {Action::X, "Explorer"}, {Action::Minus, "Réciter"}, {Action::Back, "Retour"}}, true);
+        if (tall()) moves_.view = {};
+        else if (ply > 0 && ply < total) moves_.draw(app, record_);
+        keys(app, {{Action::Confirm, "Suivant"}, {Action::L, "Reculer"}, {Action::R, "Avancer"}, {Action::X, "Explorer"}, {Action::Minus, "Réciter"}, {Action::Back, "Quitter"}}, true);
     }
 
     const Lesson& lesson_;
@@ -577,16 +666,20 @@ public:
     void draw(App& app) override {
         const Theme& t = app.theme();
         refresh(app);
-        board_.draw(app, onBoard_);
+        share(tall() ? 318 : 354);
+        board_.draw(app, onBoard_ && !Web);
         const Opening* opening = openingOf(app, record_);
         const std::size_t ply = record_.view();
-        stage(app, {SidePanel.x, 0, SidePanel.w, 190}, ink::Pink, options_.empty() ? "court/loin" : "court/vus",
+        stage(app, sceneOf(190), ink::Pink, options_.empty() ? "court/loin" : "court/vus",
               ply == 0 ? upper(tr("À vous")) : numbered(ply - 1, app.san(record_.sans()[ply - 1])));
+        below(app, 190);
         const SDL_Color ink = panel(app, 190);
-        app.gfx.middle(opening == nullptr ? "Position de départ" : openingName(opening->name), PanelLeft - 8, 222, 38, ink, Align::Left, Title, PanelWidth + 16);
-        app.gfx.middle(options_.empty() ? "Fin des coups connus : à vous d'inventer la suite" : say("{0}. À droite, les variantes", {plural(options_.size(), "réponse connue", "réponses connues")}),
+        const bool packed = tight(190);
+        app.gfx.middle(opening == nullptr ? "Position de départ" : openingName(opening->name), PanelLeft - 8, packed ? 212 : 222, packed ? 32 : 38, ink, Align::Left, Title, PanelWidth + 16);
+        if (!packed) app.gfx.middle(options_.empty() ? "Fin des coups connus : à vous d'inventer la suite" : tall() ? plural(options_.size(), "réponse connue", "réponses connues") : say("{0}. À droite, les variantes", {plural(options_.size(), "réponse connue", "réponses connues")}),
                        PanelLeft - 8, 257, 18, t.soft, Align::Left, Plain, PanelWidth + 16);
-        list_.view = {PanelLeft - 8, 276, PanelWidth + 16, 268};
+        const int from = packed ? 234 : 276;
+        list_.view = {PanelLeft - 8, from, PanelWidth + 16, !tall() ? 268 : KeysTop - (packed ? 6 : 58) - from};
         list_.itemHeight = 68;
         int most = 1;
         for (const Continuation& one : options_) most = std::max(most, one.lines);
@@ -596,7 +689,7 @@ public:
             const Continuation& one = options_[static_cast<std::size_t>(i)];
             const SDL_Rect rect = list_.item(i);
             const bool focused = !onBoard_ && i == list_.focus;
-            const SDL_Color word = tile(app, rect, focused ? t.accent : t.raised);
+            const SDL_Color word = pick(app, rect, focused, t.raised);
             app.gfx.middle(app.san(chess::toSan(record_.shown(), one.move)), rect.x + 18, rect.y + 28, 38, word, Align::Left, Title, 92);
             const int width = app.gfx.middle(std::to_string(one.lines), rect.x + rect.w - 18, rect.y + 28, 21, word, Align::Right, Bold);
             app.gfx.middle(one.opening == nullptr ? "Vers d'autres variantes" : openingName(one.opening->name), rect.x + 122, rect.y + 28, 19, word, Align::Left, Bold, rect.w - 156 - width);
@@ -604,10 +697,11 @@ public:
         }
         app.gfx.clip(nullptr);
         list_.drawBar(app, static_cast<int>(options_.size()), true);
-        if (options_.empty()) app.gfx.paragraph(lesson_ != nullptr ? lesson_->idea : "Aucun coup connu à partir d'ici", PanelLeft - 8, 290, PanelWidth + 16, 20, ink, 200);
-        moves_.view = {PanelLeft - 12, 550, PanelWidth + 24, 76};
+        if (options_.empty()) app.gfx.paragraph(lesson_ != nullptr ? lesson_->idea : "Aucun coup connu à partir d'ici", PanelLeft - 8, from + 14, PanelWidth + 16, 20, ink, tall() ? list_.view.h - 14 : 200);
+        moves_.view = {PanelLeft - 12, KeysTop - (tall() ? 54 : 82), PanelWidth + 24, packed ? 0 : tall() ? 50 : 76};
         moves_.draw(app, record_);
-        keys(app, {{Action::Confirm, "Jouer"}, {Action::L, "Reculer"}, {Action::Minus, onBoard_ ? "Liste" : "Plateau"}, {Action::X, "Départ"}, {Action::Y, "Retourner"}, {Action::Back, "Retour"}}, true);
+        if (Web) keys(app, {{Action::L, "Reculer"}, {Action::X, "Départ"}, {Action::Y, "Retourner"}, {Action::Back, "Retour"}}, false);
+        else keys(app, {{Action::Confirm, "Jouer"}, {Action::L, "Reculer"}, {Action::Minus, onBoard_ ? "Liste" : "Plateau"}, {Action::X, "Départ"}, {Action::Y, "Retourner"}, {Action::Back, "Retour"}}, true);
     }
 
 private:

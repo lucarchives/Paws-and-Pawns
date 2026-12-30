@@ -1,5 +1,6 @@
 #include "input.hpp"
 
+#include "gfx.hpp"
 #include "joycon.hpp"
 
 #include <SDL.h>
@@ -162,7 +163,7 @@ Action InputReader::repeat(int pad, Action held) {
 
 Input InputReader::poll() {
     Input input;
-    const int previousY = y_;
+    const int previousX = x_, previousY = y_;
     bool justPressed = false;
     const auto press = [&](int x, int y) {
         x_ = startX_ = x;
@@ -192,12 +193,12 @@ Input InputReader::poll() {
         switch (event.type) {
             case SDL_QUIT: input.quit = true; break;
             case SDL_FINGERDOWN:
-                if (!held_) press(static_cast<int>(event.tfinger.x * 1280),
-                                  static_cast<int>(event.tfinger.y * 720));
+                if (!held_) press(static_cast<int>(event.tfinger.x * ScreenWidth),
+                                  static_cast<int>(event.tfinger.y * ScreenHeight));
                 break;
             case SDL_FINGERMOTION:
-                if (held_) move(static_cast<int>(event.tfinger.x * 1280),
-                                static_cast<int>(event.tfinger.y * 720));
+                if (held_) move(static_cast<int>(event.tfinger.x * ScreenWidth),
+                                static_cast<int>(event.tfinger.y * ScreenHeight));
                 break;
             case SDL_FINGERUP: release(); break;
 #ifndef PAWS_SWITCH
@@ -286,6 +287,7 @@ Input InputReader::poll() {
     input.touching = touching_;
     input.x = x_;
     input.y = y_;
+    input.dragX = held_ && moved_ && !justPressed ? x_ - previousX : 0;
     input.dragY = held_ && moved_ && !justPressed ? y_ - previousY : 0;
     return input;
 }

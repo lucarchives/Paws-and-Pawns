@@ -1181,16 +1181,11 @@ Le seul coup qui garde tout l'avantage.	Единственный ход, сох�
 Le seul coup qui tient vraiment la position.	Единственный ход, который держит позицию.
 Le mat est en vue, en {0}.	Мат уже виден, ходов: {0}.
 Gagne {0}.	Выигрывает {0}.
-Solide, même s'il existait un peu mieux.	Надёжно, хотя было чуть лучше.
-Rien à redire.	Не к чему придраться.
 Un mat en {0} était possible.	Был возможен мат, ходов: {0}.
 Permet un mat en {0}.	Допускает мат, ходов: {0}.
 Laisse {0} en prise en {1}.	Оставляет {0} под боем на {1}.
 On pouvait gagner {0} en {1}.	Можно было выиграть {0} на {1}.
-L'avantage s'envole.	Преимущество улетучилось.
 L'adversaire prend l'avantage.	Преимущество переходит к сопернику.
-La position devient un peu plus difficile.	Позиция становится чуть труднее.
-La position se dégrade nettement.	Позиция заметно ухудшается.
 Rejouer	Ещё раз
 Bilan	Разбор
 Retourner	Повернуть
@@ -1325,11 +1320,9 @@ Analyse des coups...	Анализ ходов...
 {0} dans « Mes erreurs »	{0} в «Моих ошибках»
 Aucun moment clé après celui-ci	Дальше ключевых моментов нет
 Aucun moment clé avant celui-ci	Раньше ключевых моментов нет
-Choisissez d'abord une erreur	Сначала выберите ошибку
 Trouvez mieux que {0}	Найдите лучше, чем {0}
 Jouez la pièce en vert	Ходите зелёной фигурой
 Oui, c'était le meilleur coup !	Да, это был лучший ход!
-Ce n'est pas le meilleur coup, essayez encore	Это не лучший ход, попробуйте ещё
 Bilan de la partie	Разбор партии
 Ouverture	Дебют
 Milieu	Середина
@@ -1338,7 +1331,6 @@ Revoir les coups	Просмотреть ходы
 Bravo !	Браво!
 Non !	Нет!
 Départ	Начало
-Bien joué	Хорошая игра
 Position de départ	Начальная позиция
 Avancez coup par coup, ou sautez d'un moment clé à l'autre avec haut et bas.	Листайте по ходу или прыгайте между ключевыми моментами кнопками вверх и вниз.
 Réessayer	Ещё раз
@@ -1495,7 +1487,6 @@ Entraînement de mémoire	Тренировка памяти
 Problème {0} sur {1}, difficulté {2}	Задача {0} из {1}, сложность {2}
 Problème Lichess, difficulté {0}	Задача Lichess, сложность {0}
 Problème chess.com, non classé	Задача chess.com, без рейтинга
-Raté {0} sur {1}	Ошибка {0} из {1}
 Difficulté {0}	Сложность {0}
 Récupération du problème sur {0}	Загрузка задачи с {0}
 A pour réessayer	A — попробовать снова
@@ -1517,7 +1508,6 @@ Jouez la variante de mémoire	Сыграйте вариант по памяти
 Trouvez le meilleur coup	Найдите лучший ход
 Bien vu, continuez	Верно, продолжайте
 Coup {0} sur {1}	Ход {0} из {1}
-Jouez la pièce en vert, ou X pour voir le coup	Ходите зелёной фигурой, X — показать ход
 Vous avez les Blancs	Вы играете белыми
 Vous avez les Noirs	Вы играете чёрными
 Recommencer	Заново
@@ -1616,7 +1606,6 @@ erreurs comprises	ошибки поняты|ошибок понято
 partie analysée	партия разобрана
 parties analysées	партии разобраны|партий разобрано
 {0} à analyser	{0} на разбор
-Revoir celle-ci	Повторить эту
 Une recherche est déjà en cours	Поиск уже идёт
 Défier un joueur	Вызвать игрока
 Pseudo Lichess, partie amicale 10+0.	Имя на Lichess, товарищеская 10+0.
@@ -1720,14 +1709,14 @@ Par défaut, celle de la console	По умолчанию — язык консо
 Langue	Язык
 Langue de la console	Язык консоли
 Automatique	Автоматически
-Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Версия {0}, автор lucarchives. На основе Chess NX (DanyBOMB, MIT) и Stockfish 11. Свободное ПО, GPLv3.
+Version {0}, par lucarchives. Avec Stockfish 11. Logiciel libre, GPLv3.	Версия {0}, автор lucarchives. Со Stockfish 11. Свободное ПО, GPLv3.
 Suit la langue de la console	Как в настройках консоли
 Choisie dans l'application	Выбран в приложении
 Notation des coups	Нотация ходов
 Exemple : {0}	Пример: {0}
 Coordonnées	Координаты
 Lettres et chiffres dans les cases	Буквы и цифры на полях
-Une patte sur les cases où la pièce peut aller	Лапка на полях, куда может пойти фигура
+Un signe sur les cases où la pièce peut aller	Знак на полях, куда может пойти фигура
 Cherche une nouvelle version sur GitHub	Ищет новую версию на GitHub
 Modifier	Изменить
 Oui	Да
@@ -1871,7 +1860,6 @@ Voir	Открыть
 Merci	Спасибо
 Par lucarchives	Автор: lucarchives
 Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Ссылки и полные лицензии: файл THIRD_PARTY_NOTICES, в пакете и на GitHub.
-Par DanyBOMB : règles, Lichess, skins et audio	DanyBOMB: правила, Lichess, скины и звук
 Par les auteurs de Stockfish : le moteur des bots, modifié	Авторы Stockfish: движок ботов, с изменениями
 Les pièces, sauf les chats, d'après des images de Wikipédia	Фигуры, кроме котов, по изображениям из Википедии
 Les problèmes et les noms des ouvertures	Задачи и названия дебютов
@@ -1882,6 +1870,343 @@ Effets sonores	Звуковые эффекты
 Les pièces, les menus et la voix des chats	Фигуры, меню и голоса кошек
 Musique	Музыка
 La valse des menus	Вальс в меню
+Animations	Анимация
+Le chat change de page, les menus glissent	Кот меняет страницу, меню скользят
 Coupé	Выкл.
 Voix des chats	Голоса кошек
 Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz и другие
+Séance du jour	Занятие дня
+Un peu chaque jour, et ça rentre.	Понемногу каждый день — и всё запомнится.
+Les pièces	Фигуры
+Votre pseudo suffit, sans mot de passe.	Достаточно имени, без пароля.
+Vos succès, vos compétences, vos parties	Ваши достижения, навыки и партии
+Bienvenue	Добро пожаловать
+Jouer contre un bot	Играть против бота
+Du plus doux au plus féroce, à vous de choisir	От самого мягкого до самого свирепого, выбор за вами
+Prendre une leçon	Пройти урок
+Depuis la marche des pièces, sans rien connaître	С того, как ходят фигуры, без подготовки
+Revenir aux réglages	Вернуться к настройкам
+Aller au menu	В меню
+Tout y est rangé, le chat vous attend	Там есть всё, кот вас ждёт
+Bots battus	Побеждённые боты
+Battre un bot depuis le début, sans annuler de coup.	Обыграть бота с самого начала, не отменяя ходов.
+Battre un grand joueur, quel que soit son niveau.	Обыграть великого игрока на любом уровне.
+Finir une partie à deux sur la console.	Доиграть партию вдвоём на консоли.
+Finir une partie en ligne sur Lichess.	Доиграть онлайн-партию на Lichess.
+Résoudre un problème, quel que soit le mode.	Решить задачу в любом режиме.
+Gagner des étoiles dans le parcours de problèmes.	Собирать звёзды на пути задач.
+Battre son record de problèmes à la suite.	Побить свой рекорд по числу задач подряд.
+Réciter une ouverture, puis encore au moins un jour plus tard.	Рассказать дебют наизусть, а потом ещё раз хотя бы через день.
+Terminer une leçon.	Закончить урок.
+Rejouer une partie célèbre jusqu'au bout.	Переиграть знаменитую партию до конца.
+Finir la séance plusieurs jours de suite.	Проходить занятие несколько дней подряд.
+Erreurs comprises	Понятые ошибки
+Réussir assez de fois une erreur ou un problème raté pour qu'il ne revienne plus.	Исправить ошибку или нерешённую задачу столько раз, чтобы она больше не возвращалась.
+Chaton	Котёнок
+Chat	Кошка
+Matou	Кот
+Lynx	Рысь
+Guépard	Гепард
+Panthère	Пантера
+Tigre	Тигр
+Lion	Лев
+La tour	Ладья
+Tout droit, aussi loin qu'elle veut	Прямо, как угодно далеко
+La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.	Ладья ходит прямо, по горизонтали или вертикали, пока путь свободен. Она никогда не перепрыгивает через другую фигуру.
+Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.	Поймайте всех мышей! Они не двигаются: ходите только вы. Чтобы взять, встаньте на их поле.
+Une tour voit toute une ligne et toute une colonne à la fois.	Ладья видит целую горизонталь и целую вертикаль сразу.
+Encore ! L'ordre compte : une souris peut vous barrer la route.	Ещё раз! Порядок важен: мышь может преградить вам путь.
+Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.	Две ладьи на одной линии защищают друг друга: помните об этом в своих партиях.
+Le fou	Слон
+En diagonale, toujours sur sa couleur	По диагонали, всегда на своём цвете
+Le fou va en diagonale, aussi loin que la voie est libre. Il reste donc toute la partie sur la même couleur de cases.	Слон ходит по диагонали, пока путь свободен. Поэтому всю партию он остаётся на полях одного цвета.
+Attrapez toutes les souris avec le fou.	Поймайте всех мышей слоном.
+Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.	У вас два слона, по одному на цвет: вместе они охватывают всю доску.
+Celles-ci sont mieux cachées. Passez parfois par une case vide.	Эти спрятаны лучше. Иногда нужно пройти через пустое поле.
+Un fou aime les longues diagonales, sans pions sur son chemin.	Слон любит длинные диагонали без пешек на пути.
+La dame	Ферзь
+La tour et le fou à la fois	Ладья и слон сразу
+La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.	Ферзь ходит прямо, как ладья, и по диагонали, как слон. Это самая сильная фигура.
+Attrapez toutes les souris, une par coup si vous pouvez.	Поймайте всех мышей, по возможности по одной за ход.
+La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.	Ферзь успевает везде... и все хотят его поймать. Не выводите его слишком рано.
+Cinq souris, cinq coups. Cherchez le bon ordre.	Пять мышей, пять ходов. Найдите верный порядок.
+Regarder deux coups plus loin : c'est déjà jouer aux échecs.	Смотреть на два хода вперёд — это уже игра в шахматы.
+Le roi	Король
+Une case à la fois, jamais en danger	По одному полю, и никогда под удар
+Le roi va dans tous les sens, mais d'une seule case. C'est la pièce à protéger : s'il est pris au piège, la partie est perdue.	Король ходит во все стороны, но только на одно поле. Его нужно беречь: если он в ловушке, партия проиграна.
+Attrapez les souris, pas à pas.	Ловите мышей шаг за шагом.
+Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.	Медленно, но полезно: в конце партии король становится настоящей атакующей фигурой.
+Le roi n'a pas le droit d'aller sur une case attaquée. Mais il peut prendre une pièce que personne ne protège. Prenez la dame !	Королю нельзя вставать на поле под ударом. Но он может взять фигуру, которую никто не защищает. Возьмите ферзя!
+Si une tour noire gardait la case e2, ce serait interdit : et même échec et mat.	Если бы чёрная ладья защищала поле e2, это было бы запрещено: это был бы даже мат.
+Le cavalier	Конь
+En L, et par-dessus les autres	Буквой Г, через другие фигуры
+Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.	Конь ходит буквой Г: два поля прямо, потом одно вбок. Это единственная фигура, которая прыгает через другие.
+Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.	Ловите мышей прыжками. С каждым прыжком конь меняет цвет поля.
+Au centre, un cavalier a huit cases ; dans un coin, seulement deux.	В центре у коня восемь полей, а в углу только два.
+Plus difficile : préparez vos sauts à l'avance.	Сложнее: готовьте прыжки заранее.
+Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !	Иногда коню нужно два или три хода, чтобы попасть на соседнее поле. Рассчитывайте заранее!
+Le pion	Пешка
+Tout droit, mais il prend de côté	Прямо, но берёт вбок
+Le pion avance tout droit d'une case, ou de deux au tout premier coup. Il ne recule jamais. Et il prend en diagonale, une case devant lui.	Пешка идёт прямо на одно поле, а первым ходом может и на два. Назад она не ходит. А берёт она по диагонали, на одно поле вперёд.
+Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.	Берите мышей по диагонали. Мышь прямо перед пешкой останавливает её: взять её нельзя.
+Voilà pourquoi deux pions face à face se bloquent.	Вот почему две пешки лицом к лицу стоят на месте.
+Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.	В самом конце пешка превращается в любую фигуру, чаще всего в ферзя. Идите вперёд, берите и превращайте её.
+Un petit pion peut finir reine : ne les donnez pas pour rien.	Маленькая пешка может стать ферзём: не отдавайте их даром.
+finale	эндшпиль
+Deux tours	Две ладьи
+Une tour barre une rangée, l'autre donne échec sur la suivante : l'escalier. Si le roi s'approche, éloignez la tour de l'autre côté.	Одна ладья перекрывает горизонталь, другая даёт шах на следующей: лесенка. Если король подходит, уведите ладью на другую сторону.
+Roi et dame	Король и ферзь
+Réduisez la cage du roi avec la dame, sans donner d'échecs inutiles. Puis approchez votre roi. Attention au pat !	Сужайте клетку короля ферзём, без лишних шахов. Потом подведите своего короля. Осторожно, пат!
+Roi et tour	Король и ладья
+La tour coupe l'échiquier. Quand les deux rois se font face, un échec de la tour repousse l'autre d'une rangée.	Ладья отрезает часть доски. Когда короли стоят друг против друга, шах ладьёй оттесняет соперника на одну горизонталь.
+Roi et pion	Король и пешка
+Le roi passe devant, le pion suit. Prenez l'opposition : face à l'autre roi, une case entre les deux, à lui de jouer.	Король идёт впереди, пешка за ним. Займите оппозицию: напротив чужого короля, через одно поле, и ход за ним.
+Arrêter un pion	Остановить пешку
+Restez devant le pion. Quand le roi adverse avance, placez-vous en face de lui.	Держитесь перед пешкой. Когда король соперника идёт вперёд, вставайте напротив него.
+Donnez des échecs qui forcent le roi à se mettre devant son pion. À ce moment-là, votre roi gagne un pas.	Давайте шахи, которые заставят короля встать перед своей пешкой. В этот момент ваш король выигрывает шаг.
+Gagner avec une tour	Выиграть с ладьёй
+La position de Lucena : montez la tour sur la quatrième rangée, sortez le roi, puis bloquez les échecs avec la tour.	Позиция Лусены: поднимите ладью на четвёртую горизонталь, выведите короля, затем закройтесь ладьёй от шахов.
+Tenir avec une tour	Удержаться с ладьёй
+La défense de Philidor : la tour garde la sixième rangée. Dès que le pion y arrive, filez tout en bas donner des échecs.	Защита Филидора: ладья держит шестую горизонталь. Как только пешка туда дойдёт, уходите вниз и давайте шахи.
+Autre position	Другая позиция
+Réponse : {0}	Ответ: {0}
+Voyons pourquoi...	Посмотрим почему...
+C'est pat : la partie serait nulle.	Это пат: партия закончилась бы вничью.
+Ce coup est bon, mais il y a encore mieux.	Этот ход хорош, но есть ещё лучше.
+Ce coup ne perd rien, mais laisse passer l'occasion.	Этот ход ничего не теряет, но упускает возможность.
+Séance terminée, à demain !	Занятие окончено, до завтра!
+Déjà fait aujourd'hui	Сегодня уже сделано
+{0} MIN	{0} МИН
+Séance terminée	Занятие окончено
+{0} petites étapes	Маленькие шаги: {0}
+{0} jours de suite	Дней подряд: {0}
+Revenez demain pour continuer.	Возвращайтесь завтра, чтобы продолжить.
+LMMJVSD	ПВСЧПСВ
+À demain !	До завтра!
+Vos erreurs	Ваши ошибки
+{0} de vos parties, à rejouer	{0} из ваших партий, чтобы переиграть
+position	позиция
+positions	позиции|позиций
+Une ouverture à réciter de mémoire	Дебют, который нужно рассказать наизусть
+Une ouverture à découvrir, puis à réciter	Новый дебют: сначала узнать, потом рассказать
+{0} problèmes	Задачи: {0}
+Dont {0} que vous aviez ratés	Из них не решено раньше: {0}
+Vos points faibles d'abord	Сначала ваши слабые места
+Leçon : {0}	Урок: {0}
+Une finale à conclure contre Stockfish	Эндшпиль, который нужно выиграть у Stockfish
+Vraiment ?	Точно?
+Attention à {0}	Осторожно: {0}
+Annuler ce coup	Отменить этот ход
+Jouer quand même	Всё равно сыграть
+Le chat vérifie votre coup...	Кот проверяет ваш ход...
+Nouveau bot battu	Побеждён новый бот
+Aucune	Нет
+Mon profil	Мой профиль
+Compétences	Навыки
+À travailler : {0}	Поработать над: {0}
+{0} sur {1} débloquées	Открыто {0} из {1}
+Succès	Достижения
+{0}, terminé	{0}, пройдено
+Celle-ci se gagne en jouant des parties	Этот навык растёт в партиях
+À travailler	Над чем поработать
+{0} en partie.	В партиях: {0}.
+{0} contre Stockfish, {1} en problèmes.	Против Stockfish: {0}, в задачах: {1}.
+{0} en partie, {1} en problèmes.	В партиях: {0}, в задачах: {1}.
+S'entraîner	Тренироваться
+À gagner	Ещё получить
+Points faibles	Слабые места
+Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Решайте задачи: кот замечает, что вам даётся хуже всего.
+C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	Это даётся вам хуже всего. Режим «Ваш уровень» будет давать это чаще.
+Votre thème le moins sûr, et déjà bien maîtrisé.	Ваша самая неуверенная тема, и уже хорошо освоенная.
+à essayer	попробуйте
+encore {0}	ещё {0}
+Succès débloqué : {0} !	Открыто достижение: {0}!
+{0} : vous passez {1} !	{0}: теперь вы {1}!
+Succès débloqué	Открыто достижение
+Nouveau grade : {0}	Новый ранг: {0}
+Prévenir avant une gaffe	Предупреждать о грубой ошибке
+Si votre coup perd beaucoup, le chat vous laisse l'annuler	Если ход много теряет, кот даст его отменить
+Aucune leçon de cette difficulté ici.	Здесь нет уроков такой сложности.
+Une souris s'échappe	Мышь убегает
+Attrapez les souris	Поймайте мышей
+Ce pion ne peut plus la prendre. Y pour recommencer.	Эта пешка больше не может её взять. Y — начать заново.
+Il suffit de {0}.	Можно за {0}.
+{0}, {1} suffisent	{0}, а хватит {1}
+{0}, parfait !	{0}, идеально!
+finales	эндшпиля|эндшпилей
+Jouez-les jusqu'au bout : Stockfish se défend de son mieux.	Играйте до конца: Stockfish защищается изо всех сил.
+Aucune finale de cette difficulté. Appuyez sur − pour en afficher d'autres.	Нет эндшпилей такой сложности. Нажмите −, чтобы показать другие.
+À jouer	Не сыграно
+Réussie	Решено
+en {0}	за {0}
+avec de l'aide	с помощью
+Aïe !	Ой!
+La nulle est tenue !	Ничья удержана!
+Réussi en {0} !	Решено за {0}!
+La nulle s'est échappée	Ничья ускользнула
+La victoire s'est échappée	Победа ускользнула
+La victoire s'échappe	Победа ускользает
+À vous, coup {0}	Ваш ход, номер {0}
+X pour annuler votre dernier coup	X — отменить ваш последний ход
+Avec de l'aide. Et sans, la prochaine fois ?	С помощью. А в следующий раз без неё?
+Prenez votre temps, il n'y a pas de pendule.	Не спешите, часов здесь нет.
+Une autre position	Другая позиция
+niveau terminé	уровень пройден
+niveaux terminés	уровня пройдено|уровней пройдено
+Problème {0} sur {1}	Задача {0} из {1}
+À revoir, {0} sur {1}	Повторить, {0} из {1}
+Niveau {0}. Il reviendra demain.	Уровень {0}. Она вернётся завтра.
+Ce problème reviendra demain	Эта задача вернётся завтра
+Jouer la suite	Сыграть продолжение
+Problème	Задача
+Oublier ce problème ?	Забыть эту задачу?
+Il ne reviendra plus dans vos révisions.	Она больше не появится в повторениях.
+Aucun problème raté pour l'instant	Пока нет нерешённых задач
+Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.	Нерешённая задача возвращается на следующий день, потом всё реже, пока не станет понятной.
+raté {1} fois, dernière le {0}	не решена {1} раз, последний раз {0}
+raté le {0}	не решена {0}
+problème compris	задача понята
+problèmes compris	задачи понято|задач понято
+problème qui reviendra	задача вернётся
+problèmes qui reviendront	задачи вернутся|задач вернётся
+18 chats, de 250 à 3000	18 котов, от 250 до 3000
+Sur cet écran	На этом экране
+Avec Lichess	Через Lichess
+Terminée, à demain !	Окончено, до завтра!
+Coup par coup	Ход за ходом
+À deviner	Угадать ходы
+Vos parties	Ваши партии
+Avec leur bilan. Votre pseudo suffit, sans mot de passe.	С разбором. Достаточно имени, без пароля.
+Problème du jour	Задача дня
+Un problème	Одна задача
+terminée	окончено
+Séance	Занятие
+Votre couleur	Ваш цвет
+Pendule	Часы
+Jouer contre {0}	Играть против: {0}
+Version {0}, par lucarchives. Logiciel libre, GPLv3.	Версия {0}, автор lucarchives. Свободная программа, GPLv3.
+Exercices	Упражнения
+Mettre le roi adverse échec et mat.	Поставить мат королю соперника.
+Attaquer deux pièces d'un seul coup.	Напасть на две фигуры одним ходом.
+Bloquer une pièce devant une autre qui vaut plus.	Обездвижить фигуру перед более ценной.
+Faire fuir une grosse pièce pour prendre celle de derrière.	Прогнать сильную фигуру и взять ту, что за ней.
+Découverte	Вскрытое нападение
+Écarter une pièce pour en laisser attaquer une autre.	Убрать фигуру, чтобы напала другая.
+Pièce gagnée	Выигранная фигура
+Prendre une pièce mal défendue.	Взять плохо защищённую фигуру.
+Donner une pièce pour obtenir mieux. Le bilan repère les coups brillants.	Отдать фигуру ради лучшего. Разбор замечает блестящие ходы.
+Roque	Рокировка
+Mettre son roi à l'abri.	Укрыть своего короля.
+Mener un pion jusqu'au bout.	Довести пешку до конца.
+En passant	Взятие на проходе
+Prendre un pion en passant.	Взять пешку на проходе.
+Conclure quand il reste peu de pièces.	Довести до победы, когда фигур осталось мало.
+Précision	Точность
+Finir une partie à 80 % de précision ou plus, d'après le bilan.	Закончить партию с точностью 80 % и выше, по данным разбора.
+Chat et souris	Кот и мыши
+Souris	Мыши
+Touchez « Réessayer »	Коснитесь «Ещё раз»
+Touchez « Suivant »	Коснитесь «Вперёд»
+Recommencez, ou explorez la suite	Начните заново или изучите продолжение
+Touchez « Suivant » pour votre résultat	Коснитесь «Вперёд», чтобы увидеть результат
+Niveau {0}	Уровень {0}
+Déroulez les coups avec « Avancer »	Листайте ходы кнопкой «Вперёд»
+Réessayez, ou demandez un indice	Попробуйте ещё раз или возьмите подсказку
+La partie est finie	Партия окончена
+À vous de deviner les coups	Теперь угадайте ходы
+Avancez coup par coup	Идите ход за ходом
+Annulez votre dernier coup	Отмените свой последний ход
+Ce pion ne peut plus la prendre.	Эта пешка больше не может её взять.
+Recherche en cours	Идёт поиск
+Nulle proposée par l'adversaire	Соперник предлагает ничью
+L'adversaire propose la nulle	Соперник предлагает ничью
+Pré-coup : {0}	Предход: {0}
+Pré-coups : {0}	Предходы: {0}
+Finir une partie à deux.	Доиграть партию вдвоём.
+Langue de l'appareil	Язык устройства
+Celle de l'appareil	Как на устройстве
+Par défaut, celle de l'appareil	По умолчанию — язык устройства
+Enregistrement impossible	Не удалось сохранить
+Le jeton sera révoqué et effacé de l'appareil.	Токен будет отозван и удалён с устройства.
+Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter	Он остаётся на этом устройстве: не давайте его другим, не выйдя из аккаунта
+Toucher, faire glisser, revenir	Касаться, листать, возвращаться
+Rester ici	Остаться здесь
+Page précédente	Предыдущая страница
+Menu principal	Главное меню
+Revenir à la page précédente, ou aller au menu principal ?	Вернуться на предыдущую страницу или перейти в главное меню?
+La partie	Партия
+Quitter le bilan ?	Выйти из разбора?
+Et si...	А если...
+Jouez un autre coup	Сыграйте другой ход
+Stockfish regarde votre coup...	Stockfish изучает ваш ход...
+Stockfish répondra comme l'adversaire : vous verrez ce que la partie serait devenue.	Stockfish ответит за соперника: вы увидите, как сложилась бы партия.
+Dans la partie, {0}	В партии: {0}
+Ici, {0}	Здесь: {0}
+Touchez l'échiquier pour avancer, ou déplacez une pièce pour essayer un autre coup.	Коснитесь доски, чтобы идти дальше, или передвиньте фигуру, чтобы попробовать другой ход.
+Autre coup	Другой ход
+Quitter l'exercice ?	Выйти из упражнения?
+Quitter la leçon ?	Выйти из урока?
+Met le roi à l'abri et fait entrer la tour en jeu.	Прячет короля и вводит ладью в игру.
+Le pion arrive au bout et devient une pièce forte.	Пешка доходит до конца и становится сильной фигурой.
+Reprend la pièce qui vient d'être prise.	Отыгрывает только что взятую фигуру.
+Échange {0} contre {1}.	Меняет {0} на {1}.
+Avec plus de pièces, chaque échange rapproche de la victoire.	При лишней фигуре каждый размен приближает победу.
+Fourchette : le roi et une autre pièce sont attaqués à la fois.	Вилка: король и ещё одна фигура под ударом одновременно.
+Fourchette : deux pièces sont attaquées à la fois.	Вилка: две фигуры под ударом одновременно.
+Échec à la découverte : c'est la pièce de derrière qui attaque le roi.	Вскрытый шах: короля атакует фигура, стоявшая сзади.
+S'écarte et laisse une autre pièce attaquer {0} en {1}.	Отходит и даёт другой фигуре напасть на {0} на {1}.
+Cloue {0} en {1} : une pièce plus forte est juste derrière.	Связывает {0} на {1}: сразу за ней стоит фигура сильнее.
+Enfilade : la pièce en {0} doit fuir et laisse prendre celle de derrière.	Сквозной удар: фигура на {0} уходит и отдаёт ту, что за ней.
+Sort de l'échec.	Уходит от шаха.
+Menace de faire mat au prochain coup.	Грозит матом следующим ходом.
+Met le roi en échec.	Объявляет шах.
+Écarte une menace de mat.	Отражает угрозу мата.
+Met à l'abri {0}, en danger en {1}.	Спасает {0} от опасности на {1}.
+Protège {0} en {1}.	Защищает {0} на {1}.
+Attaque {0} en {1}.	Нападает на {0} на {1}.
+Développe {0} : une pièce de plus entre en jeu.	Развивает {0}: ещё одна фигура вступает в игру.
+Avance un pion passé : aucun pion adverse ne peut plus l'arrêter.	Двигает проходную: пешки соперника её уже не остановят.
+Prend sa place au centre.	Занимает центр.
+Libère {0}.	Открывает дорогу: освобождает {0}.
+Installe la tour sur l'avant-dernière rangée, où elle gêne le plus.	Ставит ладью на предпоследнюю горизонталь, где она опаснее всего.
+Place la tour sur une colonne ouverte, sans aucun pion.	Ставит ладью на открытую вертикаль, где нет пешек.
+Rapproche le roi du centre, où il est utile en finale.	Ведёт короля к центру, где он полезен в эндшпиле.
+Place {0} sur une case plus active.	Ставит {0} на более активное поле.
+deux pions	две пешки
+une tour contre une pièce plus faible	ладью за более слабую фигуру
+Permet la fourchette {0}, qui attaque deux pièces à la fois.	Допускает вилку {0}: под ударом сразу две фигуры.
+Permet {0}, qui découvre une attaque en {1}.	Допускает {0} со вскрытым нападением на {1}.
+Permet l'enfilade {0} : la pièce en {1} doit fuir et laisse prendre celle de derrière.	Допускает сквозной удар {0}: фигура на {1} уходит и отдаёт ту, что за ней.
+Permet le clouage {0} : la pièce en {1} en protège une plus forte et ne peut plus bouger.	Допускает связку {0}: фигура на {1} прикрывает более сильную и не может ходить.
+Après {0}, l'adversaire gagne {1}.	После {0} соперник выигрывает {1}.
+L'adversaire répond {0} : {1}	Соперник отвечает {0}: {1}
+Avec {0}, on gagnait {1}.	Ход {0} выигрывал {1}.
+Les chances de gain passent de {0} à {1}.	Шансы на победу падают с {0} до {1}.
+Garde l'avantage.	Сохраняет преимущество.
+Garde une position équilibrée.	Сохраняет равновесие.
+Résiste au mieux dans une position difficile.	Лучшая защита в трудной позиции.
+Il commençait par {0}.	Он начинался с {0}.
+L'adversaire commence par {0}.	Соперник начинает с {0}.
+Cette page y reste, tout en bas	Эта страница останется там, внизу
+Par où commencer ?	С чего начать?
+La langue, les sons et la robe du chat se changent dans les réglages.	Язык, звуки и окрас кота меняются в настройках.
+Par où commencer	С чего начать
+La page de bienvenue	Страница приветствия
+Récupère {0}.	Возвращает {0}.
+Développe {0}, qui surveille le centre.	Развивает {0} и держит под контролем центр.
+Ouvre la voie au roque.	Открывает путь для рокировки.
+Installe {0} dans le camp adverse, sur une case bien tenue.	Закрепляет {0} в лагере соперника на защищённом поле.
+Renforce le centre.	Укрепляет центр.
+Empêche une pièce adverse de venir en {0}.	Не пускает фигуру соперника на {0}.
+Gagne de l'espace.	Захватывает пространство.
+Place la tour sur une colonne libre de ses propres pions.	Ставит ладью на вертикаль без своих пешек.
+Vise les cases autour du roi adverse.	Нацеливается на поля вокруг короля соперника.
+Relie les deux tours.	Соединяет ладьи.
+Reste un peu en retrait, sans rien perdre.	Позиция чуть хуже, но ничего не потеряно.
+L'adversaire peut offrir {0} avec {1}, et la position le justifie.	Соперник может отдать {0} ходом {1}, и позиция это оправдывает.
+Cette pièce était déjà menacée : il fallait s'en occuper.	Эта фигура уже была под угрозой, её надо было спасать.
+Rien ne défend cette pièce.	Эту фигуру ничто не защищает.
+L'adversaire gardait cette case.	Соперник держал это поле под контролем.
+Cette pièce est défendue, mais une moins forte peut la prendre.	Эта фигура защищена, но её может взять более слабая.
+Cette pièce est plus attaquée que défendue.	Нападающих на эту фигуру больше, чем защитников.
+L'adversaire joue {0}.	Соперник играет {0}.

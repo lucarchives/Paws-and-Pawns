@@ -16,7 +16,7 @@ SDL_Color colorOf(const std::string& hex) {
     return {static_cast<Uint8>(value >> 16), static_cast<Uint8>(value >> 8), static_cast<Uint8>(value), 255};
 }
 
-Outline parse(const char* at) {
+Outline parse(const char* at, std::vector<std::vector<int>>* knots = nullptr) {
     Outline result;
     const auto number = [&at] {
         char* end = nullptr;
@@ -46,6 +46,9 @@ Outline parse(const char* at) {
                 result.back().push_back({b0 * a.x + b1 * v[0] + b2 * v[2] + b3 * v[4], b0 * a.y + b1 * v[1] + b2 * v[3] + b3 * v[5]});
             }
         }
+        if (knots == nullptr || result.empty() || (command != 'M' && command != 'L' && command != 'C' && command != 'Z')) continue;
+        if (command == 'M') knots->emplace_back();
+        else knots->back().push_back(static_cast<int>(result.back().size()) - 1);
     }
     return result;
 }
@@ -178,7 +181,7 @@ bool Drawings::load(const std::string& path, std::string& error) {
             layer.color = colorOf(color);
             layer.color.a = static_cast<Uint8>(std::lround(opacity * 255));
             layer.round = round != 0;
-            layer.outline = parse(outline.c_str());
+            layer.outline = parse(outline.c_str(), &layer.knots);
         } else {
             std::string part;
             while (std::getline(words >> std::ws, part, '|')) {

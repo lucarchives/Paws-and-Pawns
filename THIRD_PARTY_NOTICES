@@ -7,8 +7,9 @@ Modifié en décembre 2026 pour Paws and Pawns ; les changements sont commentés
 https://github.com/official-stockfish/Stockfish/tree/sf_11
 
 Pièces d'échecs (assets/images/pieces) :
-Green Chess, d'après des images de Wikipédia, CC BY-SA 3.0. Le jeu « classique » n'est pas
-modifié ; les neuf autres en sont dérivés par tools/make_art.py et restent sous CC BY-SA 3.0.
+Green Chess, d'après des images de Wikipédia, CC BY-SA 3.0. Le jeu d'origine est dans
+tools/classique ; dans l'application, ses pièces noires ont reçu un contour clair (décembre 2026). Les neuf
+autres en sont dérivés par tools/make_art.py et restent sous CC BY-SA 3.0.
 https://greenchess.net/info.php?item=downloads
 https://creativecommons.org/licenses/by-sa/3.0/
 
@@ -51,6 +52,12 @@ raccourcis. Les sons tirés d'un enregistrement CC BY-SA restent sous cette lice
 https://creativecommons.org/licenses/by-sa/3.0/
 https://creativecommons.org/licenses/by-sa/4.0/
 https://creativecommons.org/licenses/by/4.0/
+
+Bibliothèques, non modifiées et liées à l'application : SDL2, SDL2_image et SDL2_ttf (licence zlib), FreeType
+(FreeType License), HarfBuzz (MIT), libpng, zlib et libcurl. La version Switch y ajoute libnx (ISC), Mesa et libdrm
+(MIT), libjpeg-turbo, libwebp (BSD) et bzip2. La version web y ajoute l'environnement d'Emscripten (MIT) ; le
+navigateur y remplace libcurl.
+https://www.libsdl.org/  https://github.com/switchbrew/libnx  https://emscripten.org/
 
 Le logo, l'icône et les sons de Chess NX ne sont pas repris, car leur licence n'est pas précisée.
 

@@ -29,6 +29,7 @@ struct Limits {
 struct RootMove {
     Move move;
     int score = 0;  // centipions, du point de vue du joueur au trait
+    std::vector<Move> line = {};  // la suite prévue, ce coup compris ; vide avec le moteur des bots
 };
 
 struct Analysis {

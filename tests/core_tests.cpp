@@ -10,6 +10,10 @@
 #include "puzzles.hpp"
 #include "puzzle_path.hpp"
 #include "courses.hpp"
+#include "daily.hpp"
+#include "skills.hpp"
+#include "endgames.hpp"
+#include "hunt.hpp"
 #include "famous_games.hpp"
 #include "files.hpp"
 #include "history.hpp"
@@ -17,6 +21,7 @@
 #include "revisions.hpp"
 #include "practice.hpp"
 #include "live_review.hpp"
+#include "motifs.hpp"
 #include "review.hpp"
 #include "saved_game.hpp"
 #include "settings.hpp"
@@ -153,6 +158,121 @@ void testHistory() {
     std::filesystem::remove_all(folder);
 }
 
+// Ce qui choisit la suite : problèmes ratés, thèmes à travailler, séance du jour.
+void testProgressMemory() {
+    const std::string directory = (std::filesystem::temp_directory_path() / "pawsandpawns-core-progres").string();
+    std::filesystem::remove_all(directory);
+    std::filesystem::create_directories(directory);
+    Revisions revisions;
+    revisions.load(directory);
+    revisions.puzzle("aaa", true, 100, "2026-12-01");
+    require(!revisions.knows("aaa"), "un problème réussi du premier coup n'est pas à revoir");
+    revisions.puzzle("aaa", false, 100, "2026-12-01");
+    require(revisions.duePuzzles(100).empty() && revisions.duePuzzles(101).size() == 1, "raté : à revoir demain");
+    revisions.puzzle("aaa", true, 100, "2026-12-01");
+    require(revisions.duePuzzles(101).size() == 1, "réussi trop tôt : cela ne compte pas");
+    int day = 101;
+    for (const int wait : {3, 7, 16}) {
+        revisions.puzzle("aaa", true, day, "2026-12-02");
+        require(revisions.duePuzzles(day + wait - 1).empty() && revisions.duePuzzles(day + wait).size() == 1, "de plus en plus tard");
+        day += wait;
+    }
+    revisions.puzzle("bbb", false, 90, "2026-11-20");
+    Revisions reread;
+    reread.load(directory);
+    require(reread.puzzles().size() == 2 && reread.duePuzzles(day) == std::vector<std::string>({"bbb", "aaa"}), "relus, les plus en retard d'abord");
+    reread.puzzle("aaa", true, day, "2026-12-30");
+    require(reread.duePuzzles(day + 400) == std::vector<std::string>{"bbb"}, "compris : il ne revient plus");
+    reread.puzzle("aaa", false, day + 5, "2027-01-04");
+    require(reread.duePuzzles(day + 6).size() == 2 && reread.puzzles()[0].seen == 2, "raté à nouveau : il repart de zéro");
+    reread.forgetPuzzle("aaa");
+    require(!reread.knows("aaa"), "oublié");
+
+    Settings settings;
+    settings.load(directory);
+    for (int i = 0; i < 4; ++i) settings.noteTheme("fork", false);
+    require(settings.themePercent("fork") == -1 && weakThemes(settings).empty(), "trop peu pour juger");
+    settings.noteTheme("fork", true);
+    for (int i = 0; i < 30; ++i) settings.noteTheme("pin", i >= 20);
+    for (int i = 0; i < 10; ++i) settings.noteTheme("skewer", true);
+    require(settings.themePercent("fork") == 20 && settings.themePercent("pin") == 50, "les vingt derniers résultats comptent");
+    require(weakThemes(settings) == std::vector<std::string>({"fork", "pin"}), "du plus faible au moins faible");
+    settings.endgameBest = {{"dame", 0}, {"deux-tours", 11}};
+    settings.save();
+    Settings other;
+    other.load(directory);
+    require(other.themeResults == settings.themeResults && other.endgameBest == settings.endgameBest, "thèmes et finales enregistrés");
+
+    Daily daily;
+    daily.days = {95, 97, 98, 99};
+    require(daily.streak(99) == 3 && daily.streak(100) == 3 && daily.streak(101) == 0, "jours de suite");
+    std::filesystem::remove_all(directory);
+}
+
+// Chaque compétence sur un cas net, et rien sur des coups ordinaires.
+void testSkills() {
+    const auto after = [](const std::string& fen, const std::vector<const char*>& moves, chess::Color side) {
+        GameRecord record(fen.empty() ? chess::initialPosition() : chess::positionFromFen(fen));
+        for (const char* move : moves) record.play(*chess::parseUci(move));
+        return skillsIn(record, side);
+    };
+    const auto only = [](const SkillTally& tally, std::initializer_list<int> expected, const std::string& name) {
+        std::string found;
+        SkillTally wanted{};
+        for (const int skill : expected) ++wanted[static_cast<std::size_t>(skill)];
+        for (int i = 0; i < SkillCount; ++i) if (tally[static_cast<std::size_t>(i)] > 0) found += std::string(" ") + skillList()[static_cast<std::size_t>(i)].name;
+        require(tally == wanted, name + ", trouvé :" + found);
+    };
+    const chess::Color white = chess::Color::White, black = chess::Color::Black;
+    only(after("r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", {"b5c7"}, white), {SkillFork}, "fourchette");
+    only(after("4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", {"f1b5"}, white), {SkillPin}, "clouage");
+    only(after("4k2q/8/8/8/8/8/6K1/1R6 w - - 0 1", {"b1b8"}, white), {SkillSkewer}, "enfilade");
+    only(after("4q2k/8/8/8/4N3/8/8/4R1K1 w - - 0 1", {"e4c5"}, white), {SkillDiscovery}, "découverte");
+    only(after("4k3/8/8/3n4/8/8/8/3RK3 w - - 0 1", {"d1d5"}, white), {SkillWon}, "pièce gagnée");
+    only(after("7k/P7/8/8/8/8/8/4K3 w - - 0 1", {"a7a8q"}, white), {SkillPromotion}, "promotion");
+    const std::vector<const char*> scholar = {"e2e4", "e7e5", "f1c4", "b8c6", "d1h5", "g8f6", "h5f7"};
+    only(after("", scholar, white), {SkillMate}, "mat du berger");
+    only(after("", scholar, black), {}, "mat subi");
+    const std::vector<const char*> italian = {"e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5", "e1g1", "g8f6"};
+    only(after("", italian, white), {SkillCastle}, "roque");
+    only(after("", italian, black), {}, "rien à signaler");
+    only(after("", {"e2e4", "a7a6", "e4e5", "d7d5", "e5d6"}, white), {SkillPassing}, "en passant");
+
+    for (const Skill& skill : skillList()) {
+        require(std::is_sorted(skill.steps.begin(), skill.steps.end()) && skill.steps[0] == 1, std::string("paliers : ") + skill.name);
+    }
+}
+
+// À quel point la détection retrouve les thèmes que Lichess donne à ses problèmes.
+void measureSkills() {
+    PuzzleSet puzzles;
+    std::string error;
+    puzzles.load(std::string(SOURCE_DIR) + "/assets/data/puzzles.txt", error);
+    const std::vector<std::pair<int, std::string>> pairs = {{SkillMate, "mate"}, {SkillFork, "fork"}, {SkillPin, "pin"}, {SkillSkewer, "skewer"}, {SkillDiscovery, "discoveredAttack"}, {SkillPromotion, "promotion"}, {SkillPassing, "enPassant"}, {SkillWon, "hangingPiece"}};
+    std::map<int, std::array<int, 4>> counts;  // avec le thème : trouvés, total ; sans : trouvés, total
+    for (std::size_t i = 0; i < puzzles.size(); ++i) {
+        Puzzle puzzle;
+        if (!puzzles.read(i, puzzle)) continue;
+        GameRecord record(puzzle.start);
+        for (const chess::Move& move : puzzle.moves) record.play(move);
+        const chess::Color first = puzzle.start.sideToMove, other = first == chess::Color::White ? chess::Color::Black : chess::Color::White;
+        const SkillTally tally = skillsIn(record, puzzle.opponentFirst ? other : first);
+        for (const auto& [skill, theme] : pairs) {
+            const bool labelled = (" " + puzzle.themes + " ").find(" " + theme + " ") != std::string::npos;
+            auto& count = counts[skill];
+            count[labelled ? 0 : 2] += tally[static_cast<std::size_t>(skill)] > 0;
+            ++count[labelled ? 1 : 3];
+        }
+    }
+    for (const auto& [skill, count] : counts) {
+        std::cout << skillList()[static_cast<std::size_t>(skill)].name << " : " << count[0] << " sur " << count[1] << " étiquetés, " << count[2] << " sur " << count[3] << " autres\n";
+    }
+    for (const int skill : {SkillFork, SkillSkewer, SkillDiscovery, SkillPromotion}) {
+        const auto& count = counts[skill];
+        require(count[0] * 100 >= count[1] * 80 && count[2] * 100 <= count[3] * 8, std::string("détection : ") + skillList()[static_cast<std::size_t>(skill)].name);
+    }
+}
+
 void testRevisions() {
     Card card;
     int day = 100;
@@ -184,13 +304,15 @@ void testRevisions() {
     Verdict verdict;
     verdict.moves.resize(record.size());
     verdict.moves[5].quality = Quality::Blunder;
+    verdict.moves[5].loss = 40;
     verdict.moves[5].best = chess::parseUci("g7g6");
     require(reread.collect(record, verdict, chess::Color::White, "Malo", "2026-12-01") == 0, "les fautes de l'adversaire ne comptent pas");
     require(reread.collect(record, verdict, chess::Color::Black, "Malo", "2026-12-01") == 1, "une gaffe à revoir");
     require(reread.collect(record, verdict, chess::Color::Black, "Malo", "2026-12-01") == 0 && reread.mistakes()[0].seen == 1, "même partie, même gaffe");
     const std::string position = reread.dueMistakes(100).at(0);
     day = 100;
-    for (int i = 0; i < Mistake::Learned + 1; ++i) {
+    for (int i = 0; i < Mistake::Learned; ++i) {
+        require(reread.learned() == 0 && reread.find(position)->card.step == i, "chaque réussite compte");
         reread.answer(position, true, day);
         reread.answer(position, true, day);
         day = reread.find(position)->card.due;
@@ -199,6 +321,57 @@ void testRevisions() {
     revisions.load(folder.string());
     require(revisions.learned() == 1 && revisions.find(position)->best == "g7g6" && revisions.find(position)->opponent == "Malo", "erreurs relues");
     require(revisions.collect(record, verdict, chess::Color::Black, "Nora", "2026-12-20") == 0 && revisions.learned() == 0 && revisions.dueMistakes(100).size() == 1, "refaite : elle revient");
+    std::filesystem::remove_all(folder);
+}
+
+// Une partie pleine de fautes n'en laisse que deux à revoir : les plus parlantes, et pas deux fois le même moment.
+void testMistakesPerGame() {
+    const auto folder = std::filesystem::temp_directory_path() / "pawsandpawns-erreurs";
+    std::filesystem::remove_all(folder);
+    std::filesystem::create_directories(folder);
+    GameRecord record;
+    for (int i = 0; i < 12; ++i) {
+        const auto moves = chess::legalMoves(record.last());
+        record.play(moves[static_cast<std::size_t>(i * 7) % moves.size()]);
+    }
+    for (int i = 0; i < 24; ++i) {
+        const auto moves = chess::legalMoves(record.last());
+        if (moves.size() < 2 || record.status().result != chess::Result::Ongoing) break;
+        record.play(moves[static_cast<std::size_t>(i * 5) % moves.size()]);
+    }
+    require(record.size() >= 30, "partie d'essai assez longue");
+    Verdict verdict;
+    verdict.moves.resize(record.size());
+    const auto fault = [&](std::size_t ply, double loss, int before = 0) {
+        ReviewedMove& move = verdict.moves[ply];
+        move.quality = Quality::Blunder;
+        move.loss = loss;
+        move.before = before;
+        for (const chess::Move& other : chess::legalMoves(record.at(ply))) if (!(other == record.moves()[ply])) move.best = other;
+    };
+    fault(4, 30);
+    fault(6, 45);            // la plus lourde
+    fault(8, 44);            // la suite du même moment
+    fault(20, 28);
+    fault(24, 40);
+    fault(28, 60, -1500);    // la partie était déjà perdue
+    Revisions revisions;
+    revisions.load(folder.string());
+    require(revisions.collect(record, verdict, chess::Color::White, "Malo", "2026-12-01") == 2, "deux erreurs par partie, pas plus");
+    const auto has = [&](std::size_t ply) { return revisions.find(chess::toFen(record.at(ply))) != nullptr; };
+    require(has(6) && has(24), "les deux plus parlantes, à deux moments différents");
+    require(revisions.collect(record, verdict, chess::Color::White, "Malo", "2026-12-01") == 0 && revisions.mistakes().size() == 2, "la même partie analysée deux fois n'en ajoute pas");
+    // Une petite faute ne s'ajoute pas à une grosse pour faire nombre.
+    Verdict one;
+    one.moves.resize(record.size());
+    std::swap(one, verdict);
+    fault(6, 45);
+    fault(24, 12);
+    Revisions other;
+    const auto second = folder / "autre";
+    std::filesystem::create_directories(second);
+    other.load(second.string());
+    require(other.collect(record, verdict, chess::Color::White, "Malo", "2026-12-01") == 1, "une seule si l'autre compte bien moins");
     std::filesystem::remove_all(folder);
 }
 
@@ -517,6 +690,7 @@ void testReview() {
     review("e4 e5 Bc4 Nc6 Qh5 Nf6 Qxf7#", [](const GameReview& r) {
         require(r.moves()[5].quality == Quality::Blunder && r.moves()[5].comment.find("mat en 1") != std::string::npos, "gaffe expliquée");
         require(r.moves()[6].comment == "Échec et mat !", "mat");
+        require(!r.moves()[5].better.empty(), "le meilleur coup dit aussi pourquoi");
     });
     // Le mat du sot est répertorié dans les ouvertures, mais 2.g4 reste une gaffe.
     review("f3 e5 g4 Qh4#", [](const GameReview& r) {
@@ -527,8 +701,52 @@ void testReview() {
     // 3...Dg5 laisse la dame en prise, 4.a3 ne la prend pas.
     review("e4 e5 Nf3 d6 d4 Qg5 a3 a6", [](const GameReview& r) {
         require(r.moves()[5].quality == Quality::Blunder && r.moves()[6].quality == Quality::Miss, "coup manqué");
+        require(r.moves()[5].comment.find("Laisse la dame en prise en g5.") == 0 && r.moves()[5].comment.find("Les chances de gain passent de") != std::string::npos, "gaffe : " + r.moves()[5].comment);
+        require(r.moves()[6].comment.find("On pouvait gagner la dame en g5.") == 0, "occasion manquée : " + r.moves()[6].comment);
+        for (const ReviewedMove& move : r.moves()) require(move.comment.size() > 15 && move.comment.find('{') == std::string::npos, "chaque coup est expliqué : " + move.comment);
     });
     require(winChance(0) == 50 && winChance(chess::MateScore - 3) == 100 && scoreText(-chess::MateScore + 4) == "M2", "échelle");
+}
+
+// Ce que le bilan dit d'un coup : une raison précise, jamais une phrase vide.
+void testExplanations() {
+    const auto says = [](const std::string& fen, const std::string& uci, const std::string& wanted) {
+        const std::string text = purpose(chess::positionFromFen(fen), *chess::parseUci(uci), std::nullopt, 3);
+        require(text.find(wanted) != std::string::npos, uci + " : « " + text + " » au lieu de « " + wanted + " »");
+    };
+    const auto silent = [](const std::string& fen, const std::string& uci, const std::string& unwanted) {
+        const std::string text = purpose(chess::positionFromFen(fen), *chess::parseUci(uci), std::nullopt, 3);
+        require(text.find(unwanted) == std::string::npos, uci + " ne doit pas dire « " + unwanted + " » : " + text);
+    };
+    const std::string start = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+    says(start, "e2e4", "Prend sa place au centre.");
+    says(start, "e2e4", "Libère un fou.");
+    says(start, "g1f3", "Développe un cavalier, qui surveille le centre.");
+    says("rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2", "b8c6", "Protège un pion en e5.");
+    says("r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4", "e1g1", "Met le roi à l'abri et fait entrer la tour en jeu.");
+    says("4k3/8/8/3q4/8/2N5/8/4K3 w - - 0 1", "c3d5", "Gagne la dame.");
+    says("4k3/8/3p4/4n3/8/5N2/8/4K3 w - - 0 1", "f3e5", "Échange un cavalier contre un cavalier.");
+    says("r3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", "b5c7", "Fourchette : le roi et une autre pièce sont attaqués à la fois.");
+    says("4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1", "f1b5", "Cloue un cavalier en c6 : une pièce plus forte est juste derrière.");
+    says("6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1", "a1a8", "Échec et mat !");
+    says("8/3P4/8/8/8/8/k7/4K3 w - - 0 1", "d7d8q", "Le pion arrive au bout et devient une pièce forte.");
+    says("4k3/8/8/8/8/3p4/8/R3K3 w - - 0 1", "a1d1", "Attaque un pion en d3.");
+    silent("4k3/8/8/8/8/8/P7/4K3 w - - 0 1", "a2a3", "centre");
+    // Reprendre une pièce n'est pas la gagner.
+    const chess::Position back = chess::positionFromFen("4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1");
+    require(purpose(back, *chess::parseUci("e4d5"), chess::parseUci("f6d5"), 2).find("Reprend la pièce") == 0, "reprise");
+
+    const auto costs = [](const std::string& fen, const std::string& uci, const std::vector<std::string>& line, const std::string& wanted) {
+        std::vector<chess::Move> moves;
+        for (const std::string& move : line) moves.push_back(*chess::parseUci(move));
+        const std::string text = harm(chess::positionFromFen(fen), *chess::parseUci(uci), moves);
+        require(text.find(wanted) != std::string::npos, uci + " : « " + text + " » au lieu de « " + wanted + " »");
+    };
+    costs("4k3/8/8/8/8/2n5/8/3QK3 w - - 0 1", "e1f1", {"c3d1"}, "Laisse la dame en prise en d1. Cette pièce était déjà menacée");
+    costs("4k3/8/4p3/8/8/2N5/8/4K3 w - - 0 1", "c3d5", {"e6d5"}, "Laisse un cavalier en prise en d5. L'adversaire gardait cette case. L'adversaire joue exd5.");
+    costs("4k3/8/4p3/8/2P5/2N5/8/4K3 w - - 0 1", "c3d5", {"e6d5", "c4d5"}, "Cette pièce est défendue, mais une moins forte peut la prendre. L'adversaire joue exd5.");
+    costs("4k3/8/8/8/1n6/8/7P/R3K3 w - - 0 1", "h2h3", {"b4c2"}, "Permet la fourchette Cc2+, qui attaque deux pièces à la fois.");
+    costs("4k3/8/8/8/1n6/8/7P/R3K3 w - - 0 1", "h2h3", {"b4c2", "e1d2", "c2a1"}, "Après Cc2+ Rd2 Cxa1, l'adversaire gagne une tour.");
 }
 
 void testPremoves() {
@@ -589,17 +807,44 @@ void testLiveReview() {
     require(live.side(chess::Color::Black).accuracy > 80, "précision en direct");
 }
 
+// Chaque finale doit pouvoir tenir sa promesse.
+void testEndgames() {
+    std::mt19937 random(3);
+    std::string problems;
+    for (const Endgame& endgame : endgames()) {
+        const PracticeGoal goal = parseGoal(endgame.goal);
+        const bool holds = goal.kind == PracticeGoal::Kind::Draw;
+        const std::size_t count = std::max<std::size_t>(3, endgame.starts.size());
+        for (std::size_t i = 0; i < count; ++i) {
+            const chess::Position start = endgame.starts.empty() ? endgameStart(endgame, random) : chess::positionFromFen(endgame.starts[i % endgame.starts.size()]);
+            const GameRecord record(start);
+            const std::string where = std::string(endgame.key) + " " + chess::toFen(start) + " : ";
+            if (record.status().result != chess::Result::Ongoing || chess::isInCheck(passed(start), passed(start).sideToMove == chess::Color::White ? chess::Color::Black : chess::Color::White)) problems += where + "position impossible\n";
+            const int score = (start.sideToMove == chess::Color::White ? 1 : -1) * evaluate(record, 0, 400000, 20000, 1, nullptr).score;
+            if (holds ? std::abs(score) > 120 : score < 400) problems += where + scoreText(score) + "\n";
+        }
+    }
+    require(problems.empty(), "finales\n" + problems);
+}
+
 // Chaque exercice doit être jouable, et sa solution bonne d'après Stockfish.
 void testCourses() {
     std::set<std::string> keys;
     std::string problems;
     for (const CourseGroup& group : courseGroups()) {
-        require(group.courses.size() == static_cast<std::size_t>(CoursesPerGroup), "leçons par thème");
+        require(group.courses.size() == (&group == &courseGroups().front() ? 6U : 4U), "leçons par thème");
         for (const Course& course : group.courses) {
             require(keys.insert(course.key).second, "clé de leçon en double");
             for (std::size_t i = 0; i < course.steps.size(); ++i) {
                 const CourseStep& step = course.steps[i];
                 const std::string where = std::string(course.key) + " " + std::to_string(i + 1) + " : ";
+                if (step.hunt != nullptr) {  // les souris : une solution, et un nombre de coups raisonnable
+                    const chess::Position hunt = huntStart(step.hunt);
+                    const auto plan = solveHunt(hunt);
+                    const int mice = miceLeft(hunt);
+                    if (!plan || plan->moves < mice || plan->moves > mice + 3 || (mice > 0) != (step.success != nullptr)) problems += where + "souris\n";
+                    continue;
+                }
                 GameRecord record(step.fen == nullptr ? chess::initialPosition() : chess::positionFromFen(step.fen));
                 if (chess::isInCheck(passed(record.last()), record.last().sideToMove == chess::Color::White ? chess::Color::Black : chess::Color::White))
                     problems += where + "position impossible\n";
@@ -909,6 +1154,16 @@ void testUpdate() {
 int main(int argc, char** argv) {
     try {
         setLanguage("fr", std::string(SOURCE_DIR) + "/assets");
+        if (argc > 1 && std::string(argv[1]) == "competences") {
+            testSkills();
+            measureSkills();
+            return 0;
+        }
+        if (argc > 1 && std::string(argv[1]) == "finales") {
+            testEndgames();
+            std::cout << "Finales vérifiées\n";
+            return 0;
+        }
         if (argc > 1 && std::string(argv[1]) == "lecons") {  // à part : Stockfish vérifie chaque exercice
             testCourses();
             std::cout << "Leçons vérifiées\n";
@@ -918,6 +1173,9 @@ int main(int argc, char** argv) {
         testSavedGames();
         testHistory();
         testRevisions();
+        testMistakesPerGame();
+        testProgressMemory();
+        testSkills();
         testFamousGames();
         testPgn();
         testRecord();
@@ -928,6 +1186,7 @@ int main(int argc, char** argv) {
         testPath();
         testBot();
         testReview();
+        testExplanations();
         testPremoves();
         testPractice();
         testJoycon();

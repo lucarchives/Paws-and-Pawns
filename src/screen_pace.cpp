@@ -32,7 +32,48 @@ public:
         app.settings.save();
     }
 
+    void drawTall(App& app) {
+        const Theme& t = app.theme();
+        title(app, "Type de partie");
+        static const char* const details[3] = {"Les règles habituelles, avec ou sans pendule.", "3 ou 5 minutes chacun, avec ou sans temps ajouté.", "Les pièces du premier rang sont mélangées au départ."};
+        static const char* const names[3] = {"Classique", "Blitz", "Chess960"};
+        const bool blitz = pace_.mode == Pace::Blitz;
+        const int count = blitz ? BlitzChoices : ClockChoices, rows = blitz ? 2 : 3;
+        const int go = bottomButtonTop(), notes = go - 78, times = notes - rows * 72 - 6, step = std::min(236, (times - 46 - Content.y) / 3);
+        for (int i = 0; i < 3; ++i) {
+            const SDL_Rect rect{16, Content.y + i * step, ScreenWidth - 32, step - 8}, face{16, rect.y, step + 20, step - 8};
+            const bool on = pace_.mode == i;
+            const SDL_Color ink = tile(app, rect, on ? t.accent : t.card);
+            drawMode(app, i, face);
+            const int x = face.x + face.w + 18, room = rect.x + rect.w - 14 - x;
+            app.gfx.middle(names[i], x, rect.y + rect.h / 2 - 34, 40, ink, Align::Left, Title, room);
+            app.gfx.paragraph(details[i], x, rect.y + rect.h / 2 - 8, room, 19, ink, 76);
+            app.zone(rect, i);
+        }
+        app.gfx.middle("Temps par joueur", 16, times - 22, 22, t.onBack, Align::Left, Bold, 400);
+        for (int i = 0; i < count; ++i) {
+            const SDL_Rect rect{16 + i % 2 * 267, times + i / 2 * 72, 261, 66};
+            const bool on = (blitz ? pace_.blitz : pace_.clock) == i;
+            const SDL_Color ink = tile(app, rect, on ? t.accent : t.deep);
+            app.gfx.middle(blitz ? minutesText(Blitz[i].first, Blitz[i].second) : minutesText(Minutes[i], 0), rect.x + rect.w / 2, rect.y + 33, 34, ink, Align::Center, Title, rect.w - 20);
+            app.zone(rect, Times + i);
+        }
+        app.gfx.paragraph(explain(), 16, notes + 8, ScreenWidth - 32, 19, t.onBack, 66);
+        bottomButton(app, "Valider", Done);
+        backButton(app);
+    }
+
+    std::string explain() const {
+        GameSetup setup;
+        setPace(setup, pace_);
+        std::string text = tr(setup.seconds == 0 ? "Sans pendule : prenez tout votre temps." : "La pendule part au premier coup.");
+        if (setup.increment > 0) text += " " + say("Chaque coup joué ajoute {0} secondes.", {std::to_string(setup.increment)});
+        if (setup.chess960) text += " " + tr("Pour roquer, déplacez le roi sur sa tour.");
+        return text;
+    }
+
     void draw(App& app) override {
+        if (tall()) return drawTall(app);
         const Theme& t = app.theme();
         title(app, "Type de partie");
         static const char* const details[3] = {
@@ -69,12 +110,7 @@ public:
         key(app, "A", done.x + done.w - 45, done.y + 37, 19, t.deep, t.onDeep);
         app.zone(done, Done);
 
-        GameSetup setup;
-        setPace(setup, pace_);
-        std::string text = tr(setup.seconds == 0 ? "Sans pendule : prenez tout votre temps." : "La pendule part au premier coup.");
-        if (setup.increment > 0) text += " " + say("Chaque coup joué ajoute {0} secondes.", {std::to_string(setup.increment)});
-        if (setup.chess960) text += " " + tr("Pour roquer, déplacez le roi sur sa tour.");
-        note(app, text, 26, 643, 1228);
+        note(app, explain(), 26, 643, 1228);
         footer(app, {{Action::Confirm, "Choisir"}, {Action::Back, "Retour"}});
     }
 
@@ -139,9 +175,16 @@ std::string paceText(const Pace& pace) {
     return tr(names[pace.mode]) + ", " + minutesText(setup.seconds / 60, setup.increment);
 }
 
+std::string shortPace(const Pace& pace) {
+    GameSetup setup;
+    setPace(setup, pace);
+    if (setup.seconds > 0) return minutesText(setup.seconds / 60, setup.increment);
+    return pace.mode == Pace::Chess960 ? "Chess960" : tr("Aucune");
+}
+
 void paceButton(App& app, const SDL_Rect& rect, const Pace& pace, bool focused, int id) {
     const Theme& t = app.theme();
-    const SDL_Color ink = tile(app, rect, focused ? t.accent : t.deep);
+    const SDL_Color ink = pick(app, rect, focused, t.deep);
     const int y = rect.y + rect.h / 2;
     const int width = app.gfx.middle("Changer", rect.x + rect.w - 28, y, 18, ink, Align::Right, Plain);
     key(app, "X", rect.x + rect.w - 28 - width - 30, y, 18, ink, focused ? t.accent : t.deep);

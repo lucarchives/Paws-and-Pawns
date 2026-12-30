@@ -25,6 +25,8 @@ struct PuzzleTheme {
     const char* description;
 };
 const std::vector<PuzzleTheme>& puzzleThemes();
+// Les thèmes de la base, par famille ; la dernière puise en ligne.
+const std::vector<std::pair<const char*, std::vector<const char*>>>& puzzleFamilies();
 
 class PuzzleSet {
 public:
@@ -32,6 +34,9 @@ public:
     std::size_t size() const { return lines_.size(); }
     // Lit le problème d'indice donné ; false si la ligne est invalide.
     bool read(std::size_t index, Puzzle& puzzle) const;
+    bool find(const std::string& id, Puzzle& puzzle) const;
+    // Parmi ids, ceux qui relèvent d'au moins un de ces thèmes.
+    int count(const std::vector<const char*>& themes, const std::unordered_set<std::string>& ids) const;
     // Choisit un problème du thème (vide = tous) proche du niveau, non résolu si possible.
     bool pick(const std::string& theme, int rating,
               const std::unordered_set<std::string>& solved,

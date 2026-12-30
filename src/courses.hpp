@@ -11,6 +11,8 @@ struct CourseStep {
     const char* success = nullptr;   // ce que l'exercice a montré
     const char* arrows = "";         // « e2e4 g1f3 »
     const char* squares = "";        // « d4 e4 »
+    // Une pièce blanche seule sur le plateau, puis les souris à attraper : « Ra1 d4 d7 ».
+    const char* hunt = nullptr;
 };
 
 struct Course {
@@ -26,5 +28,5 @@ struct CourseGroup {
     std::vector<Course> courses;
 };
 
-constexpr int CoursesPerGroup = 4;
-const std::vector<CourseGroup>& courseGroups();
+const std::vector<CourseGroup>& courseGroups();  // le premier : une leçon par pièce
+const Course* courseNamed(const std::string& key);  // nullptr : elle n'existe plus

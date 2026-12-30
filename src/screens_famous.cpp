@@ -37,7 +37,7 @@ public:
 
     void update(App& app, const Input& input) override {
         if (input.action == Action::Back) {
-            if (!board_.cancel()) app.pop();
+            if (input.direct || !board_.cancel()) app.leave("Quitter la partie ?");
             return;
         }
         if (input.action == Action::Y && !guessing()) board_.flipped = !board_.flipped;
@@ -50,19 +50,21 @@ public:
     void draw(App& app) override {
         const Theme& t = app.theme();
         const FamousPlayer& player = playerOf(game_);
+        share(330);
         board_.draw(app, guessing());
         const std::size_t ply = record_.view();
         const bool over = ply == moves_.size(), refused = guessing() && tries_ > 0;
         // Le champion dit son coup ; pendant qu'on cherche, il attend.
         const std::string word = refused ? upper(tr("Non !")) : guessing() ? "?" : ply == 0 ? upper(shortName(player.name)) : app.san(record_.sans()[ply - 1]);
-        stage(app, {SidePanel.x, 0, SidePanel.w, 270}, refused ? ink::Red : groundOf(app, player.key), std::string("bot/") + player.key, word);
+        stage(app, sceneOf(270), refused ? ink::Red : groundOf(app, player.key), std::string("bot/") + player.key, word);
 
+        below(app, 270);
         const SDL_Color ink = panel(app, 270);
-        const int width = app.gfx.middle(player.name, PanelLeft, 304, 44, ink, Align::Left, Title, 300);
-        app.gfx.middle(game_.event, PanelRight, 298, 17, t.soft, Align::Right, Plain, PanelWidth - width - 20);
-        app.gfx.middle(say("contre {0}", {game_.opponent}), PanelRight, 320, 16, t.soft, Align::Right, Plain, PanelWidth - width - 20);
+        const int width = app.gfx.middle(player.name, PanelLeft, tall() ? 296 : 304, tall() ? 38 : 44, ink, Align::Left, Title, 300);
+        if (!tall()) app.gfx.middle(game_.event, PanelRight, 298, 17, t.soft, Align::Right, Plain, PanelWidth - width - 20);
+        app.gfx.middle(say("contre {0}", {game_.opponent}), PanelRight, tall() ? 298 : 320, tall() ? 18 : 16, t.soft, Align::Right, Plain, PanelWidth - width - 20);
         const int note = noteBefore(ply);
-        const int used = app.gfx.paragraph(note == 0 ? game_.story : game_.noteAt(note), PanelLeft, 342, PanelWidth, 19, ink, 104);
+        const int used = app.gfx.paragraph(note == 0 ? game_.story : game_.noteAt(note), PanelLeft, tall() ? 322 : 342, PanelWidth, 19, ink, tall() ? KeysTop - 100 - 322 : 104);
 
         std::string line1, line2;
         if (over) {
@@ -78,18 +80,19 @@ public:
             line1 = refused ? "Ce n'est pas le coup joué, réessayez" : say("Quel coup joue {0} ?", {player.name});
             line2 = board_.hint >= 0 ? tr("Jouez la pièce en vert") : score();
         }
-        const int top = std::max(424, 350 + used);
+        const int top = tall() ? KeysTop - 94 : std::max(424, 350 + used);
         strip(app, top, line1, line2, refused ? ink::Red : over ? t.accent : t.raised);
         if (!guessing()) app.zone({PanelLeft, top, PanelWidth, 76}, NextZone);
-        moves_list_.view = {PanelLeft - 12, top + 84, PanelWidth + 24, 608 - top - 84};
+        if (tall()) moves_list_.view = {0, 326 + used, ScreenWidth, std::min(52, top - 330 - used)};
+        else moves_list_.view = {PanelLeft - 12, top + 84, PanelWidth + 24, 608 - top - 84};
         moves_list_.draw(app, record_);
-        app.gfx.fill({PanelLeft, 614, PanelWidth, 8}, t.raised);
-        app.gfx.fill({PanelLeft, 614, static_cast<int>(PanelWidth * ply / std::max<std::size_t>(1, moves_.size())), 8}, t.accent);
+        app.gfx.fill({PanelLeft, KeysTop - (tall() ? 13 : 18), PanelWidth, 8}, t.raised);
+        app.gfx.fill({PanelLeft, KeysTop - (tall() ? 13 : 18), static_cast<int>(PanelWidth * ply / std::max<std::size_t>(1, moves_.size())), 8}, t.accent);
         std::vector<Hint> commands;
         if (guessing()) commands = {{Action::X, "Indice"}, {Action::Minus, "Voir le coup"}};
         else commands = {{Action::Confirm, over ? (guess_ ? "Rejouer" : "Deviner") : "Suivant"}, {Action::Y, "Retourner"}};
         if (!guess_ || over) commands.insert(commands.begin() + 1, {{Action::L, "Reculer"}, {Action::R, "Avancer"}});
-        commands.push_back({Action::Back, "Retour"});
+        commands.push_back({Action::Back, "Quitter"});
         keys(app, commands, !guessing());
     }
 
@@ -142,9 +145,10 @@ private:
             return;
         }
         if (input.action == Action::X) {
-            board_.hint = moves_[record_.size()].from;
+            const int from = moves_[record_.size()].from;
+            if (board_.hint != from) app.audio.play("indice");
+            board_.hint = from;
             missed_ = true;
-            app.audio.play("indice");
             return;
         }
         if (input.action == Action::Minus) {
@@ -157,8 +161,8 @@ private:
         if (*move == moves_[record_.size()]) return answered(app);
         missed_ = true;
         wrongAt_ = app.now();
-        board_.reject(move->to);
-        app.audio.play("faux");
+        board_.reject(app, *move);
+        app.audio.play("faux"), app.feel(App::Mood::Sorry);
         if (++tries_ >= 2) board_.hint = moves_[record_.size()].from;
     }
 
@@ -191,7 +195,7 @@ private:
         app.settings.famousBest[game_.player] = percent;
         app.settings.save();
         app.audio.play("niveau", 1, 1, 400);
-        if (before >= 0) app.toast("Nouveau record !");
+        if (before >= 0) app.announce({tr("Nouveau record !")});
     }
 
     const FamousGame& game_;
@@ -210,38 +214,47 @@ public:
     void update(App& app, const Input& input) override {
         if (input.action == Action::Back) return app.pop();
         if (input.action == Action::X) return app.push(std::make_unique<FamousGameScreen>(*famousGameOf(famousPlayers()[focus_.id].key), true));
+        if (tall()) sheet_.update(input);
         const int chosen = focus_.update(app, input);
         if (chosen >= 0) openFamousGame(app, *famousGameOf(famousPlayers()[chosen].key));
     }
 
     void draw(App& app) override {
-        header(app, "Parties célèbres", "Regardez-les commentées, ou devinez les coups des grands joueurs");
+        if (tall()) title(app, "Parties célèbres");
+        else header(app, "Parties célèbres", "Regardez-les commentées, ou devinez les coups des grands joueurs");
+        const int from = tall() ? sheet_.begin(app) : 0;
         const auto& players = famousPlayers();
         for (int i = 0; i < static_cast<int>(players.size()); ++i) {
             const FamousGame& game = *famousGameOf(players[i].key);
             const int column = i % 4, row = i / 4;
-            const SDL_Rect rect{26 + column * 309, 104 + row * 140, 301, 132};
-            const bool focused = focus_.id == i;
+            const SDL_Rect rect = tall() ? SDL_Rect{16, from + i * 118, 528, 110} : SDL_Rect{26 + column * 309, 104 + row * 140, 301, 132};
+            const bool focused = focus_.id == i && !tall();
             const SDL_Color ink = choice(app, rect, focused);
-            avatar(app, players[i].key, {rect.x, rect.y, 104, rect.h}, focused ? ink::Cream : (row + column) % 2 == 0 ? ink::Pink : rgb(0xd3c6f2));
-            const int x = rect.x + 116, width = 175, best = bestOf(app, game);
+            avatar(app, players[i].key, {rect.x, rect.y, 104, rect.h}, focused ? ink::Cream : (tall() ? i : row + column) % 2 == 0 ? ink::Pink : rgb(0xd3c6f2));
+            const int x = rect.x + (tall() ? 122 : 116), width = tall() ? 390 : 175, best = bestOf(app, game);
             int used = 19 + app.gfx.paragraph(players[i].name, x, rect.y + 14, width, 30, ink, 58, Align::Left, Title);
             used += app.gfx.paragraph(say("contre {0}", {game.opponent}), x, rect.y + used, width, 16, ink, 44);
             app.gfx.paragraph(game.event, x, rect.y + used, best < 0 ? width : width - 48, 16, ink, rect.h - 4 - used);
             if (best >= 0) app.gfx.middle(percent(best), rect.x + rect.w - 10, rect.y + 10 + used, 16, ink, Align::Right, Bold);
             app.zone(rect, i);
         }
+        if (tall()) {
+            sheet_.end(app, from + static_cast<int>(players.size()) * 118);
+            backButton(app);
+            return;
+        }
         footer(app, {{Action::Confirm, "Ouvrir"}, {Action::X, "Deviner les coups"}, {Action::Back, "Retour"}});
     }
 
 private:
     Focus focus_;
+    Sheet sheet_;
 };
 
 }  // namespace
 
 void openFamousGame(App& app, const FamousGame& game) {
-    app.ask(say("{0} contre {1}", {playerOf(game).name, game.opponent}), game.story, {"Regarder la partie", "Deviner ses coups"},
+    app.ask(tall() ? tr(playerOf(game).name) : say("{0} contre {1}", {playerOf(game).name, game.opponent}), tall() ? say("Contre {0}", {game.opponent}) + ". " + tr(game.story) : tr(game.story), {"Regarder la partie", "Deviner ses coups"},
             [&app, &game](int choice) { app.push(std::make_unique<FamousGameScreen>(game, choice == 1)); });
 }
 

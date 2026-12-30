@@ -4,6 +4,56 @@
 
 const std::vector<CourseGroup>& courseGroups() {
     static const std::vector<CourseGroup> groups = {
+        {"Les pièces", {
+            {"piece-tour", "La tour", "Facile", "Tout droit, aussi loin qu'elle veut", {
+                {"La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.",
+                 nullptr, nullptr, nullptr, "", "d1 d2 d3 d5 d6 d7 d8 a4 b4 c4 e4 f4 g4 h4", "Rd4"},
+                {"Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.",
+                 nullptr, nullptr, "Une tour voit toute une ligne et toute une colonne à la fois.", "", "", "Ra1 a6 f6"},
+                {"Encore ! L'ordre compte : une souris peut vous barrer la route.",
+                 nullptr, nullptr, "Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.", "", "", "Re1 e5 b5 b2 g2 g7"},
+            }},
+            {"piece-fou", "Le fou", "Facile", "En diagonale, toujours sur sa couleur", {
+                {"Le fou va en diagonale, aussi loin que la voie est libre. Il reste donc toute la partie sur la même couleur de cases.",
+                 nullptr, nullptr, nullptr, "", "a1 b2 c3 e5 f6 g7 h8 a7 b6 c5 e3 f2 g1", "Bd4"},
+                {"Attrapez toutes les souris avec le fou.",
+                 nullptr, nullptr, "Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.", "", "", "Bc1 g5 d8"},
+                {"Celles-ci sont mieux cachées. Passez parfois par une case vide.",
+                 nullptr, nullptr, "Un fou aime les longues diagonales, sans pions sur son chemin.", "", "", "Bf1 a6 c8 g4 e2 b7"},
+            }},
+            {"piece-dame", "La dame", "Facile", "La tour et le fou à la fois", {
+                {"La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.",
+                 nullptr, nullptr, nullptr, "", "d1 d2 d3 d5 d6 d7 d8 a4 b4 c4 e4 f4 g4 h4 a1 b2 c3 e5 f6 g7 h8 a7 b6 c5 e3 f2 g1", "Qd4"},
+                {"Attrapez toutes les souris, une par coup si vous pouvez.",
+                 nullptr, nullptr, "La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.", "", "", "Qd1 d6 a3 f8"},
+                {"Cinq souris, cinq coups. Cherchez le bon ordre.",
+                 nullptr, nullptr, "Regarder deux coups plus loin : c'est déjà jouer aux échecs.", "", "", "Qa1 a7 g7 g2 c6 e4"},
+            }},
+            {"piece-roi", "Le roi", "Facile", "Une case à la fois, jamais en danger", {
+                {"Le roi va dans tous les sens, mais d'une seule case. C'est la pièce à protéger : s'il est pris au piège, la partie est perdue.",
+                 nullptr, nullptr, nullptr, "", "c3 c4 c5 d3 d5 e3 e4 e5", "Kd4"},
+                {"Attrapez les souris, pas à pas.",
+                 nullptr, nullptr, "Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.", "", "", "Ke1 d2 d3 f4"},
+                {"Le roi n'a pas le droit d'aller sur une case attaquée. Mais il peut prendre une pièce que personne ne protège. Prenez la dame !",
+                 "6k1/5ppp/8/8/8/8/4q3/4K3 w - - 0 1", "Kxe2", "Si une tour noire gardait la case e2, ce serait interdit : et même échec et mat."},
+            }},
+            {"piece-cavalier", "Le cavalier", "Facile", "En L, et par-dessus les autres", {
+                {"Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.",
+                 nullptr, nullptr, nullptr, "", "b3 b5 c2 c6 e2 e6 f3 f5", "Nd4"},
+                {"Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.",
+                 nullptr, nullptr, "Au centre, un cavalier a huit cases ; dans un coin, seulement deux.", "", "", "Nb1 c3 d5"},
+                {"Plus difficile : préparez vos sauts à l'avance.",
+                 nullptr, nullptr, "Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !", "", "", "Ng1 f3 d4 e6 g5"},
+            }},
+            {"piece-pion", "Le pion", "Facile", "Tout droit, mais il prend de côté", {
+                {"Le pion avance tout droit d'une case, ou de deux au tout premier coup. Il ne recule jamais. Et il prend en diagonale, une case devant lui.",
+                 nullptr, nullptr, nullptr, "e2d3 e2f3", "e3 e4", "Pe2"},
+                {"Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.",
+                 nullptr, nullptr, "Voilà pourquoi deux pions face à face se bloquent.", "", "", "Pe2 d3 e4 f5"},
+                {"Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.",
+                 nullptr, nullptr, "Un petit pion peut finir reine : ne les donnez pas pour rien.", "", "", "Pc5 d7 e8"},
+            }},
+        }},
         {"Les bases", {
             {"valeur", "La valeur des pièces", "Facile", "Savoir ce que l'on gagne et ce que l'on perd", {
                 {"Chaque pièce a une valeur : pion 1, cavalier 3, fou 3, tour 5, dame 9. Le roi n'a pas de prix : le perdre, c'est perdre la partie."},
@@ -187,4 +237,11 @@ const std::vector<CourseGroup>& courseGroups() {
         }},
     };
     return groups;
+}
+
+const Course* courseNamed(const std::string& key) {
+    for (const CourseGroup& group : courseGroups()) {
+        for (const Course& course : group.courses) if (key == course.key) return &course;
+    }
+    return nullptr;
 }

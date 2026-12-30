@@ -34,7 +34,8 @@ struct ReviewedMove {
     double loss = 0;              // points de chances de gain perdus, de 0 à 100
     double accuracy = 100;
     std::optional<chess::Move> best;
-    std::string comment;
+    std::string comment;  // ce que fait le coup, ou ce qu'il coûte
+    std::string better;   // ce que faisait le meilleur, s'il est différent
 };
 
 struct SideReview {
@@ -59,13 +60,23 @@ struct Evaluation {
 Evaluation evaluate(const GameRecord& record, std::size_t ply, long nodes, int milliseconds, int lines,
                     const std::atomic<bool>* stop);
 
+// Pourquoi un coup est mauvais : ce que l'adversaire répond, et ce qu'il y gagne.
+struct Refutation {
+    std::optional<chess::Move> reply;  // absente si le coup ne perd rien
+    std::string text;
+    double loss = 0;  // points de chances de gain perdus, si l'évaluation d'avant est connue
+};
+// after : évaluation de la position une fois played joué.
+Refutation refute(const chess::Position& before, const chess::Move& played, const Evaluation& after);
+
 struct Verdict {
     std::vector<ReviewedMove> moves;
     SideReview sides[2];
     std::vector<Evaluation> evaluations;  // corrigées par la suite de la partie
 };
-// Juge les premiers coups de la partie : un de moins que d'évaluations.
-Verdict judge(const GameRecord& record, const OpeningBook& book, std::vector<Evaluation> evaluations);
+// Juge les premiers coups de la partie : un de moins que d'évaluations. earlier : le verdict d'avant sur les mêmes coups,
+// dont on garde les explications là où rien n'a changé.
+Verdict judge(const GameRecord& record, const OpeningBook& book, std::vector<Evaluation> evaluations, const Verdict* earlier = nullptr);
 
 // Analyse une partie terminée en arrière-plan, avec Stockfish.
 class GameReview {

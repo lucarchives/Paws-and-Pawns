@@ -1,13 +1,13 @@
 """Range les sons de l'application dans assets/audio, en WAV IMA ADPCM (quatre fois plus petits, lus par SDL).
-usage : python3 sons.py wav ; swiftc -O musique.swift -o musique && ./musique 3 valse.wav
+usage : python3 sons.py wav ; python3 passages.py wav ; swiftc -O musique.swift -o musique && ./musique 3 valse.wav
         python3 emballe.py wav valse.wav ../../assets/audio"""
 import array, os, struct, sys, wave
 from multiprocessing import Pool
 
 FORT = 2.5  # voir EffectGains dans src/audio.cpp
-SONS = '''leve pattes pose1 pose2 pose3 bond prise roque echec choix couronne creneaux entaille cabriole annule croque tombe mange menace
-debut debut2 depart victoire victoire2 defaite nulle juste faux indice etoile niveau cran1 cran2 valide retour marche arret message
-entree1 entree2 entree3 entree4 entree5 entree6 entree7 entree8 entree9 robe dent signature aurevoir miaou miaou2 miaou3 miaou4 miaou5'''.split()
+SONS = '''leve pose1 pose2 pose3 bond prise roque echec choix couronne creneaux entaille cabriole annule croque tombe mange menace
+debut debut2 depart victoire victoire2 defaite nulle juste faux indice etoile niveau cran1 cran2 valide retour passage-aller1 passage-aller2 passage-aller3 passage-retour1 passage-retour2 passage-retour3 passage-leger1 passage-leger2 passage-leger3 marche arret message
+entree1 entree2 entree3 entree4 entree5 entree6 entree7 entree8 entree9 robe1 robe2 robe3 dent signature aurevoir miaou miaou2 miaou3 miaou4 miaou5'''.split()
 PAS = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767]
 RANG = [-1, -1, -1, -1, 2, 4, 6, 8] * 2
 

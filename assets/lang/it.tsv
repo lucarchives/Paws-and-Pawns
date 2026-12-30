@@ -1181,16 +1181,11 @@ Le seul coup qui garde tout l'avantage.	L'unica mossa che conserva tutto il vant
 Le seul coup qui tient vraiment la position.	L'unica mossa che tiene davvero la posizione.
 Le mat est en vue, en {0}.	Il matto è in vista, in {0}.
 Gagne {0}.	Guadagna {0}.
-Solide, même s'il existait un peu mieux.	Solida, anche se c'era qualcosa di meglio.
-Rien à redire.	Niente da ridire.
 Un mat en {0} était possible.	Era possibile un matto in {0}.
 Permet un mat en {0}.	Permette un matto in {0}.
 Laisse {0} en prise en {1}.	Lascia {0} in presa in {1}.
 On pouvait gagner {0} en {1}.	Si poteva guadagnare {0} in {1}.
-L'avantage s'envole.	Il vantaggio svanisce.
 L'adversaire prend l'avantage.	L'avversario prende vantaggio.
-La position devient un peu plus difficile.	La posizione diventa un po' più difficile.
-La position se dégrade nettement.	La posizione peggiora nettamente.
 Rejouer	Rigioca
 Bilan	Analisi
 Retourner	Gira
@@ -1325,11 +1320,9 @@ Analyse des coups...	Analisi delle mosse...
 {0} dans « Mes erreurs »	{0} in «I miei errori»
 Aucun moment clé après celui-ci	Nessun momento chiave dopo questo
 Aucun moment clé avant celui-ci	Nessun momento chiave prima di questo
-Choisissez d'abord une erreur	Scelga prima un errore
 Trouvez mieux que {0}	Trovi di meglio di {0}
 Jouez la pièce en vert	Muova il pezzo verde
 Oui, c'était le meilleur coup !	Sì, era la mossa migliore!
-Ce n'est pas le meilleur coup, essayez encore	Non è la mossa migliore, riprovi
 Bilan de la partie	Analisi della partita
 Ouverture	Apertura
 Milieu	Medio
@@ -1338,7 +1331,6 @@ Revoir les coups	Rivedi le mosse
 Bravo !	Bravo!
 Non !	No!
 Départ	Inizio
-Bien joué	Ben giocato
 Position de départ	Posizione iniziale
 Avancez coup par coup, ou sautez d'un moment clé à l'autre avec haut et bas.	Avanzi mossa per mossa, o salti tra i momenti chiave con su e giù.
 Réessayer	Riprova
@@ -1495,7 +1487,6 @@ Entraînement de mémoire	Allenamento a memoria
 Problème {0} sur {1}, difficulté {2}	Problema {0} di {1}, difficoltà {2}
 Problème Lichess, difficulté {0}	Problema Lichess, difficoltà {0}
 Problème chess.com, non classé	Problema chess.com, non classificato
-Raté {0} sur {1}	Sbagliato {0} di {1}
 Difficulté {0}	Difficoltà {0}
 Récupération du problème sur {0}	Recupero del problema da {0}
 A pour réessayer	A per riprovare
@@ -1517,7 +1508,6 @@ Jouez la variante de mémoire	Giochi la variante a memoria
 Trouvez le meilleur coup	Trovi la mossa migliore
 Bien vu, continuez	Ben visto, continui
 Coup {0} sur {1}	Mossa {0} di {1}
-Jouez la pièce en vert, ou X pour voir le coup	Muova il pezzo verde, o X per vedere la mossa
 Vous avez les Blancs	Ha il Bianco
 Vous avez les Noirs	Ha il Nero
 Recommencer	Ricomincia
@@ -1616,7 +1606,6 @@ erreurs comprises	errori capiti
 partie analysée	partita analizzata
 parties analysées	partite analizzate
 {0} à analyser	{0} da analizzare
-Revoir celle-ci	Rivedi questo
 Une recherche est déjà en cours	Una ricerca è già in corso
 Défier un joueur	Sfida un giocatore
 Pseudo Lichess, partie amicale 10+0.	Nome Lichess, amichevole 10+0.
@@ -1720,14 +1709,14 @@ Par défaut, celle de la console	Per impostazione predefinita, quella della cons
 Langue	Lingua
 Langue de la console	Lingua della console
 Automatique	Automatica
-Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Versione {0}, di lucarchives. Da Chess NX di DanyBOMB (MIT) e Stockfish 11. Software libero, GPLv3.
+Version {0}, par lucarchives. Avec Stockfish 11. Logiciel libre, GPLv3.	Versione {0}, di lucarchives. Con Stockfish 11. Software libero, GPLv3.
 Suit la langue de la console	Segue la lingua della console
 Choisie dans l'application	Scelta nell'applicazione
 Notation des coups	Notazione delle mosse
 Exemple : {0}	Esempio: {0}
 Coordonnées	Coordinate
 Lettres et chiffres dans les cases	Lettere e numeri nelle case
-Une patte sur les cases où la pièce peut aller	Una zampa sulle case dove il pezzo può andare
+Un signe sur les cases où la pièce peut aller	Un segno sulle case dove il pezzo può andare
 Cherche une nouvelle version sur GitHub	Cerca una nuova versione su GitHub
 Modifier	Modifica
 Oui	Sì
@@ -1871,7 +1860,6 @@ Voir	Vedi
 Merci	Grazie
 Par lucarchives	Di lucarchives
 Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Link e licenze complete: file THIRD_PARTY_NOTICES, nel pacchetto e su GitHub.
-Par DanyBOMB : règles, Lichess, skins et audio	Di DanyBOMB: regole, Lichess, skin e audio
 Par les auteurs de Stockfish : le moteur des bots, modifié	Degli autori di Stockfish: il motore dei bot, modificato
 Les pièces, sauf les chats, d'après des images de Wikipédia	I pezzi, tranne i gatti, da immagini di Wikipedia
 Les problèmes et les noms des ouvertures	I problemi e i nomi delle aperture
@@ -1882,6 +1870,343 @@ Effets sonores	Effetti sonori
 Les pièces, les menus et la voix des chats	Pezzi, menu e voci dei gatti
 Musique	Musica
 La valse des menus	Il valzer dei menu
+Animations	Animazioni
+Le chat change de page, les menus glissent	Il gatto cambia pagina, i menu scorrono
 Coupé	Muto
 Voix des chats	Voci dei gatti
 Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz e altri
+Séance du jour	Sessione del giorno
+Un peu chaque jour, et ça rentre.	Un po' ogni giorno, e resta in testa.
+Les pièces	I pezzi
+Votre pseudo suffit, sans mot de passe.	Basta il nome utente, senza password.
+Vos succès, vos compétences, vos parties	I Suoi obiettivi, le abilità, le partite
+Bienvenue	Benvenuto
+Jouer contre un bot	Gioca contro un bot
+Du plus doux au plus féroce, à vous de choisir	Dal più dolce al più feroce, scelga Lei
+Prendre une leçon	Prendi una lezione
+Depuis la marche des pièces, sans rien connaître	Da come muovono i pezzi, senza sapere nulla
+Revenir aux réglages	Torna alle Impostazioni
+Aller au menu	Vai al menu
+Tout y est rangé, le chat vous attend	È tutto lì, il gatto La aspetta
+Bots battus	Bot battuti
+Battre un bot depuis le début, sans annuler de coup.	Battere un bot dall'inizio, senza annullare mosse.
+Battre un grand joueur, quel que soit son niveau.	Battere un grande giocatore, a qualsiasi livello.
+Finir une partie à deux sur la console.	Finire una partita in due sulla console.
+Finir une partie en ligne sur Lichess.	Finire una partita online su Lichess.
+Résoudre un problème, quel que soit le mode.	Risolvere un problema, in qualsiasi modalità.
+Gagner des étoiles dans le parcours de problèmes.	Guadagnare stelle nel percorso di problemi.
+Battre son record de problèmes à la suite.	Battere il proprio record di problemi di fila.
+Réciter une ouverture, puis encore au moins un jour plus tard.	Recitare un'apertura, poi di nuovo almeno un giorno dopo.
+Terminer une leçon.	Finire una lezione.
+Rejouer une partie célèbre jusqu'au bout.	Rigiocare una partita celebre fino alla fine.
+Finir la séance plusieurs jours de suite.	Finire la sessione per più giorni di fila.
+Erreurs comprises	Errori capiti
+Réussir assez de fois une erreur ou un problème raté pour qu'il ne revienne plus.	Riuscire abbastanza volte in un errore o in un problema sbagliato, finché non torna più.
+Chaton	Gattino
+Chat	Gatto
+Matou	Gattone
+Lynx	Lince
+Guépard	Ghepardo
+Panthère	Pantera
+Tigre	Tigre
+Lion	Leone
+La tour	La torre
+Tout droit, aussi loin qu'elle veut	Dritta, lontano quanto vuole
+La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.	La torre va dritta, in riga o in colonna, finché la via è libera. Non salta mai sopra un altro pezzo.
+Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.	Catturi tutti i topi! Non si muovono: gioca solo Lei. Per catturare, vada sulla loro casa.
+Une tour voit toute une ligne et toute une colonne à la fois.	Una torre vede un'intera riga e un'intera colonna insieme.
+Encore ! L'ordre compte : une souris peut vous barrer la route.	Ancora! L'ordine conta: un topo può sbarrarLe la strada.
+Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.	Due torri sulla stessa riga si proteggono a vicenda: ci pensi nelle Sue partite.
+Le fou	L'alfiere
+En diagonale, toujours sur sa couleur	In diagonale, sempre sul suo colore
+Le fou va en diagonale, aussi loin que la voie est libre. Il reste donc toute la partie sur la même couleur de cases.	L'alfiere va in diagonale, finché la via è libera. Resta quindi per tutta la partita su case dello stesso colore.
+Attrapez toutes les souris avec le fou.	Catturi tutti i topi con l'alfiere.
+Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.	Ha due alfieri, uno per colore: insieme coprono tutta la scacchiera.
+Celles-ci sont mieux cachées. Passez parfois par une case vide.	Questi sono nascosti meglio. A volte bisogna passare per una casa vuota.
+Un fou aime les longues diagonales, sans pions sur son chemin.	Un alfiere ama le lunghe diagonali, senza pedoni sul suo cammino.
+La dame	La donna
+La tour et le fou à la fois	Torre e alfiere insieme
+La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.	La donna va dritta come la torre e in diagonale come l'alfiere. È il pezzo più forte.
+Attrapez toutes les souris, une par coup si vous pouvez.	Catturi tutti i topi, uno per mossa se può.
+La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.	La donna è ovunque... e tutti vogliono catturarla. Non la faccia uscire troppo presto.
+Cinq souris, cinq coups. Cherchez le bon ordre.	Cinque topi, cinque mosse. Cerchi l'ordine giusto.
+Regarder deux coups plus loin : c'est déjà jouer aux échecs.	Guardare due mosse più avanti: è già giocare a scacchi.
+Le roi	Il re
+Une case à la fois, jamais en danger	Una casa alla volta, mai in pericolo
+Le roi va dans tous les sens, mais d'une seule case. C'est la pièce à protéger : s'il est pris au piège, la partie est perdue.	Il re va in tutte le direzioni, ma di una sola casa. È il pezzo da proteggere: se è in trappola, la partita è persa.
+Attrapez les souris, pas à pas.	Catturi i topi, passo dopo passo.
+Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.	Lento, ma utile: a fine partita il re diventa un vero pezzo d'attacco.
+Le roi n'a pas le droit d'aller sur une case attaquée. Mais il peut prendre une pièce que personne ne protège. Prenez la dame !	Il re non può andare su una casa attaccata. Ma può catturare un pezzo che nessuno protegge. Catturi la donna!
+Si une tour noire gardait la case e2, ce serait interdit : et même échec et mat.	Se una torre nera difendesse la casa e2, sarebbe vietato: anzi, sarebbe scacco matto.
+Le cavalier	Il cavallo
+En L, et par-dessus les autres	A L, e sopra gli altri
+Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.	Il cavallo si muove a L: due case dritte, poi una di lato. È l'unico pezzo che salta sopra gli altri.
+Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.	Catturi i topi saltando. A ogni salto il cavallo cambia colore di casa.
+Au centre, un cavalier a huit cases ; dans un coin, seulement deux.	Al centro un cavallo ha otto case; in un angolo, solo due.
+Plus difficile : préparez vos sauts à l'avance.	Più difficile: prepari i Suoi salti in anticipo.
+Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !	A volte il cavallo impiega due o tre mosse per arrivare proprio accanto. Lo preveda!
+Le pion	Il pedone
+Tout droit, mais il prend de côté	Dritto, ma cattura di lato
+Le pion avance tout droit d'une case, ou de deux au tout premier coup. Il ne recule jamais. Et il prend en diagonale, une case devant lui.	Il pedone avanza dritto di una casa, o di due alla primissima mossa. Non torna mai indietro. E cattura in diagonale, una casa più avanti.
+Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.	Catturi i topi in diagonale. Un topo proprio davanti blocca il pedone: non può catturarlo.
+Voilà pourquoi deux pions face à face se bloquent.	Ecco perché due pedoni faccia a faccia si bloccano.
+Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.	Arrivato in fondo, il pedone si trasforma nel pezzo che vuole, spesso una donna. Avanzi, catturi e lo trasformi.
+Un petit pion peut finir reine : ne les donnez pas pour rien.	Un piccolo pedone può diventare donna: non li regali.
+finale	finale
+Deux tours	Due torri
+Une tour barre une rangée, l'autre donne échec sur la suivante : l'escalier. Si le roi s'approche, éloignez la tour de l'autre côté.	Una torre sbarra una traversa, l'altra dà scacco sulla successiva: la scala. Se il re si avvicina, porti la torre dall'altra parte.
+Roi et dame	Re e donna
+Réduisez la cage du roi avec la dame, sans donner d'échecs inutiles. Puis approchez votre roi. Attention au pat !	Riduca la gabbia del re con la donna, senza scacchi inutili. Poi avvicini il Suo re. Attenzione allo stallo!
+Roi et tour	Re e torre
+La tour coupe l'échiquier. Quand les deux rois se font face, un échec de la tour repousse l'autre d'une rangée.	La torre taglia la scacchiera. Quando i due re sono faccia a faccia, uno scacco di torre respinge l'altro di una traversa.
+Roi et pion	Re e pedone
+Le roi passe devant, le pion suit. Prenez l'opposition : face à l'autre roi, une case entre les deux, à lui de jouer.	Il re va avanti, il pedone segue. Prenda l'opposizione: di fronte all'altro re, una casa in mezzo, e tocca a lui.
+Arrêter un pion	Fermare un pedone
+Restez devant le pion. Quand le roi adverse avance, placez-vous en face de lui.	Resti davanti al pedone. Quando il re avversario avanza, si metta di fronte a lui.
+Donnez des échecs qui forcent le roi à se mettre devant son pion. À ce moment-là, votre roi gagne un pas.	Dia scacchi che costringano il re a mettersi davanti al suo pedone. In quel momento il Suo re guadagna un passo.
+Gagner avec une tour	Vincere con una torre
+La position de Lucena : montez la tour sur la quatrième rangée, sortez le roi, puis bloquez les échecs avec la tour.	La posizione di Lucena: porti la torre sulla quarta traversa, faccia uscire il re, poi pari gli scacchi con la torre.
+Tenir avec une tour	Resistere con una torre
+La défense de Philidor : la tour garde la sixième rangée. Dès que le pion y arrive, filez tout en bas donner des échecs.	La difesa di Philidor: la torre controlla la sesta traversa. Appena il pedone ci arriva, scenda in fondo a dare scacchi.
+Autre position	Altra posizione
+Réponse : {0}	Risposta: {0}
+Voyons pourquoi...	Vediamo perché...
+C'est pat : la partie serait nulle.	È stallo: la partita sarebbe patta.
+Ce coup est bon, mais il y a encore mieux.	Questa mossa è buona, ma ce n'è una migliore.
+Ce coup ne perd rien, mais laisse passer l'occasion.	Questa mossa non perde nulla, ma lascia passare l'occasione.
+Séance terminée, à demain !	Sessione finita, a domani!
+Déjà fait aujourd'hui	Già fatto oggi
+{0} MIN	{0} MIN
+Séance terminée	Sessione finita
+{0} petites étapes	{0} piccoli passi
+{0} jours de suite	{0} giorni di fila
+Revenez demain pour continuer.	Torni domani per continuare.
+LMMJVSD	LMMGVSD
+À demain !	A domani!
+Vos erreurs	I Suoi errori
+{0} de vos parties, à rejouer	{0} dalle Sue partite, da rigiocare
+position	posizione
+positions	posizioni
+Une ouverture à réciter de mémoire	Un'apertura da recitare a memoria
+Une ouverture à découvrir, puis à réciter	Un'apertura da scoprire, poi da recitare
+{0} problèmes	{0} problemi
+Dont {0} que vous aviez ratés	Di cui {0} che aveva sbagliato
+Vos points faibles d'abord	Prima i Suoi punti deboli
+Leçon : {0}	Lezione: {0}
+Une finale à conclure contre Stockfish	Un finale da vincere contro Stockfish
+Vraiment ?	Davvero?
+Attention à {0}	Attenzione a {0}
+Annuler ce coup	Annulla questa mossa
+Jouer quand même	Gioca comunque
+Le chat vérifie votre coup...	Il gatto controlla la Sua mossa...
+Nouveau bot battu	Nuovo bot battuto
+Aucune	Nessuno
+Mon profil	Il mio profilo
+Compétences	Competenze
+À travailler : {0}	Da allenare: {0}
+{0} sur {1} débloquées	{0} su {1} sbloccati
+Succès	Successi
+{0}, terminé	{0}, fatto
+Celle-ci se gagne en jouant des parties	Questo si ottiene giocando partite
+À travailler	Da allenare
+{0} en partie.	{0} in partita.
+{0} contre Stockfish, {1} en problèmes.	{0} contro Stockfish, {1} nei problemi.
+{0} en partie, {1} en problèmes.	{0} in partita, {1} nei problemi.
+S'entraîner	Allenati
+À gagner	Da ottenere
+Points faibles	Punti deboli
+Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Risolva problemi: il gatto nota ciò che sbaglia di più.
+C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	È ciò che sbaglia di più. «Al Suo livello» glielo proporrà più spesso.
+Votre thème le moins sûr, et déjà bien maîtrisé.	Il Suo tema meno sicuro, e già ben padroneggiato.
+à essayer	da provare
+encore {0}	ancora {0}
+Succès débloqué : {0} !	Successo sbloccato: {0}!
+{0} : vous passez {1} !	{0}: ora è {1}!
+Succès débloqué	Successo sbloccato
+Nouveau grade : {0}	Nuovo grado: {0}
+Prévenir avant une gaffe	Avvisare prima di un errore grave
+Si votre coup perd beaucoup, le chat vous laisse l'annuler	Se la Sua mossa perde molto, il gatto Le permette di annullarla
+Aucune leçon de cette difficulté ici.	Nessuna lezione di questa difficoltà qui.
+Une souris s'échappe	Un topo scappa
+Attrapez les souris	Catturi i topi
+Ce pion ne peut plus la prendre. Y pour recommencer.	Questo pedone non può più catturarlo. Y per ricominciare.
+Il suffit de {0}.	Bastano {0}.
+{0}, {1} suffisent	{0}, ne bastano {1}
+{0}, parfait !	{0}, perfetto!
+finales	finali
+Jouez-les jusqu'au bout : Stockfish se défend de son mieux.	Li giochi fino in fondo: Stockfish si difende al meglio.
+Aucune finale de cette difficulté. Appuyez sur − pour en afficher d'autres.	Nessun finale di questa difficoltà. Prema − per mostrarne altri.
+À jouer	Da giocare
+Réussie	Riuscito
+en {0}	in {0}
+avec de l'aide	con aiuto
+Aïe !	Ahi!
+La nulle est tenue !	La patta è salva!
+Réussi en {0} !	Riuscito in {0}!
+La nulle s'est échappée	La patta è sfuggita
+La victoire s'est échappée	La vittoria è sfuggita
+La victoire s'échappe	La vittoria sfugge
+À vous, coup {0}	Tocca a Lei, mossa {0}
+X pour annuler votre dernier coup	X per annullare la Sua ultima mossa
+Avec de l'aide. Et sans, la prochaine fois ?	Con aiuto. E la prossima volta senza?
+Prenez votre temps, il n'y a pas de pendule.	Con calma, non c'è l'orologio.
+Une autre position	Un'altra posizione
+niveau terminé	livello finito
+niveaux terminés	livelli finiti
+Problème {0} sur {1}	Problema {0} di {1}
+À revoir, {0} sur {1}	Da ripassare, {0} di {1}
+Niveau {0}. Il reviendra demain.	Livello {0}. Tornerà domani.
+Ce problème reviendra demain	Questo problema tornerà domani
+Jouer la suite	Gioca il seguito
+Problème	Problema
+Oublier ce problème ?	Dimenticare questo problema?
+Il ne reviendra plus dans vos révisions.	Non tornerà più nei Suoi ripassi.
+Aucun problème raté pour l'instant	Nessun problema sbagliato per ora
+Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.	Un problema sbagliato torna il giorno dopo, poi sempre più tardi, finché non è capito.
+raté {1} fois, dernière le {0}	sbagliato {1} volte, l'ultima il {0}
+raté le {0}	sbagliato il {0}
+problème compris	problema capito
+problèmes compris	problemi capiti
+problème qui reviendra	problema che tornerà
+problèmes qui reviendront	problemi che torneranno
+18 chats, de 250 à 3000	18 gatti, da 250 a 3000
+Sur cet écran	Su questo schermo
+Avec Lichess	Con Lichess
+Terminée, à demain !	Finita, a domani!
+Coup par coup	Mossa per mossa
+À deviner	Da indovinare
+Vos parties	Le Sue partite
+Avec leur bilan. Votre pseudo suffit, sans mot de passe.	Con la loro analisi. Basta il nome utente, senza password.
+Problème du jour	Problema del giorno
+Un problème	Un problema
+terminée	finita
+Séance	Sessione
+Votre couleur	Il Suo colore
+Pendule	Orologio
+Jouer contre {0}	Gioca contro {0}
+Version {0}, par lucarchives. Logiciel libre, GPLv3.	Versione {0}, di lucarchives. Software libero, GPLv3.
+Exercices	Esercizi
+Mettre le roi adverse échec et mat.	Dare scacco matto al re avversario.
+Attaquer deux pièces d'un seul coup.	Attaccare due pezzi con una sola mossa.
+Bloquer une pièce devant une autre qui vaut plus.	Bloccare un pezzo davanti a un altro che vale di più.
+Faire fuir une grosse pièce pour prendre celle de derrière.	Far fuggire un pezzo importante per catturare quello dietro.
+Découverte	Scoperta
+Écarter une pièce pour en laisser attaquer une autre.	Spostare un pezzo per lasciarne attaccare un altro.
+Pièce gagnée	Pezzo vinto
+Prendre une pièce mal défendue.	Catturare un pezzo mal difeso.
+Donner une pièce pour obtenir mieux. Le bilan repère les coups brillants.	Dare un pezzo per ottenere di meglio. L'analisi riconosce le mosse brillanti.
+Roque	Arrocco
+Mettre son roi à l'abri.	Mettere il proprio re al sicuro.
+Mener un pion jusqu'au bout.	Portare un pedone fino in fondo.
+En passant	En passant
+Prendre un pion en passant.	Catturare un pedone en passant.
+Conclure quand il reste peu de pièces.	Concludere quando restano pochi pezzi.
+Précision	Precisione
+Finir une partie à 80 % de précision ou plus, d'après le bilan.	Finire una partita con almeno l'80% di precisione, secondo l'analisi.
+Chat et souris	Il gatto e il topo
+Souris	Topi
+Touchez « Réessayer »	Tocchi «Riprova»
+Touchez « Suivant »	Tocchi «Successiva»
+Recommencez, ou explorez la suite	Ricominci, o esplori il seguito
+Touchez « Suivant » pour votre résultat	Tocchi «Successiva» per il risultato
+Niveau {0}	Livello {0}
+Déroulez les coups avec « Avancer »	Scorra le mosse con «Avanti»
+Réessayez, ou demandez un indice	Riprovi, o chieda un suggerimento
+La partie est finie	La partita è finita
+À vous de deviner les coups	Tocca a Lei indovinare le mosse
+Avancez coup par coup	Avanzi mossa per mossa
+Annulez votre dernier coup	Annulli la Sua ultima mossa
+Ce pion ne peut plus la prendre.	Questo pedone non può più catturarlo.
+Recherche en cours	Ricerca in corso
+Nulle proposée par l'adversaire	L'avversario propone patta
+L'adversaire propose la nulle	L'avversario propone patta
+Pré-coup : {0}	Premossa: {0}
+Pré-coups : {0}	Premosse: {0}
+Finir une partie à deux.	Finire una partita in due.
+Langue de l'appareil	Lingua del dispositivo
+Celle de l'appareil	Quella del dispositivo
+Par défaut, celle de l'appareil	Per impostazione predefinita, quella del dispositivo
+Enregistrement impossible	Salvataggio impossibile
+Le jeton sera révoqué et effacé de l'appareil.	Il token sarà revocato e cancellato dal dispositivo.
+Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter	Resta su questo dispositivo: non lo presti senza disconnettersi
+Toucher, faire glisser, revenir	Toccare, scorrere, tornare
+Rester ici	Resta qui
+Page précédente	Pagina precedente
+Menu principal	Menu principale
+Revenir à la page précédente, ou aller au menu principal ?	Tornare alla pagina precedente o al menu principale?
+La partie	La partita
+Quitter le bilan ?	Uscire dall'analisi?
+Et si...	E se...
+Jouez un autre coup	Giochi un'altra mossa
+Stockfish regarde votre coup...	Stockfish studia la sua mossa...
+Stockfish répondra comme l'adversaire : vous verrez ce que la partie serait devenue.	Stockfish risponderà al posto dell'avversario: vedrà come sarebbe andata la partita.
+Dans la partie, {0}	Nella partita, {0}
+Ici, {0}	Qui, {0}
+Touchez l'échiquier pour avancer, ou déplacez une pièce pour essayer un autre coup.	Tocchi la scacchiera per avanzare, o muova un pezzo per provare un'altra mossa.
+Autre coup	Altra mossa
+Quitter l'exercice ?	Uscire dall'esercizio?
+Quitter la leçon ?	Uscire dalla lezione?
+Met le roi à l'abri et fait entrer la tour en jeu.	Mette il re al sicuro e porta la torre in gioco.
+Le pion arrive au bout et devient une pièce forte.	Il pedone arriva in fondo e diventa un pezzo forte.
+Reprend la pièce qui vient d'être prise.	Riprende il pezzo appena perso.
+Échange {0} contre {1}.	Cambia {0} con {1}.
+Avec plus de pièces, chaque échange rapproche de la victoire.	Con più pezzi, ogni cambio avvicina la vittoria.
+Fourchette : le roi et une autre pièce sont attaqués à la fois.	Forchetta: il re e un altro pezzo sono attaccati insieme.
+Fourchette : deux pièces sont attaquées à la fois.	Forchetta: due pezzi sono attaccati insieme.
+Échec à la découverte : c'est la pièce de derrière qui attaque le roi.	Scacco di scoperta: è il pezzo dietro ad attaccare il re.
+S'écarte et laisse une autre pièce attaquer {0} en {1}.	Si sposta e lascia che un altro pezzo attacchi {0} in {1}.
+Cloue {0} en {1} : une pièce plus forte est juste derrière.	Inchioda {0} in {1}: subito dietro c'è un pezzo più forte.
+Enfilade : la pièce en {0} doit fuir et laisse prendre celle de derrière.	Infilata: il pezzo in {0} deve scappare e lascia quello dietro.
+Sort de l'échec.	Esce dallo scacco.
+Menace de faire mat au prochain coup.	Minaccia matto alla prossima mossa.
+Met le roi en échec.	Dà scacco al re.
+Écarte une menace de mat.	Sventa una minaccia di matto.
+Met à l'abri {0}, en danger en {1}.	Mette al sicuro {0}, in pericolo in {1}.
+Protège {0} en {1}.	Protegge {0} in {1}.
+Attaque {0} en {1}.	Attacca {0} in {1}.
+Développe {0} : une pièce de plus entre en jeu.	Sviluppa {0}: un pezzo in più entra in gioco.
+Avance un pion passé : aucun pion adverse ne peut plus l'arrêter.	Spinge un pedone passato: nessun pedone avversario può fermarlo.
+Prend sa place au centre.	Prende posto al centro.
+Libère {0}.	Libera {0}.
+Installe la tour sur l'avant-dernière rangée, où elle gêne le plus.	Porta la torre sulla penultima traversa, dove dà più fastidio.
+Place la tour sur une colonne ouverte, sans aucun pion.	Mette la torre su una colonna aperta, senza pedoni.
+Rapproche le roi du centre, où il est utile en finale.	Avvicina il re al centro, dove è utile nel finale.
+Place {0} sur une case plus active.	Mette {0} su una casa più attiva.
+deux pions	due pedoni
+une tour contre une pièce plus faible	una torre in cambio di un pezzo più debole
+Permet la fourchette {0}, qui attaque deux pièces à la fois.	Permette la forchetta {0}, che attacca due pezzi insieme.
+Permet {0}, qui découvre une attaque en {1}.	Permette {0}, che scopre un attacco in {1}.
+Permet l'enfilade {0} : la pièce en {1} doit fuir et laisse prendre celle de derrière.	Permette l'infilata {0}: il pezzo in {1} deve scappare e lascia quello dietro.
+Permet le clouage {0} : la pièce en {1} en protège une plus forte et ne peut plus bouger.	Permette l'inchiodatura {0}: il pezzo in {1} ne copre uno più forte e non può muoversi.
+Après {0}, l'adversaire gagne {1}.	Dopo {0}, l'avversario guadagna {1}.
+L'adversaire répond {0} : {1}	L'avversario risponde {0}: {1}
+Avec {0}, on gagnait {1}.	Con {0} si guadagnava {1}.
+Les chances de gain passent de {0} à {1}.	Le possibilità di vittoria passano da {0} a {1}.
+Garde l'avantage.	Conserva il vantaggio.
+Garde une position équilibrée.	Mantiene la posizione in equilibrio.
+Résiste au mieux dans une position difficile.	Resiste al meglio in una posizione difficile.
+Il commençait par {0}.	Cominciava con {0}.
+L'adversaire commence par {0}.	L'avversario comincia con {0}.
+Cette page y reste, tout en bas	Questa pagina resta lì, in fondo
+Par où commencer ?	Da dove cominciare?
+La langue, les sons et la robe du chat se changent dans les réglages.	La lingua, i suoni e il manto del gatto si cambiano nelle impostazioni.
+Par où commencer	Da dove cominciare
+La page de bienvenue	La pagina di benvenuto
+Récupère {0}.	Recupera {0}.
+Développe {0}, qui surveille le centre.	Sviluppa {0} per controllare il centro.
+Ouvre la voie au roque.	Apre la strada all'arrocco.
+Installe {0} dans le camp adverse, sur une case bien tenue.	Installa {0} in campo avversario, su una casa ben difesa.
+Renforce le centre.	Rafforza il centro.
+Empêche une pièce adverse de venir en {0}.	Impedisce a un pezzo avversario di arrivare in {0}.
+Gagne de l'espace.	Guadagna spazio.
+Place la tour sur une colonne libre de ses propres pions.	Mette la torre su una colonna senza pedoni propri.
+Vise les cases autour du roi adverse.	Mira alle case attorno al re avversario.
+Relie les deux tours.	Collega le due torri.
+Reste un peu en retrait, sans rien perdre.	Resta un po' indietro, senza perdere nulla.
+L'adversaire peut offrir {0} avec {1}, et la position le justifie.	L'avversario può offrire {0} con {1}, e la posizione lo giustifica.
+Cette pièce était déjà menacée : il fallait s'en occuper.	Quel pezzo era già minacciato: bisognava occuparsene.
+Rien ne défend cette pièce.	Niente difende quel pezzo.
+L'adversaire gardait cette case.	L'avversario controllava quella casa.
+Cette pièce est défendue, mais une moins forte peut la prendre.	Quel pezzo è difeso, ma uno più debole può prenderlo.
+Cette pièce est plus attaquée que défendue.	Quel pezzo ha più attaccanti che difensori.
+L'adversaire joue {0}.	L'avversario gioca {0}.

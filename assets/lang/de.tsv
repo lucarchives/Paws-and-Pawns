@@ -1181,16 +1181,11 @@ Le seul coup qui garde tout l'avantage.	Der einzige Zug, der den ganzen Vorteil 
 Le seul coup qui tient vraiment la position.	Der einzige Zug, der die Stellung wirklich hält.
 Le mat est en vue, en {0}.	Matt ist in Sicht, in {0}.
 Gagne {0}.	Gewinnt {0}.
-Solide, même s'il existait un peu mieux.	Solide, auch wenn es etwas Besseres gab.
-Rien à redire.	Nichts auszusetzen.
 Un mat en {0} était possible.	Ein Matt in {0} war möglich.
 Permet un mat en {0}.	Erlaubt ein Matt in {0}.
 Laisse {0} en prise en {1}.	Lässt {0} auf {1} hängen.
 On pouvait gagner {0} en {1}.	Sie konnten {0} auf {1} gewinnen.
-L'avantage s'envole.	Der Vorteil verfliegt.
 L'adversaire prend l'avantage.	Der Gegner übernimmt den Vorteil.
-La position devient un peu plus difficile.	Die Stellung wird etwas schwieriger.
-La position se dégrade nettement.	Die Stellung verschlechtert sich deutlich.
 Rejouer	Nochmal
 Bilan	Analyse
 Retourner	Drehen
@@ -1325,11 +1320,9 @@ Analyse des coups...	Züge werden analysiert...
 {0} dans « Mes erreurs »	{0} in „Meine Fehler“
 Aucun moment clé après celui-ci	Kein Schlüsselmoment danach
 Aucun moment clé avant celui-ci	Kein Schlüsselmoment davor
-Choisissez d'abord une erreur	Wählen Sie zuerst einen Fehler
 Trouvez mieux que {0}	Finden Sie Besseres als {0}
 Jouez la pièce en vert	Ziehen Sie die grüne Figur
 Oui, c'était le meilleur coup !	Ja, das war der beste Zug!
-Ce n'est pas le meilleur coup, essayez encore	Nicht der beste Zug, versuchen Sie es nochmal
 Bilan de la partie	Partieanalyse
 Ouverture	Eröffnung
 Milieu	Mitte
@@ -1338,7 +1331,6 @@ Revoir les coups	Züge durchgehen
 Bravo !	Bravo!
 Non !	Nein!
 Départ	Start
-Bien joué	Gut gespielt
 Position de départ	Startstellung
 Avancez coup par coup, ou sautez d'un moment clé à l'autre avec haut et bas.	Gehen Sie Zug für Zug vor oder springen Sie mit oben und unten zwischen Schlüsselmomenten.
 Réessayer	Nochmal
@@ -1495,7 +1487,6 @@ Entraînement de mémoire	Gedächtnistraining
 Problème {0} sur {1}, difficulté {2}	Aufgabe {0} von {1}, Schwierigkeit {2}
 Problème Lichess, difficulté {0}	Lichess-Aufgabe, Schwierigkeit {0}
 Problème chess.com, non classé	Chess.com-Aufgabe, ohne Wertung
-Raté {0} sur {1}	Verfehlt {0} von {1}
 Difficulté {0}	Schwierigkeit {0}
 Récupération du problème sur {0}	Aufgabe wird von {0} geladen
 A pour réessayer	A für neuen Versuch
@@ -1517,7 +1508,6 @@ Jouez la variante de mémoire	Spielen Sie die Variante auswendig
 Trouvez le meilleur coup	Finden Sie den besten Zug
 Bien vu, continuez	Gut gesehen, weiter so
 Coup {0} sur {1}	Zug {0} von {1}
-Jouez la pièce en vert, ou X pour voir le coup	Ziehen Sie die grüne Figur, oder X zeigt den Zug
 Vous avez les Blancs	Sie haben Weiß
 Vous avez les Noirs	Sie haben Schwarz
 Recommencer	Neu starten
@@ -1616,7 +1606,6 @@ erreurs comprises	Fehler verstanden
 partie analysée	Partie analysiert
 parties analysées	Partien analysiert
 {0} à analyser	{0} zu analysieren
-Revoir celle-ci	Diesen üben
 Une recherche est déjà en cours	Es läuft bereits eine Suche
 Défier un joueur	Spieler herausfordern
 Pseudo Lichess, partie amicale 10+0.	Lichess-Name, freie Partie 10+0.
@@ -1720,14 +1709,14 @@ Par défaut, celle de la console	Standard ist die Sprache der Konsole
 Langue	Sprache
 Langue de la console	Sprache der Konsole
 Automatique	Automatisch
-Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Version {0}, von lucarchives. Nach Chess NX von DanyBOMB (MIT) und Stockfish 11. Freie Software, GPLv3.
+Version {0}, par lucarchives. Avec Stockfish 11. Logiciel libre, GPLv3.	Version {0}, von lucarchives. Mit Stockfish 11. Freie Software, GPLv3.
 Suit la langue de la console	Folgt der Sprache der Konsole
 Choisie dans l'application	In der App gewählt
 Notation des coups	Zugnotation
 Exemple : {0}	Beispiel: {0}
 Coordonnées	Koordinaten
 Lettres et chiffres dans les cases	Buchstaben und Zahlen auf den Feldern
-Une patte sur les cases où la pièce peut aller	Eine Pfote auf den Feldern, die die Figur erreicht
+Un signe sur les cases où la pièce peut aller	Ein Zeichen auf den Feldern, die die Figur erreicht
 Cherche une nouvelle version sur GitHub	Sucht auf GitHub nach einer neuen Version
 Modifier	Ändern
 Oui	Ja
@@ -1871,7 +1860,6 @@ Voir	Ansehen
 Merci	Danke
 Par lucarchives	Von lucarchives
 Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Links und vollständige Lizenzen: Datei THIRD_PARTY_NOTICES, im Paket und auf GitHub.
-Par DanyBOMB : règles, Lichess, skins et audio	Von DanyBOMB: Regeln, Lichess, Skins und Audio
 Par les auteurs de Stockfish : le moteur des bots, modifié	Von den Stockfish-Autoren: die Engine der Bots, angepasst
 Les pièces, sauf les chats, d'après des images de Wikipédia	Die Figuren außer den Katzen, nach Bildern von Wikipedia
 Les problèmes et les noms des ouvertures	Die Aufgaben und die Namen der Eröffnungen
@@ -1882,6 +1870,343 @@ Effets sonores	Soundeffekte
 Les pièces, les menus et la voix des chats	Figuren, Menüs und Katzenstimmen
 Musique	Musik
 La valse des menus	Der Walzer in den Menüs
+Animations	Animationen
+Le chat change de page, les menus glissent	Die Katze wechselt die Seite, Menüs gleiten
 Coupé	Aus
 Voix des chats	Katzenstimmen
 Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz und anderen
+Séance du jour	Tagestraining
+Un peu chaque jour, et ça rentre.	Jeden Tag ein wenig, und es sitzt.
+Les pièces	Die Figuren
+Votre pseudo suffit, sans mot de passe.	Ihr Benutzername genügt, ohne Passwort.
+Vos succès, vos compétences, vos parties	Ihre Erfolge, Fähigkeiten und Partien
+Bienvenue	Willkommen
+Jouer contre un bot	Gegen einen Bot spielen
+Du plus doux au plus féroce, à vous de choisir	Vom sanftesten bis zum wildesten, Sie wählen
+Prendre une leçon	Eine Lektion nehmen
+Depuis la marche des pièces, sans rien connaître	Von den Zügen der Figuren an, ganz ohne Vorkenntnisse
+Revenir aux réglages	Zurück zu den Einstellungen
+Aller au menu	Zum Menü
+Tout y est rangé, le chat vous attend	Dort finden Sie alles, die Katze wartet
+Bots battus	Besiegte Bots
+Battre un bot depuis le début, sans annuler de coup.	Einen Bot von Anfang an besiegen, ohne einen Zug zurückzunehmen.
+Battre un grand joueur, quel que soit son niveau.	Einen großen Spieler besiegen, egal auf welcher Stufe.
+Finir une partie à deux sur la console.	Eine Partie zu zweit an der Konsole beenden.
+Finir une partie en ligne sur Lichess.	Eine Online-Partie auf Lichess beenden.
+Résoudre un problème, quel que soit le mode.	Eine Aufgabe lösen, egal in welchem Modus.
+Gagner des étoiles dans le parcours de problèmes.	Sterne auf dem Aufgabenpfad sammeln.
+Battre son record de problèmes à la suite.	Den eigenen Rekord gelöster Aufgaben in Folge brechen.
+Réciter une ouverture, puis encore au moins un jour plus tard.	Eine Eröffnung aufsagen, dann noch einmal mindestens einen Tag später.
+Terminer une leçon.	Eine Lektion beenden.
+Rejouer une partie célèbre jusqu'au bout.	Eine berühmte Partie bis zum Ende nachspielen.
+Finir la séance plusieurs jours de suite.	Das Training mehrere Tage in Folge abschließen.
+Erreurs comprises	Verstandene Fehler
+Réussir assez de fois une erreur ou un problème raté pour qu'il ne revienne plus.	Einen Fehler oder eine misslungene Aufgabe so oft lösen, bis sie nicht mehr wiederkommt.
+Chaton	Kätzchen
+Chat	Katze
+Matou	Kater
+Lynx	Luchs
+Guépard	Gepard
+Panthère	Panther
+Tigre	Tiger
+Lion	Löwe
+La tour	Der Turm
+Tout droit, aussi loin qu'elle veut	Geradeaus, so weit er will
+La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.	Der Turm zieht gerade, auf Reihen oder Linien, so weit der Weg frei ist. Er springt nie über eine andere Figur.
+Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.	Fangen Sie alle Mäuse! Sie bewegen sich nicht: Sie ziehen allein. Zum Schlagen ziehen Sie auf ihr Feld.
+Une tour voit toute une ligne et toute une colonne à la fois.	Ein Turm sieht eine ganze Reihe und eine ganze Linie zugleich.
+Encore ! L'ordre compte : une souris peut vous barrer la route.	Noch einmal! Die Reihenfolge zählt: Eine Maus kann Ihnen den Weg versperren.
+Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.	Zwei Türme auf derselben Reihe decken einander: Denken Sie in Ihren Partien daran.
+Le fou	Der Läufer
+En diagonale, toujours sur sa couleur	Diagonal, immer auf seiner Farbe
+Le fou va en diagonale, aussi loin que la voie est libre. Il reste donc toute la partie sur la même couleur de cases.	Der Läufer zieht diagonal, so weit der Weg frei ist. Er bleibt also die ganze Partie auf Feldern derselben Farbe.
+Attrapez toutes les souris avec le fou.	Fangen Sie alle Mäuse mit dem Läufer.
+Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.	Sie haben zwei Läufer, einen pro Farbe: Zusammen beherrschen sie das ganze Brett.
+Celles-ci sont mieux cachées. Passez parfois par une case vide.	Diese hier sind besser versteckt. Manchmal führt der Weg über ein leeres Feld.
+Un fou aime les longues diagonales, sans pions sur son chemin.	Ein Läufer liebt lange Diagonalen ohne Bauern im Weg.
+La dame	Die Dame
+La tour et le fou à la fois	Turm und Läufer zugleich
+La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.	Die Dame zieht gerade wie der Turm und diagonal wie der Läufer. Sie ist die stärkste Figur.
+Attrapez toutes les souris, une par coup si vous pouvez.	Fangen Sie alle Mäuse, möglichst eine pro Zug.
+La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.	Die Dame ist überall... und alle wollen sie fangen. Bringen Sie sie nicht zu früh ins Spiel.
+Cinq souris, cinq coups. Cherchez le bon ordre.	Fünf Mäuse, fünf Züge. Finden Sie die richtige Reihenfolge.
+Regarder deux coups plus loin : c'est déjà jouer aux échecs.	Zwei Züge vorausschauen: Das ist schon Schach.
+Le roi	Der König
+Une case à la fois, jamais en danger	Ein Feld nach dem anderen, nie in Gefahr
+Le roi va dans tous les sens, mais d'une seule case. C'est la pièce à protéger : s'il est pris au piège, la partie est perdue.	Der König zieht in alle Richtungen, aber nur ein Feld. Ihn müssen Sie schützen: Sitzt er in der Falle, ist die Partie verloren.
+Attrapez les souris, pas à pas.	Fangen Sie die Mäuse, Schritt für Schritt.
+Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.	Langsam, aber nützlich: Am Ende der Partie wird der König zur echten Angriffsfigur.
+Le roi n'a pas le droit d'aller sur une case attaquée. Mais il peut prendre une pièce que personne ne protège. Prenez la dame !	Der König darf nicht auf ein angegriffenes Feld. Aber er darf eine Figur schlagen, die niemand deckt. Schlagen Sie die Dame!
+Si une tour noire gardait la case e2, ce serait interdit : et même échec et mat.	Würde ein schwarzer Turm das Feld e2 decken, wäre es verboten: Es wäre sogar schachmatt.
+Le cavalier	Der Springer
+En L, et par-dessus les autres	Im L und über die anderen hinweg
+Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.	Der Springer zieht im L: zwei Felder gerade, dann eins zur Seite. Als einzige Figur springt er über andere hinweg.
+Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.	Fangen Sie die Mäuse im Sprung. Bei jedem Sprung wechselt der Springer die Feldfarbe.
+Au centre, un cavalier a huit cases ; dans un coin, seulement deux.	In der Mitte hat ein Springer acht Felder, in der Ecke nur zwei.
+Plus difficile : préparez vos sauts à l'avance.	Schwieriger: Planen Sie Ihre Sprünge im Voraus.
+Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !	Manchmal braucht der Springer zwei oder drei Züge bis aufs Nachbarfeld. Planen Sie voraus!
+Le pion	Der Bauer
+Tout droit, mais il prend de côté	Geradeaus, aber er schlägt seitlich
+Le pion avance tout droit d'une case, ou de deux au tout premier coup. Il ne recule jamais. Et il prend en diagonale, une case devant lui.	Der Bauer zieht ein Feld geradeaus, beim allerersten Zug auch zwei. Er geht nie zurück. Und er schlägt diagonal, ein Feld nach vorn.
+Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.	Schlagen Sie die Mäuse diagonal. Eine Maus direkt davor blockiert den Bauern: Er kann sie nicht schlagen.
+Voilà pourquoi deux pions face à face se bloquent.	Darum blockieren sich zwei Bauern, die sich gegenüberstehen.
+Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.	Ganz am Ende verwandelt sich der Bauer in eine Figur Ihrer Wahl, meist eine Dame. Ziehen, schlagen, verwandeln Sie ihn.
+Un petit pion peut finir reine : ne les donnez pas pour rien.	Aus einem kleinen Bauern kann eine Dame werden: Geben Sie sie nicht umsonst her.
+finale	Endspiel
+Deux tours	Zwei Türme
+Une tour barre une rangée, l'autre donne échec sur la suivante : l'escalier. Si le roi s'approche, éloignez la tour de l'autre côté.	Ein Turm sperrt eine Reihe, der andere gibt Schach auf der nächsten: die Treppe. Nähert sich der König, bringen Sie den Turm auf die andere Seite.
+Roi et dame	König und Dame
+Réduisez la cage du roi avec la dame, sans donner d'échecs inutiles. Puis approchez votre roi. Attention au pat !	Verkleinern Sie den Käfig des Königs mit der Dame, ohne unnötige Schachs. Dann holen Sie Ihren König heran. Vorsicht, Patt!
+Roi et tour	König und Turm
+La tour coupe l'échiquier. Quand les deux rois se font face, un échec de la tour repousse l'autre d'une rangée.	Der Turm teilt das Brett. Stehen sich beide Könige gegenüber, drängt ein Turmschach den anderen eine Reihe zurück.
+Roi et pion	König und Bauer
+Le roi passe devant, le pion suit. Prenez l'opposition : face à l'autre roi, une case entre les deux, à lui de jouer.	Der König geht voran, der Bauer folgt. Nehmen Sie die Opposition ein: dem anderen König gegenüber, ein Feld dazwischen, und er ist am Zug.
+Arrêter un pion	Einen Bauern stoppen
+Restez devant le pion. Quand le roi adverse avance, placez-vous en face de lui.	Bleiben Sie vor dem Bauern. Rückt der gegnerische König vor, stellen Sie sich ihm gegenüber.
+Donnez des échecs qui forcent le roi à se mettre devant son pion. À ce moment-là, votre roi gagne un pas.	Geben Sie Schachs, die den König vor seinen Bauern zwingen. In diesem Moment gewinnt Ihr König einen Schritt.
+Gagner avec une tour	Mit einem Turm gewinnen
+La position de Lucena : montez la tour sur la quatrième rangée, sortez le roi, puis bloquez les échecs avec la tour.	Die Lucena-Stellung: Bringen Sie den Turm auf die vierte Reihe, führen Sie den König heraus und blocken Sie die Schachs mit dem Turm.
+Tenir avec une tour	Mit einem Turm halten
+La défense de Philidor : la tour garde la sixième rangée. Dès que le pion y arrive, filez tout en bas donner des échecs.	Die Philidor-Verteidigung: Der Turm hält die sechste Reihe. Sobald der Bauer dort ankommt, geben Sie von ganz unten Schach.
+Autre position	Andere Stellung
+Réponse : {0}	Antwort: {0}
+Voyons pourquoi...	Sehen wir, warum...
+C'est pat : la partie serait nulle.	Das ist Patt: Die Partie wäre remis.
+Ce coup est bon, mais il y a encore mieux.	Dieser Zug ist gut, aber es gibt einen besseren.
+Ce coup ne perd rien, mais laisse passer l'occasion.	Dieser Zug verliert nichts, lässt aber die Chance aus.
+Séance terminée, à demain !	Training beendet, bis morgen!
+Déjà fait aujourd'hui	Heute schon erledigt
+{0} MIN	{0} MIN
+Séance terminée	Training beendet
+{0} petites étapes	{0} kleine Schritte
+{0} jours de suite	{0} Tage in Folge
+Revenez demain pour continuer.	Kommen Sie morgen wieder, um weiterzumachen.
+LMMJVSD	MDMDFSS
+À demain !	Bis morgen!
+Vos erreurs	Ihre Fehler
+{0} de vos parties, à rejouer	{0} aus Ihren Partien zum Nachspielen
+position	Stellung
+positions	Stellungen
+Une ouverture à réciter de mémoire	Eine Eröffnung zum Aufsagen aus dem Gedächtnis
+Une ouverture à découvrir, puis à réciter	Eine neue Eröffnung zum Entdecken und Aufsagen
+{0} problèmes	{0} Aufgaben
+Dont {0} que vous aviez ratés	Darunter {0}, die Ihnen misslungen waren
+Vos points faibles d'abord	Ihre Schwächen zuerst
+Leçon : {0}	Lektion: {0}
+Une finale à conclure contre Stockfish	Ein Endspiel gegen Stockfish zum Gewinnen
+Vraiment ?	Wirklich?
+Attention à {0}	Vorsicht: {0}
+Annuler ce coup	Diesen Zug zurücknehmen
+Jouer quand même	Trotzdem spielen
+Le chat vérifie votre coup...	Die Katze prüft Ihren Zug...
+Nouveau bot battu	Neuer Bot besiegt
+Aucune	Keine
+Mon profil	Mein Profil
+Compétences	Fähigkeiten
+À travailler : {0}	Zu üben: {0}
+{0} sur {1} débloquées	{0} von {1} freigeschaltet
+Succès	Erfolge
+{0}, terminé	{0}, fertig
+Celle-ci se gagne en jouant des parties	Diesen gewinnt man durch gespielte Partien
+À travailler	Zu üben
+{0} en partie.	{0} in Partien.
+{0} contre Stockfish, {1} en problèmes.	{0} gegen Stockfish, {1} in Aufgaben.
+{0} en partie, {1} en problèmes.	{0} in Partien, {1} in Aufgaben.
+S'entraîner	Üben
+À gagner	Noch offen
+Points faibles	Schwächen
+Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Lösen Sie Aufgaben: Die Katze merkt sich, was Ihnen am häufigsten misslingt.
+C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	Das misslingt Ihnen am häufigsten. „Auf Ihrem Niveau“ bringt mehr davon.
+Votre thème le moins sûr, et déjà bien maîtrisé.	Ihr unsicherstes Thema, und schon gut beherrscht.
+à essayer	noch offen
+encore {0}	noch {0}
+Succès débloqué : {0} !	Erfolg freigeschaltet: {0}!
+{0} : vous passez {1} !	{0}: Sie sind jetzt {1}!
+Succès débloqué	Erfolg freigeschaltet
+Nouveau grade : {0}	Neuer Rang: {0}
+Prévenir avant une gaffe	Vor einem Patzer warnen
+Si votre coup perd beaucoup, le chat vous laisse l'annuler	Verliert Ihr Zug viel, dürfen Sie ihn zurücknehmen
+Aucune leçon de cette difficulté ici.	Hier gibt es keine Lektion mit dieser Schwierigkeit.
+Une souris s'échappe	Eine Maus entkommt
+Attrapez les souris	Fangen Sie die Mäuse
+Ce pion ne peut plus la prendre. Y pour recommencer.	Dieser Bauer kann sie nicht mehr schlagen. Y für einen Neustart.
+Il suffit de {0}.	Möglich in {0}.
+{0}, {1} suffisent	{0}, {1} genügen
+{0}, parfait !	{0}, perfekt!
+finales	Endspiele
+Jouez-les jusqu'au bout : Stockfish se défend de son mieux.	Spielen Sie sie zu Ende: Stockfish verteidigt sich, so gut es kann.
+Aucune finale de cette difficulté. Appuyez sur − pour en afficher d'autres.	Kein Endspiel mit dieser Schwierigkeit. Drücken Sie −, um andere anzuzeigen.
+À jouer	Offen
+Réussie	Geschafft
+en {0}	in {0}
+avec de l'aide	mit Hilfe
+Aïe !	Autsch!
+La nulle est tenue !	Remis gehalten!
+Réussi en {0} !	Geschafft in {0}!
+La nulle s'est échappée	Das Remis ist entwischt
+La victoire s'est échappée	Der Sieg ist entwischt
+La victoire s'échappe	Der Sieg entgleitet Ihnen
+À vous, coup {0}	Sie sind dran, Zug {0}
+X pour annuler votre dernier coup	X nimmt Ihren letzten Zug zurück
+Avec de l'aide. Et sans, la prochaine fois ?	Mit Hilfe. Und nächstes Mal ohne?
+Prenez votre temps, il n'y a pas de pendule.	Lassen Sie sich Zeit, es läuft keine Uhr.
+Une autre position	Eine andere Stellung
+niveau terminé	Level abgeschlossen
+niveaux terminés	Level abgeschlossen
+Problème {0} sur {1}	Aufgabe {0} von {1}
+À revoir, {0} sur {1}	Zu wiederholen, {0} von {1}
+Niveau {0}. Il reviendra demain.	Level {0}. Sie kommt morgen wieder.
+Ce problème reviendra demain	Diese Aufgabe kommt morgen wieder
+Jouer la suite	Fortsetzung spielen
+Problème	Aufgabe
+Oublier ce problème ?	Diese Aufgabe vergessen?
+Il ne reviendra plus dans vos révisions.	Sie kommt in Ihren Wiederholungen nicht mehr vor.
+Aucun problème raté pour l'instant	Noch keine misslungene Aufgabe
+Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.	Eine misslungene Aufgabe kommt am nächsten Tag wieder, dann immer später, bis sie verstanden ist.
+raté {1} fois, dernière le {0}	{1}-mal misslungen, zuletzt am {0}
+raté le {0}	misslungen am {0}
+problème compris	Aufgabe verstanden
+problèmes compris	Aufgaben verstanden
+problème qui reviendra	Aufgabe kommt wieder
+problèmes qui reviendront	Aufgaben kommen wieder
+18 chats, de 250 à 3000	18 Katzen, von 250 bis 3000
+Sur cet écran	Auf diesem Bildschirm
+Avec Lichess	Mit Lichess
+Terminée, à demain !	Geschafft, bis morgen!
+Coup par coup	Zug um Zug
+À deviner	Zum Erraten
+Vos parties	Ihre Partien
+Avec leur bilan. Votre pseudo suffit, sans mot de passe.	Mit Analyse. Ihr Benutzername genügt, ohne Passwort.
+Problème du jour	Aufgabe des Tages
+Un problème	Eine Aufgabe
+terminée	geschafft
+Séance	Training
+Votre couleur	Ihre Farbe
+Pendule	Uhr
+Jouer contre {0}	Gegen {0} spielen
+Version {0}, par lucarchives. Logiciel libre, GPLv3.	Version {0}, von lucarchives. Freie Software, GPLv3.
+Exercices	Übungen
+Mettre le roi adverse échec et mat.	Den gegnerischen König schachmatt setzen.
+Attaquer deux pièces d'un seul coup.	Zwei Figuren mit einem einzigen Zug angreifen.
+Bloquer une pièce devant une autre qui vaut plus.	Eine Figur vor einer wertvolleren festhalten.
+Faire fuir une grosse pièce pour prendre celle de derrière.	Eine große Figur vertreiben, um die dahinter zu schlagen.
+Découverte	Abzug
+Écarter une pièce pour en laisser attaquer une autre.	Eine Figur wegziehen, damit eine andere angreift.
+Pièce gagnée	Figur gewonnen
+Prendre une pièce mal défendue.	Eine schlecht gedeckte Figur schlagen.
+Donner une pièce pour obtenir mieux. Le bilan repère les coups brillants.	Eine Figur für etwas Besseres opfern. Die Analyse erkennt die brillanten Züge.
+Roque	Rochade
+Mettre son roi à l'abri.	Den eigenen König in Sicherheit bringen.
+Mener un pion jusqu'au bout.	Einen Bauern bis ans Ende führen.
+En passant	En passant
+Prendre un pion en passant.	Einen Bauern en passant schlagen.
+Conclure quand il reste peu de pièces.	Gewinnen, wenn nur noch wenige Figuren übrig sind.
+Précision	Genauigkeit
+Finir une partie à 80 % de précision ou plus, d'après le bilan.	Eine Partie laut Analyse mit mindestens 80 % Genauigkeit beenden.
+Chat et souris	Katz und Maus
+Souris	Mäuse
+Touchez « Réessayer »	Tippen Sie auf „Nochmal“
+Touchez « Suivant »	Tippen Sie auf „Weiter“
+Recommencez, ou explorez la suite	Neu beginnen oder die Fortsetzung erkunden
+Touchez « Suivant » pour votre résultat	Tippen Sie auf „Weiter“ für Ihr Ergebnis
+Niveau {0}	Level {0}
+Déroulez les coups avec « Avancer »	Mit „Vor“ gehen Sie die Züge durch
+Réessayez, ou demandez un indice	Versuchen Sie es noch einmal oder holen Sie sich einen Tipp
+La partie est finie	Die Partie ist beendet
+À vous de deviner les coups	Nun erraten Sie die Züge
+Avancez coup par coup	Gehen Sie Zug um Zug vor
+Annulez votre dernier coup	Nehmen Sie Ihren letzten Zug zurück
+Ce pion ne peut plus la prendre.	Dieser Bauer kann sie nicht mehr schlagen.
+Recherche en cours	Gegner wird gesucht
+Nulle proposée par l'adversaire	Der Gegner bietet Remis an
+L'adversaire propose la nulle	Der Gegner bietet Remis an
+Pré-coup : {0}	Premove: {0}
+Pré-coups : {0}	Premoves: {0}
+Finir une partie à deux.	Eine Partie zu zweit beenden.
+Langue de l'appareil	Sprache des Geräts
+Celle de l'appareil	Die des Geräts
+Par défaut, celle de l'appareil	Standardmäßig die des Geräts
+Enregistrement impossible	Speichern nicht möglich
+Le jeton sera révoqué et effacé de l'appareil.	Der Token wird widerrufen und vom Gerät gelöscht.
+Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter	Er bleibt auf diesem Gerät: Verleihen Sie es nicht, ohne sich abzumelden
+Toucher, faire glisser, revenir	Tippen, wischen, zurückgehen
+Rester ici	Hier bleiben
+Page précédente	Vorige Seite
+Menu principal	Hauptmenü
+Revenir à la page précédente, ou aller au menu principal ?	Zurück zur vorigen Seite oder zum Hauptmenü?
+La partie	Die Partie
+Quitter le bilan ?	Analyse verlassen?
+Et si...	Und wenn...
+Jouez un autre coup	Spielen Sie einen anderen Zug
+Stockfish regarde votre coup...	Stockfish prüft Ihren Zug...
+Stockfish répondra comme l'adversaire : vous verrez ce que la partie serait devenue.	Stockfish antwortet an Stelle des Gegners: So sehen Sie, was aus der Partie geworden wäre.
+Dans la partie, {0}	In der Partie, {0}
+Ici, {0}	Hier, {0}
+Touchez l'échiquier pour avancer, ou déplacez une pièce pour essayer un autre coup.	Tippen Sie auf das Brett, um vorzugehen, oder ziehen Sie eine Figur, um einen anderen Zug zu testen.
+Autre coup	Anderer Zug
+Quitter l'exercice ?	Aufgabe verlassen?
+Quitter la leçon ?	Lektion verlassen?
+Met le roi à l'abri et fait entrer la tour en jeu.	Bringt den König in Sicherheit und den Turm ins Spiel.
+Le pion arrive au bout et devient une pièce forte.	Der Bauer kommt ans Ziel und wird zu einer starken Figur.
+Reprend la pièce qui vient d'être prise.	Schlägt zurück und gleicht das Material aus.
+Échange {0} contre {1}.	Tauscht {0} gegen {1}.
+Avec plus de pièces, chaque échange rapproche de la victoire.	Mit mehr Material bringt jeder Tausch den Sieg näher.
+Fourchette : le roi et une autre pièce sont attaqués à la fois.	Gabel: König und eine weitere Figur werden zugleich angegriffen.
+Fourchette : deux pièces sont attaquées à la fois.	Gabel: Zwei Figuren werden zugleich angegriffen.
+Échec à la découverte : c'est la pièce de derrière qui attaque le roi.	Abzugsschach: Die Figur dahinter greift den König an.
+S'écarte et laisse une autre pièce attaquer {0} en {1}.	Zieht weg und lässt eine andere Figur {0} auf {1} angreifen.
+Cloue {0} en {1} : une pièce plus forte est juste derrière.	Fesselt {0} auf {1}: Direkt dahinter steht eine stärkere Figur.
+Enfilade : la pièce en {0} doit fuir et laisse prendre celle de derrière.	Spieß: Die Figur auf {0} muss weichen und gibt die dahinter preis.
+Sort de l'échec.	Kommt aus dem Schach.
+Menace de faire mat au prochain coup.	Droht Matt im nächsten Zug.
+Met le roi en échec.	Gibt Schach.
+Écarte une menace de mat.	Wehrt eine Mattdrohung ab.
+Met à l'abri {0}, en danger en {1}.	Rettet {0} vor der Gefahr auf {1}.
+Protège {0} en {1}.	Deckt {0} auf {1}.
+Attaque {0} en {1}.	Greift {0} auf {1} an.
+Développe {0} : une pièce de plus entre en jeu.	Entwickelt {0}: Eine weitere Figur kommt ins Spiel.
+Avance un pion passé : aucun pion adverse ne peut plus l'arrêter.	Schiebt einen Freibauern vor: Kein Bauer kann ihn mehr aufhalten.
+Prend sa place au centre.	Besetzt das Zentrum.
+Libère {0}.	Öffnet den Weg für {0}.
+Installe la tour sur l'avant-dernière rangée, où elle gêne le plus.	Stellt den Turm auf die vorletzte Reihe, wo er am meisten stört.
+Place la tour sur une colonne ouverte, sans aucun pion.	Stellt den Turm auf eine offene Linie ohne Bauern.
+Rapproche le roi du centre, où il est utile en finale.	Führt den König zur Mitte, wo er im Endspiel hilft.
+Place {0} sur une case plus active.	Stellt {0} auf ein aktiveres Feld.
+deux pions	zwei Bauern
+une tour contre une pièce plus faible	einen Turm gegen eine schwächere Figur
+Permet la fourchette {0}, qui attaque deux pièces à la fois.	Erlaubt die Gabel {0}, die zwei Figuren zugleich angreift.
+Permet {0}, qui découvre une attaque en {1}.	Erlaubt {0} mit Abzugsangriff auf {1}.
+Permet l'enfilade {0} : la pièce en {1} doit fuir et laisse prendre celle de derrière.	Erlaubt den Spieß {0}: Die Figur auf {1} muss weichen und gibt die dahinter preis.
+Permet le clouage {0} : la pièce en {1} en protège une plus forte et ne peut plus bouger.	Erlaubt die Fesselung {0}: Die Figur auf {1} schützt eine stärkere und darf nicht ziehen.
+Après {0}, l'adversaire gagne {1}.	Nach {0} gewinnt der Gegner {1}.
+L'adversaire répond {0} : {1}	Der Gegner antwortet {0}: {1}
+Avec {0}, on gagnait {1}.	Mit {0} hätten Sie {1} gewonnen.
+Les chances de gain passent de {0} à {1}.	Die Gewinnchancen fallen von {0} auf {1}.
+Garde l'avantage.	Behält den Vorteil.
+Garde une position équilibrée.	Hält die Stellung im Gleichgewicht.
+Résiste au mieux dans une position difficile.	Wehrt sich in schwieriger Stellung so gut es geht.
+Il commençait par {0}.	Es begann mit {0}.
+L'adversaire commence par {0}.	Der Gegner beginnt mit {0}.
+Cette page y reste, tout en bas	Diese Seite bleibt dort, ganz unten
+Par où commencer ?	Wo anfangen?
+La langue, les sons et la robe du chat se changent dans les réglages.	Sprache, Töne und Fell der Katze ändern Sie in den Einstellungen.
+Par où commencer	Wo anfangen
+La page de bienvenue	Die Willkommensseite
+Récupère {0}.	Gewinnt {0} zurück.
+Développe {0}, qui surveille le centre.	Entwickelt {0} mit Blick auf das Zentrum.
+Ouvre la voie au roque.	Macht den Weg für die Rochade frei.
+Installe {0} dans le camp adverse, sur une case bien tenue.	Setzt {0} im gegnerischen Lager auf ein gut gedecktes Feld.
+Renforce le centre.	Stärkt das Zentrum.
+Empêche une pièce adverse de venir en {0}.	Verhindert, dass eine gegnerische Figur nach {0} kommt.
+Gagne de l'espace.	Gewinnt Raum.
+Place la tour sur une colonne libre de ses propres pions.	Stellt den Turm auf eine Linie ohne eigene Bauern.
+Vise les cases autour du roi adverse.	Zielt auf die Felder um den gegnerischen König.
+Relie les deux tours.	Verbindet die beiden Türme.
+Reste un peu en retrait, sans rien perdre.	Bleibt etwas schlechter, ohne etwas zu verlieren.
+L'adversaire peut offrir {0} avec {1}, et la position le justifie.	Der Gegner kann mit {1} {0} anbieten, und die Stellung rechtfertigt es.
+Cette pièce était déjà menacée : il fallait s'en occuper.	Diese Figur war schon bedroht und brauchte Hilfe.
+Rien ne défend cette pièce.	Nichts deckt diese Figur.
+L'adversaire gardait cette case.	Der Gegner bewachte dieses Feld.
+Cette pièce est défendue, mais une moins forte peut la prendre.	Diese Figur ist gedeckt, aber eine schwächere kann sie schlagen.
+Cette pièce est plus attaquée que défendue.	Diese Figur wird öfter angegriffen als gedeckt.
+L'adversaire joue {0}.	Der Gegner spielt {0}.

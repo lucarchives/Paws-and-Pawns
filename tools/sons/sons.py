@@ -34,8 +34,7 @@ MOTIF = ['B4', 'D5', 'F#5', 'A5']
 # nom : (famille, intitulé, quand, niveau, fabrication)
 SONS = {
  # le jeu
- 'leve': ('Le jeu', 'Prendre une pièce', 'Quand vous choisissez une pièce', -36, lambda: mix((0, patte(1.7, .5)), (.012, flap(.07, [(0, 900), (.07, 2100)], [(0, 0), (.03, .5), (.07, 0)])))),
- 'pattes': ('Le jeu', 'Les coups possibles', 'Quand les pattes apparaissent', -37, lambda: mix(*[(i * .055, patte(1.45 + .13 * i, 1 - .12 * i, .5, i)) for i in range(5)])),
+ 'leve': ('Le jeu', 'Prendre une pièce', 'Quand vous choisissez une pièce : à peine un doigt sur le feutre', -43, lambda: modes(.08, [(410, .013, .8), (760, .008, .35), (1240, .005, .1)], .004)),
  'pose1': ('Le jeu', 'Un coup', 'À chaque coup, en trois versions', -29, lambda: patte(1, seed=1)),
  'pose2': ('Le jeu', 'Un coup, deuxième version', '', -29, lambda: patte(.94, 1, .85, 2)),
  'pose3': ('Le jeu', 'Un coup, troisième version', '', -29, lambda: patte(1.07, 1, 1.1, 3)),
@@ -73,6 +72,7 @@ SONS = {
  'cran2': ('Les menus', "D'une ligne à l'autre, deuxième version", '', -38, lambda: patte(2.35, 1, .7, 8)),
  'valide': ('Les menus', 'Valider', '', -34, lambda: mix((0, patte(1.3, 1)), (.015, celesta('G4', .5, .7), .45), (.1, celesta('D5', .7, .7), .45))),
  'retour': ('Les menus', 'Revenir', '', -35, lambda: mix((0, patte(1.15, 1)), (.015, celesta('D5', .4, .5), .4), (.1, celesta('G4', .6, .6), .4))),
+ # La grande transition (0,86 s) : des coussinets. Il aspire les rangées, avale, puis elles se posent une à une ; au retour, l'inverse.
  'marche': ('Les menus', 'Réglage allumé', "L'œil s'ouvre", -35, lambda: mix((0, glisse(.09, hz('G4'), hz('G5'), [(0, 0), (.02, .7), (.09, 0)])), (.05, celesta('D5', .6, .7), .5))),
  'arret': ('Les menus', 'Réglage coupé', "L'œil se ferme", -35, lambda: mix((0, glisse(.1, hz('D5'), hz('D4'), [(0, 0), (.02, .7), (.1, 0)])), (.07, patte(1.3, .7)))),
  'message': ('Les menus', 'Un message', 'Invitation, partie en ligne', -27, lambda: mix((0, celesta('A4', .8, .7), .5), (.085, celesta('D5', .8, .7), .5), (.17, celesta('F#5', 1.1, .7), .5), (.4, cri('p4', 'B4'), .5))),
@@ -101,7 +101,6 @@ SONS = {
  'griffe': ("Les changements d'écran", 'Problème suivant, une griffe', "L'écran s'ouvre en deux", -31, lambda: mix((.04, scratch(.27, 6000, 1500, 41, 240), 1), (.36, flap(.6, [(0, 1900), (.6, 700)], [(0, 0), (.2, .4), (.6, 0)], .8, 9)))),
  'feroce': ("Les changements d'écran", 'Problème suivant, féroce', "L'écran vole en miettes", -27, lambda: mix((0, feule(.7), .3), *[(.03 + i * .065 + (.05 if i > 2 else 0), scratch(.15, 5600 - 350 * i, 1400, 51 + i, 250), 1) for i in range(6)], (.56, flap(.7, [(0, 2600), (.7, 700)], [(0, 0), (.06, .6), (.2, .25), (.28, .45), (.4, .2), (.7, 0)], .7, 13)), *[(.6 + .085 * i, patte(1.5 - .08 * i, .8 - .09 * i, 1.2, i)) for i in range(6)])),
  'pupille': ("Les changements d'écran", 'La pupille', 'Vers le bilan', -33, lambda: mix((.0, glisse(.38, hz('D5'), hz('A3'), [(0, 0), (.1, .35), (.38, 0)])), (.36, patte(1, .8)), (.52, glisse(.22, hz('D4'), hz('D5'), [(0, 0), (.06, .5), (.22, 0)])), (1.02, flap(.6, [(0, 260), (.6, 1500)], [(0, 0), (.4, .9), (.6, 0)], .9)), (1.2, piano('G3', 1, .8), .6))),
- 'robe': ("Les changements d'écran", 'Changer de pelage', 'Un coup de brosse', -34, lambda: mix((0, flap(.85, [(0, 1600), (.5, 3400), (.85, 2200)], [(0, 0), (.25, .5), (.4, .3), (.6, .55), (.85, 0)], .6)), *[(.08 + .13 * i, piano(n, .9, .6), .5) for i, n in enumerate(['G3', 'B3', 'D4', 'F#4'])])),
  # attente et bilan
  'compte': ('Le bilan', 'La précision monte', '', -38, lambda: mix(*[(1.7 * (1 - (1 - i / 24) ** (1 / 3)), patte(1.7 + i * .05, .5 + i / 48, .8, i)) for i in range(24)])),
  'pastille': ('Le bilan', 'Une pastille tombe', 'De plus en plus aigu', -35, lambda: mix((0, patte(1.5, .7)), (0, celesta('G4', .6, .8), .55))),
@@ -150,7 +149,7 @@ for cle, fabrique in A_PART.items(): SONS[cle] = SONS[cle][:4] + (fabrique,)
 def ecrire(path, chans):
     n = len(chans[0]); w = wave.open(path, 'wb'); w.setparams((len(chans), 2, RATE, 0, 'NONE', '')); w.writeframes(struct.pack(f'<{n * len(chans)}h', *[int(32767 * max(-1, min(1, c[i]))) for i in range(n) for c in chans])); w.close()
 def faire(name):
-    fam, _, _, level, make = SONS[name]; dry = fam in ('Les menus',) or name.startswith(('pose', 'cran', 'leve', 'pattes'))
+    fam, _, _, level, make = SONS[name]; dry = fam in ('Les menus',) or name.startswith(('pose', 'cran', 'leve'))
     ecrire(f'{sys.argv[1]}/{name}.wav', [finish(room(make(), .05 if dry else .11), level)])
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True); todo = sys.argv[2:] or [*SONS]

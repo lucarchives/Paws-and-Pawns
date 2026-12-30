@@ -1181,16 +1181,11 @@ Le seul coup qui garde tout l'avantage.	우위를 모두 지키는 유일한 수
 Le seul coup qui tient vraiment la position.	포지션을 제대로 지키는 유일한 수입니다.
 Le mat est en vue, en {0}.	메이트가 보입니다. {0}수 남았습니다.
 Gagne {0}.	얻는 기물: {0}.
-Solide, même s'il existait un peu mieux.	견고하지만 조금 더 나은 수가 있었습니다.
-Rien à redire.	흠잡을 데 없습니다.
 Un mat en {0} était possible.	{0}수 메이트가 가능했습니다.
 Permet un mat en {0}.	{0}수 메이트를 허용합니다.
 Laisse {0} en prise en {1}.	{1}의 {0} 잡힐 위험.
 On pouvait gagner {0} en {1}.	{1}에서 얻을 수 있었던 기물: {0}.
-L'avantage s'envole.	우위가 사라집니다.
 L'adversaire prend l'avantage.	상대가 우위를 잡습니다.
-La position devient un peu plus difficile.	포지션이 조금 어려워집니다.
-La position se dégrade nettement.	포지션이 뚜렷이 나빠집니다.
 Rejouer	다시 하기
 Bilan	분석
 Retourner	돌리기
@@ -1325,11 +1320,9 @@ Analyse des coups...	수 분석 중...
 {0} dans « Mes erreurs »	{0}을(를) ‘내 실수’에 추가
 Aucun moment clé après celui-ci	이후에는 중요한 순간이 없습니다
 Aucun moment clé avant celui-ci	이전에는 중요한 순간이 없습니다
-Choisissez d'abord une erreur	먼저 실수를 고르세요
 Trouvez mieux que {0}	{0}보다 나은 수를 찾으세요
 Jouez la pièce en vert	초록색 기물을 움직이세요
 Oui, c'était le meilleur coup !	네, 그것이 최선의 수였습니다!
-Ce n'est pas le meilleur coup, essayez encore	최선의 수가 아닙니다. 다시 해 보세요
 Bilan de la partie	경기 분석
 Ouverture	오프닝
 Milieu	중반
@@ -1338,7 +1331,6 @@ Revoir les coups	수 돌아보기
 Bravo !	훌륭합니다!
 Non !	아니요!
 Départ	처음
-Bien joué	잘 뒀습니다
 Position de départ	시작 포지션
 Avancez coup par coup, ou sautez d'un moment clé à l'autre avec haut et bas.	한 수씩 넘기거나, 위아래로 중요한 순간 사이를 이동하세요.
 Réessayer	다시 시도
@@ -1495,7 +1487,6 @@ Entraînement de mémoire	기억 훈련
 Problème {0} sur {1}, difficulté {2}	퍼즐 {0}/{1}, 난이도 {2}
 Problème Lichess, difficulté {0}	Lichess 퍼즐, 난이도 {0}
 Problème chess.com, non classé	chess.com 퍼즐, 점수 미반영
-Raté {0} sur {1}	틀린 문제 {0}/{1}
 Difficulté {0}	난이도 {0}
 Récupération du problème sur {0}	{0}에서 퍼즐을 가져오는 중
 A pour réessayer	A로 다시 시도
@@ -1517,7 +1508,6 @@ Jouez la variante de mémoire	변화를 기억해서 두세요
 Trouvez le meilleur coup	최선의 수를 찾으세요
 Bien vu, continuez	잘 봤어요, 계속하세요
 Coup {0} sur {1}	{1}수 중 {0}수
-Jouez la pièce en vert, ou X pour voir le coup	초록색 기물을 움직이거나 X로 수 보기
 Vous avez les Blancs	당신은 백입니다
 Vous avez les Noirs	당신은 흑입니다
 Recommencer	다시 시작
@@ -1613,10 +1603,9 @@ Vos propres erreurs deviennent des problèmes, qui reviennent quelques jours plu
 Comprise	이해함
 erreur comprise	이해한 실수
 erreurs comprises	이해한 실수
-partie analysée	{0}경기 분석됨
-parties analysées	{0}경기 분석됨
+partie analysée	분석한 대국
+parties analysées	분석한 대국
 {0} à analyser	분석할 {0}
-Revoir celle-ci	이것 복습
 Une recherche est déjà en cours	이미 찾는 중입니다
 Défier un joueur	플레이어에게 도전
 Pseudo Lichess, partie amicale 10+0.	Lichess 사용자 이름, 친선 10+0.
@@ -1720,14 +1709,14 @@ Par défaut, celle de la console	기본값은 본체 언어입니다
 Langue	언어
 Langue de la console	본체 언어
 Automatique	자동
-Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	버전 {0}, 제작 lucarchives. DanyBOMB의 Chess NX(MIT)와 Stockfish 11 기반. 자유 소프트웨어, GPLv3.
+Version {0}, par lucarchives. Avec Stockfish 11. Logiciel libre, GPLv3.	버전 {0}, 제작 lucarchives. Stockfish 11 사용. 자유 소프트웨어, GPLv3.
 Suit la langue de la console	본체 언어를 따름
 Choisie dans l'application	앱에서 선택함
 Notation des coups	기보 표기
 Exemple : {0}	예: {0}
 Coordonnées	좌표
 Lettres et chiffres dans les cases	칸 안의 글자와 숫자
-Une patte sur les cases où la pièce peut aller	기물이 갈 수 있는 칸에 발자국 표시
+Un signe sur les cases où la pièce peut aller	기물이 갈 수 있는 칸에 표시
 Cherche une nouvelle version sur GitHub	GitHub에서 새 버전을 찾습니다
 Modifier	변경
 Oui	켬
@@ -1871,7 +1860,6 @@ Voir	보기
 Merci	고마워요
 Par lucarchives	제작 lucarchives
 Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	링크와 전체 라이선스: 패키지와 GitHub의 THIRD_PARTY_NOTICES 파일
-Par DanyBOMB : règles, Lichess, skins et audio	DanyBOMB: 규칙, Lichess, 스킨, 오디오
 Par les auteurs de Stockfish : le moteur des bots, modifié	Stockfish 제작자들: 봇의 엔진(수정됨)
 Les pièces, sauf les chats, d'après des images de Wikipédia	고양이를 제외한 기물, 위키백과 이미지 기반
 Les problèmes et les noms des ouvertures	퍼즐과 오프닝 이름
@@ -1882,6 +1870,343 @@ Effets sonores	효과음
 Les pièces, les menus et la voix des chats	기물, 메뉴, 고양이 목소리
 Musique	음악
 La valse des menus	메뉴에 흐르는 왈츠
+Animations	애니메이션
+Le chat change de page, les menus glissent	고양이가 화면을 바꾸고 메뉴가 미끄러집니다
 Coupé	꺼짐
 Voix des chats	고양이 목소리
 Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz 외
+Séance du jour	오늘의 훈련
+Un peu chaque jour, et ça rentre.	매일 조금씩, 몸에 익습니다.
+Les pièces	기물
+Votre pseudo suffit, sans mot de passe.	사용자 이름만 있으면 됩니다. 비밀번호는 필요 없습니다.
+Vos succès, vos compétences, vos parties	업적, 기술, 대국 기록
+Bienvenue	환영합니다
+Jouer contre un bot	봇과 대국하기
+Du plus doux au plus féroce, à vous de choisir	가장 순한 봇부터 가장 사나운 봇까지, 골라 보세요
+Prendre une leçon	레슨 받기
+Depuis la marche des pièces, sans rien connaître	기물 움직임부터, 몰라도 괜찮습니다
+Revenir aux réglages	설정으로 돌아가기
+Aller au menu	메뉴로 가기
+Tout y est rangé, le chat vous attend	모두 거기 있습니다. 고양이가 기다립니다
+Bots battus	이긴 봇
+Battre un bot depuis le début, sans annuler de coup.	처음부터 무르기 없이 봇을 이기세요.
+Battre un grand joueur, quel que soit son niveau.	단계와 상관없이 위대한 선수를 이기세요.
+Finir une partie à deux sur la console.	본체에서 둘이 한 판을 끝내세요.
+Finir une partie en ligne sur Lichess.	Lichess에서 온라인 대국을 끝내세요.
+Résoudre un problème, quel que soit le mode.	어떤 모드든 퍼즐을 푸세요.
+Gagner des étoiles dans le parcours de problèmes.	퍼즐 코스에서 별을 모으세요.
+Battre son record de problèmes à la suite.	연속 퍼즐 기록을 깨세요.
+Réciter une ouverture, puis encore au moins un jour plus tard.	오프닝을 외워서 두고, 하루 이상 지나 다시 한번 두세요.
+Terminer une leçon.	레슨 하나를 끝내세요.
+Rejouer une partie célèbre jusqu'au bout.	명국을 끝까지 따라 두세요.
+Finir la séance plusieurs jours de suite.	여러 날 연속으로 훈련을 끝내세요.
+Erreurs comprises	이해한 실수
+Réussir assez de fois une erreur ou un problème raté pour qu'il ne revienne plus.	실수나 틀린 퍼즐이 다시 나오지 않을 때까지 충분히 맞히세요.
+Chaton	아기 고양이
+Chat	고양이
+Matou	수고양이
+Lynx	스라소니
+Guépard	치타
+Panthère	표범
+Tigre	호랑이
+Lion	사자
+La tour	룩
+Tout droit, aussi loin qu'elle veut	곧게, 원하는 만큼 멀리
+La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.	룩은 가로나 세로로, 길이 비어 있는 만큼 곧게 갑니다. 다른 기물을 절대 뛰어넘지 못합니다.
+Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.	쥐를 모두 잡으세요! 쥐는 움직이지 않고, 당신만 둡니다. 잡으려면 쥐가 있는 칸으로 가세요.
+Une tour voit toute une ligne et toute une colonne à la fois.	룩은 가로줄 하나와 세로줄 하나를 한꺼번에 봅니다.
+Encore ! L'ordre compte : une souris peut vous barrer la route.	한 번 더! 순서가 중요합니다. 쥐가 길을 막을 수도 있습니다.
+Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.	같은 줄에 있는 두 룩은 서로를 지켜 줍니다. 대국에서 떠올려 보세요.
+Le fou	비숍
+En diagonale, toujours sur sa couleur	대각선으로, 언제나 같은 색 위에서
+Le fou va en diagonale, aussi loin que la voie est libre. Il reste donc toute la partie sur la même couleur de cases.	비숍은 길이 비어 있는 만큼 대각선으로 갑니다. 그래서 대국 내내 같은 색 칸에만 있습니다.
+Attrapez toutes les souris avec le fou.	비숍으로 쥐를 모두 잡으세요.
+Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.	비숍은 색마다 하나씩, 둘입니다. 함께라면 보드 전체를 덮습니다.
+Celles-ci sont mieux cachées. Passez parfois par une case vide.	이번에는 더 잘 숨었습니다. 때로는 빈칸을 거쳐 가세요.
+Un fou aime les longues diagonales, sans pions sur son chemin.	비숍은 길을 막는 폰이 없는 긴 대각선을 좋아합니다.
+La dame	퀸
+La tour et le fou à la fois	룩과 비숍을 합친 기물
+La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.	퀸은 룩처럼 곧게, 비숍처럼 대각선으로 갑니다. 가장 강한 기물입니다.
+Attrapez toutes les souris, une par coup si vous pouvez.	쥐를 모두, 되도록 한 수에 하나씩 잡으세요.
+La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.	퀸은 어디든 갑니다... 그리고 모두가 퀸을 노립니다. 너무 일찍 내보내지 마세요.
+Cinq souris, cinq coups. Cherchez le bon ordre.	쥐 다섯 마리, 다섯 수. 알맞은 순서를 찾으세요.
+Regarder deux coups plus loin : c'est déjà jouer aux échecs.	두 수 앞을 보는 것, 그것이 이미 체스입니다.
+Le roi	킹
+Une case à la fois, jamais en danger	한 번에 한 칸, 위험은 피해서
+Le roi va dans tous les sens, mais d'une seule case. C'est la pièce à protéger : s'il est pris au piège, la partie est perdue.	킹은 모든 방향으로 가지만 한 칸씩만 갑니다. 지켜야 할 기물입니다. 갇히면 대국에서 집니다.
+Attrapez les souris, pas à pas.	한 걸음씩 쥐를 잡으세요.
+Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.	느리지만 쓸모 있습니다. 대국 끝 무렵에는 킹도 훌륭한 공격 기물이 됩니다.
+Le roi n'a pas le droit d'aller sur une case attaquée. Mais il peut prendre une pièce que personne ne protège. Prenez la dame !	킹은 공격받는 칸으로 갈 수 없습니다. 하지만 아무도 지키지 않는 기물은 잡을 수 있습니다. 퀸을 잡으세요!
+Si une tour noire gardait la case e2, ce serait interdit : et même échec et mat.	검은 룩이 e2 칸을 지키고 있었다면 잡을 수 없었습니다. 오히려 체크메이트였을 것입니다.
+Le cavalier	나이트
+En L, et par-dessus les autres	L자로, 다른 기물을 넘어서
+Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.	나이트는 L자로 움직입니다. 곧게 두 칸, 그리고 옆으로 한 칸. 다른 기물을 뛰어넘는 유일한 기물입니다.
+Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.	뛰어서 쥐를 잡으세요. 뛸 때마다 나이트가 서는 칸의 색이 바뀝니다.
+Au centre, un cavalier a huit cases ; dans un coin, seulement deux.	가운데의 나이트는 여덟 칸으로 갈 수 있지만, 구석에서는 두 칸뿐입니다.
+Plus difficile : préparez vos sauts à l'avance.	더 어렵습니다. 뛰는 순서를 미리 준비하세요.
+Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !	나이트가 바로 옆 칸으로 가려면 두세 수가 걸리기도 합니다. 미리 내다보세요!
+Le pion	폰
+Tout droit, mais il prend de côté	곧게 가지만 옆으로 잡습니다
+Le pion avance tout droit d'une case, ou de deux au tout premier coup. Il ne recule jamais. Et il prend en diagonale, une case devant lui.	폰은 곧게 한 칸, 맨 처음에는 두 칸도 갑니다. 절대 뒤로 가지 않습니다. 잡을 때는 앞쪽 대각선으로 한 칸입니다.
+Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.	쥐를 대각선으로 잡으세요. 바로 앞의 쥐는 폰을 막습니다. 폰은 그 쥐를 잡을 수 없습니다.
+Voilà pourquoi deux pions face à face se bloquent.	그래서 마주 선 두 폰은 서로를 막습니다.
+Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.	맨 끝까지 가면 폰은 원하는 기물로 변합니다. 대개 퀸입니다. 나아가고, 잡고, 변신시키세요.
+Un petit pion peut finir reine : ne les donnez pas pour rien.	작은 폰도 퀸이 될 수 있습니다. 함부로 내주지 마세요.
+finale	엔드게임 {0}개
+Deux tours	룩 두 개
+Une tour barre une rangée, l'autre donne échec sur la suivante : l'escalier. Si le roi s'approche, éloignez la tour de l'autre côté.	한 룩은 줄을 막고, 다른 룩은 다음 줄에서 체크합니다. 계단처럼요. 킹이 다가오면 룩을 반대쪽으로 옮기세요.
+Roi et dame	킹과 퀸
+Réduisez la cage du roi avec la dame, sans donner d'échecs inutiles. Puis approchez votre roi. Attention au pat !	쓸데없는 체크 없이 퀸으로 킹의 우리를 좁히세요. 그런 다음 킹을 다가가게 하세요. 스테일메이트 조심!
+Roi et tour	킹과 룩
+La tour coupe l'échiquier. Quand les deux rois se font face, un échec de la tour repousse l'autre d'une rangée.	룩이 보드를 가릅니다. 두 킹이 마주 보면, 룩의 체크가 상대 킹을 한 줄 밀어냅니다.
+Roi et pion	킹과 폰
+Le roi passe devant, le pion suit. Prenez l'opposition : face à l'autre roi, une case entre les deux, à lui de jouer.	킹이 앞서고 폰이 따릅니다. 한 칸을 사이에 두고 상대 킹과 마주 보며 상대 차례로 만드세요. 이것이 오포지션입니다.
+Arrêter un pion	폰 막기
+Restez devant le pion. Quand le roi adverse avance, placez-vous en face de lui.	폰 앞에 머무르세요. 상대 킹이 나아오면 그 정면에 서세요.
+Donnez des échecs qui forcent le roi à se mettre devant son pion. À ce moment-là, votre roi gagne un pas.	킹이 자기 폰 앞에 서도록 체크를 이어 가세요. 그 순간 당신의 킹이 한 걸음 법니다.
+Gagner avec une tour	룩으로 이기기
+La position de Lucena : montez la tour sur la quatrième rangée, sortez le roi, puis bloquez les échecs avec la tour.	루세나 포지션. 룩을 네 번째 줄로 올리고, 킹을 빼낸 뒤, 룩으로 체크를 막으세요.
+Tenir avec une tour	룩으로 버티기
+La défense de Philidor : la tour garde la sixième rangée. Dès que le pion y arrive, filez tout en bas donner des échecs.	필리도어 수비. 룩이 여섯 번째 줄을 지킵니다. 폰이 그 줄에 오면 곧장 맨 끝으로 가서 체크하세요.
+Autre position	다른 포지션
+Réponse : {0}	답: {0}
+Voyons pourquoi...	왜 그런지 봅시다...
+C'est pat : la partie serait nulle.	스테일메이트라서 무승부가 됩니다.
+Ce coup est bon, mais il y a encore mieux.	좋은 수지만 더 좋은 수가 있습니다.
+Ce coup ne perd rien, mais laisse passer l'occasion.	잃는 것은 없지만 기회를 놓칩니다.
+Séance terminée, à demain !	훈련 끝, 내일 만나요!
+Déjà fait aujourd'hui	오늘은 이미 했습니다
+{0} MIN	{0}분
+Séance terminée	훈련 끝
+{0} petites étapes	작은 단계 {0}개
+{0} jours de suite	{0}일 연속
+Revenez demain pour continuer.	내일 다시 와서 이어 가세요.
+LMMJVSD	월화수목금토일
+À demain !	내일 만나요!
+Vos erreurs	당신의 실수
+{0} de vos parties, à rejouer	당신의 대국에서 {0}, 다시 두기
+position	포지션 {0}개
+positions	포지션 {0}개
+Une ouverture à réciter de mémoire	외워서 두는 오프닝
+Une ouverture à découvrir, puis à réciter	새로 배우고 외워서 두는 오프닝
+{0} problèmes	퍼즐 {0}개
+Dont {0} que vous aviez ratés	그중 {0}개는 전에 틀린 퍼즐
+Vos points faibles d'abord	약한 부분부터
+Leçon : {0}	레슨: {0}
+Une finale à conclure contre Stockfish	Stockfish를 상대로 이겨야 할 엔드게임
+Vraiment ?	정말요?
+Attention à {0}	{0} 조심
+Annuler ce coup	이 수 무르기
+Jouer quand même	그래도 두기
+Le chat vérifie votre coup...	고양이가 당신의 수를 확인합니다...
+Nouveau bot battu	새 봇에게 승리
+Aucune	없음
+Mon profil	내 프로필
+Compétences	기술
+À travailler : {0}	연습할 것: {0}
+{0} sur {1} débloquées	{1}개 중 {0}개 달성
+Succès	업적
+{0}, terminé	{0}, 완료
+Celle-ci se gagne en jouant des parties	이 기술은 대국을 두며 얻습니다
+À travailler	연습할 것
+{0} en partie.	대국에서 {0}.
+{0} contre Stockfish, {1} en problèmes.	Stockfish 상대로 {0}, 퍼즐에서 {1}.
+{0} en partie, {1} en problèmes.	대국에서 {0}, 퍼즐에서 {1}.
+S'entraîner	연습하기
+À gagner	아직 못 얻음
+Points faibles	약한 부분
+Résolvez des problèmes : le chat repère ce que vous ratez le plus.	퍼즐을 푸세요. 고양이가 가장 자주 틀리는 것을 찾아냅니다.
+C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	가장 자주 틀리는 주제입니다. ‘내 수준에 맞게’에서 더 자주 나옵니다.
+Votre thème le moins sûr, et déjà bien maîtrisé.	가장 자신 없는 주제지만, 이미 잘하고 있습니다.
+à essayer	도전해 보기
+encore {0}	{0} 남음
+Succès débloqué : {0} !	업적 달성: {0}!
+{0} : vous passez {1} !	{0}: 이제 {1}입니다!
+Succès débloqué	업적 달성
+Nouveau grade : {0}	새 등급: {0}
+Prévenir avant une gaffe	큰 실수 전에 알려 주기
+Si votre coup perd beaucoup, le chat vous laisse l'annuler	크게 잃는 수라면 고양이가 무르게 해 줍니다
+Aucune leçon de cette difficulté ici.	이 난이도의 레슨은 없습니다.
+Une souris s'échappe	쥐가 도망갑니다
+Attrapez les souris	쥐를 잡으세요
+Ce pion ne peut plus la prendre. Y pour recommencer.	이 폰은 이제 잡을 수 없습니다. Y로 다시 시작.
+Il suffit de {0}.	{0}면 됩니다.
+{0}, {1} suffisent	{0}, {1}수면 충분합니다
+{0}, parfait !	{0}, 완벽해요!
+finales	엔드게임 {0}개
+Jouez-les jusqu'au bout : Stockfish se défend de son mieux.	끝까지 두세요. Stockfish가 최선을 다해 막습니다.
+Aucune finale de cette difficulté. Appuyez sur − pour en afficher d'autres.	이 난이도의 엔드게임이 없습니다. −를 눌러 다른 것을 보세요.
+À jouer	도전하기
+Réussie	성공
+en {0}	{0} 만에
+avec de l'aide	도움받음
+Aïe !	아야!
+La nulle est tenue !	무승부를 지켰습니다!
+Réussi en {0} !	{0} 만에 성공!
+La nulle s'est échappée	무승부를 놓쳤습니다
+La victoire s'est échappée	승리를 놓쳤습니다
+La victoire s'échappe	승리가 달아납니다
+À vous, coup {0}	당신 차례, {0}번째 수
+X pour annuler votre dernier coup	X로 마지막 수 무르기
+Avec de l'aide. Et sans, la prochaine fois ?	도움을 받았네요. 다음에는 혼자서 어때요?
+Prenez votre temps, il n'y a pas de pendule.	천천히 하세요. 시계는 없습니다.
+Une autre position	다른 포지션
+niveau terminé	레벨 {0}개 완료
+niveaux terminés	레벨 {0}개 완료
+Problème {0} sur {1}	퍼즐 {0} / {1}
+À revoir, {0} sur {1}	복습 {0} / {1}
+Niveau {0}. Il reviendra demain.	레벨 {0}. 내일 다시 나옵니다.
+Ce problème reviendra demain	이 퍼즐은 내일 다시 나옵니다
+Jouer la suite	이어서 두기
+Problème	퍼즐
+Oublier ce problème ?	이 퍼즐을 잊을까요?
+Il ne reviendra plus dans vos révisions.	복습에 다시 나오지 않습니다.
+Aucun problème raté pour l'instant	아직 틀린 퍼즐이 없습니다
+Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.	틀린 퍼즐은 다음 날 다시 나오고, 이해할 때까지 점점 더 뜸하게 나옵니다.
+raté {1} fois, dernière le {0}	{1}번 틀림, 마지막은 {0}
+raté le {0}	{0}에 틀림
+problème compris	이해한 퍼즐
+problèmes compris	이해한 퍼즐
+problème qui reviendra	다시 나올 퍼즐
+problèmes qui reviendront	다시 나올 퍼즐
+18 chats, de 250 à 3000	고양이 18마리, 250~3000
+Sur cet écran	이 화면에서
+Avec Lichess	Lichess로
+Terminée, à demain !	끝, 내일 만나요!
+Coup par coup	한 수씩
+À deviner	맞혀 보기
+Vos parties	내 대국
+Avec leur bilan. Votre pseudo suffit, sans mot de passe.	분석과 함께. 사용자 이름만 있으면 되고 비밀번호는 필요 없습니다.
+Problème du jour	오늘의 퍼즐
+Un problème	퍼즐 하나
+terminée	끝
+Séance	훈련
+Votre couleur	당신의 색
+Pendule	시계
+Jouer contre {0}	{0}와(과) 두기
+Version {0}, par lucarchives. Logiciel libre, GPLv3.	버전 {0}, 제작 lucarchives. 자유 소프트웨어, GPLv3.
+Exercices	연습 문제
+Mettre le roi adverse échec et mat.	상대 킹을 체크메이트하세요.
+Attaquer deux pièces d'un seul coup.	한 수로 기물 두 개를 공격하세요.
+Bloquer une pièce devant une autre qui vaut plus.	더 값진 기물 앞에 있는 기물을 묶으세요.
+Faire fuir une grosse pièce pour prendre celle de derrière.	큰 기물을 쫓아내고 뒤에 있는 기물을 잡으세요.
+Découverte	디스커버드 어택
+Écarter une pièce pour en laisser attaquer une autre.	기물을 비켜 다른 기물이 공격하게 하세요.
+Pièce gagnée	기물 이득
+Prendre une pièce mal défendue.	허술하게 지킨 기물을 잡으세요.
+Donner une pièce pour obtenir mieux. Le bilan repère les coups brillants.	더 좋은 것을 얻으려고 기물을 내주세요. 분석이 빛나는 수를 찾아냅니다.
+Roque	캐슬링
+Mettre son roi à l'abri.	자신의 킹을 안전하게 하세요.
+Mener un pion jusqu'au bout.	폰을 맨 끝까지 데려가세요.
+En passant	앙파상
+Prendre un pion en passant.	앙파상으로 폰을 잡으세요.
+Conclure quand il reste peu de pièces.	기물이 얼마 남지 않았을 때 마무리하세요.
+Précision	정확도
+Finir une partie à 80 % de précision ou plus, d'après le bilan.	분석에서 정확도 80% 이상으로 대국을 끝내세요.
+Chat et souris	고양이와 쥐
+Souris	쥐
+Touchez « Réessayer »	‘다시 시도’를 터치하세요
+Touchez « Suivant »	‘다음’을 터치하세요
+Recommencez, ou explorez la suite	다시 시작하거나 이어지는 수를 살펴보세요
+Touchez « Suivant » pour votre résultat	‘다음’을 터치하면 결과가 나옵니다
+Niveau {0}	레벨 {0}
+Déroulez les coups avec « Avancer »	‘앞으로’로 수를 넘겨 보세요
+Réessayez, ou demandez un indice	다시 해 보거나 힌트를 보세요
+La partie est finie	대국이 끝났습니다
+À vous de deviner les coups	이제 수를 맞혀 보세요
+Avancez coup par coup	한 수씩 나아가세요
+Annulez votre dernier coup	마지막 수를 무르세요
+Ce pion ne peut plus la prendre.	이 폰은 이제 잡을 수 없습니다.
+Recherche en cours	상대를 찾는 중
+Nulle proposée par l'adversaire	상대가 무승부를 제안합니다
+L'adversaire propose la nulle	상대가 무승부를 제안합니다
+Pré-coup : {0}	예약 수: {0}
+Pré-coups : {0}	예약 수: {0}
+Finir une partie à deux.	둘이서 한 판을 끝내세요.
+Langue de l'appareil	기기 언어
+Celle de l'appareil	기기와 같게
+Par défaut, celle de l'appareil	기본값은 기기 언어
+Enregistrement impossible	저장할 수 없습니다
+Le jeton sera révoqué et effacé de l'appareil.	토큰이 취소되고 기기에서 삭제됩니다.
+Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter	이 기기에 남습니다. 빌려주기 전에 로그아웃하세요
+Toucher, faire glisser, revenir	터치, 밀기, 뒤로 가기
+Rester ici	여기 남기
+Page précédente	이전 페이지
+Menu principal	메인 메뉴
+Revenir à la page précédente, ou aller au menu principal ?	이전 페이지로 돌아갈까요, 메인 메뉴로 갈까요?
+La partie	경기
+Quitter le bilan ?	분석을 나갈까요?
+Et si...	만약에...
+Jouez un autre coup	다른 수를 두어 보세요
+Stockfish regarde votre coup...	Stockfish가 수를 살펴보는 중...
+Stockfish répondra comme l'adversaire : vous verrez ce que la partie serait devenue.	Stockfish가 상대 대신 응수합니다. 경기가 어떻게 되었을지 볼 수 있습니다.
+Dans la partie, {0}	경기에서는 {0}
+Ici, {0}	여기서는 {0}
+Touchez l'échiquier pour avancer, ou déplacez une pièce pour essayer un autre coup.	보드를 터치하면 넘어가고, 기물을 움직이면 다른 수를 시험할 수 있습니다.
+Autre coup	다른 수
+Quitter l'exercice ?	연습을 나갈까요?
+Quitter la leçon ?	레슨을 나갈까요?
+Met le roi à l'abri et fait entrer la tour en jeu.	킹을 안전하게 하고 룩을 활용합니다.
+Le pion arrive au bout et devient une pièce forte.	폰이 끝까지 가서 강한 기물이 됩니다.
+Reprend la pièce qui vient d'être prise.	방금 잃은 기물을 되찾습니다.
+Échange {0} contre {1}.	기물 교환: {0} ↔ {1}.
+Avec plus de pièces, chaque échange rapproche de la victoire.	기물이 더 많으면 교환할수록 승리에 가까워집니다.
+Fourchette : le roi et une autre pièce sont attaqués à la fois.	포크: 킹과 다른 기물을 동시에 공격합니다.
+Fourchette : deux pièces sont attaquées à la fois.	포크: 두 기물을 동시에 공격합니다.
+Échec à la découverte : c'est la pièce de derrière qui attaque le roi.	디스커버드 체크: 뒤에 있던 기물이 킹을 공격합니다.
+S'écarte et laisse une autre pièce attaquer {0} en {1}.	길을 비켜 다른 기물이 {1}의 {0} 공격.
+Cloue {0} en {1} : une pièce plus forte est juste derrière.	{1}의 {0} 핀: 바로 뒤에 더 강한 기물이 있습니다.
+Enfilade : la pièce en {0} doit fuir et laisse prendre celle de derrière.	스큐어: {0}의 기물이 피하면 뒤의 기물을 잃습니다.
+Sort de l'échec.	체크에서 벗어납니다.
+Menace de faire mat au prochain coup.	다음 수에 메이트를 노립니다.
+Met le roi en échec.	킹에게 체크합니다.
+Écarte une menace de mat.	메이트 위협을 막습니다.
+Met à l'abri {0}, en danger en {1}.	{1}에서 위험하던 {0} 구출.
+Protège {0} en {1}.	{1}의 {0} 보호.
+Attaque {0} en {1}.	{1}의 {0} 공격.
+Développe {0} : une pièce de plus entre en jeu.	{0} 전개: 활약할 기물이 하나 늘어납니다.
+Avance un pion passé : aucun pion adverse ne peut plus l'arrêter.	통과한 폰을 전진합니다. 상대 폰은 더 이상 막을 수 없습니다.
+Prend sa place au centre.	중앙을 차지합니다.
+Libère {0}.	{0}의 길을 엽니다.
+Installe la tour sur l'avant-dernière rangée, où elle gêne le plus.	룩을 가장 위협적인 일곱째 랭크에 놓습니다.
+Place la tour sur une colonne ouverte, sans aucun pion.	룩을 폰이 없는 열린 파일에 놓습니다.
+Rapproche le roi du centre, où il est utile en finale.	엔드게임에서 유용하도록 킹을 중앙으로 옮깁니다.
+Place {0} sur une case plus active.	{0} 배치: 더 활동적인 칸입니다.
+deux pions	폰 두 개
+une tour contre une pièce plus faible	약한 기물과 바꾼 룩
+Permet la fourchette {0}, qui attaque deux pièces à la fois.	두 기물을 동시에 공격하는 포크를 허용합니다: {0}.
+Permet {0}, qui découvre une attaque en {1}.	{0} 허용: {1}에 대한 공격이 열립니다.
+Permet l'enfilade {0} : la pièce en {1} doit fuir et laisse prendre celle de derrière.	스큐어 허용: {0}. {1}의 기물이 피하면 뒤의 기물을 잃습니다.
+Permet le clouage {0} : la pièce en {1} en protège une plus forte et ne peut plus bouger.	핀 허용: {0}. {1}의 기물은 더 강한 기물을 가리고 있어 움직일 수 없습니다.
+Après {0}, l'adversaire gagne {1}.	{0} 이후 상대가 얻는 기물: {1}.
+L'adversaire répond {0} : {1}	상대의 응수 {0}: {1}
+Avec {0}, on gagnait {1}.	{0}로 얻을 수 있던 기물: {1}.
+Les chances de gain passent de {0} à {1}.	승리 확률이 {0}에서 {1}로 떨어집니다.
+Garde l'avantage.	우위를 지킵니다.
+Garde une position équilibrée.	균형을 유지합니다.
+Résiste au mieux dans une position difficile.	어려운 국면에서 최선의 저항입니다.
+Il commençait par {0}.	첫 수는 {0}.
+L'adversaire commence par {0}.	상대의 첫 수는 {0}.
+Cette page y reste, tout en bas	이 페이지는 설정 맨 아래에 남아 있습니다
+Par où commencer ?	무엇부터 시작할까요?
+La langue, les sons et la robe du chat se changent dans les réglages.	언어, 소리, 고양이 털색은 설정에서 바꿀 수 있습니다.
+Par où commencer	시작하기
+La page de bienvenue	환영 페이지
+Récupère {0}.	되찾는 기물: {0}.
+Développe {0}, qui surveille le centre.	{0} 전개: 중앙을 살핍니다.
+Ouvre la voie au roque.	캐슬링할 길을 엽니다.
+Installe {0} dans le camp adverse, sur une case bien tenue.	{0} 배치: 잘 보호된 상대 진영의 칸입니다.
+Renforce le centre.	중앙을 강화합니다.
+Empêche une pièce adverse de venir en {0}.	상대 기물이 {0}에 오는 것을 막습니다.
+Gagne de l'espace.	공간을 넓힙니다.
+Place la tour sur une colonne libre de ses propres pions.	룩을 자기 폰이 없는 파일에 놓습니다.
+Vise les cases autour du roi adverse.	상대 킹 주변 칸을 노립니다.
+Relie les deux tours.	두 룩을 연결합니다.
+Reste un peu en retrait, sans rien perdre.	조금 불리하지만 잃는 것은 없습니다.
+L'adversaire peut offrir {0} avec {1}, et la position le justifie.	상대는 {1}로 기물을 내줄 수 있고({0}), 포지션이 이를 뒷받침합니다.
+Cette pièce était déjà menacée : il fallait s'en occuper.	이 기물은 이미 위협받고 있어 대처가 필요했습니다.
+Rien ne défend cette pièce.	이 기물을 지키는 기물이 없습니다.
+L'adversaire gardait cette case.	상대가 지키고 있던 칸입니다.
+Cette pièce est défendue, mais une moins forte peut la prendre.	이 기물은 보호받지만 더 약한 기물이 잡을 수 있습니다.
+Cette pièce est plus attaquée que défendue.	이 기물은 수비보다 공격이 더 많습니다.
+L'adversaire joue {0}.	상대의 수: {0}.

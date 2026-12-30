@@ -1181,16 +1181,11 @@ Le seul coup qui garde tout l'avantage.	優位をすべて保つ唯一の手で�
 Le seul coup qui tient vraiment la position.	局面を本当に支える唯一の手です。
 Le mat est en vue, en {0}.	メイトが見えています。あと{0}手。
 Gagne {0}.	{0}を得します。
-Solide, même s'il existait un peu mieux.	堅実ですが、もう少し良い手がありました。
-Rien à redire.	申し分ありません。
 Un mat en {0} était possible.	{0}手メイトがありました。
 Permet un mat en {0}.	{0}手メイトを許します。
 Laisse {0} en prise en {1}.	{1}の{0}がただで取られます。
 On pouvait gagner {0} en {1}.	{1}で{0}を得するチャンスでした。
-L'avantage s'envole.	優位が消えました。
 L'adversaire prend l'avantage.	相手が優位に立ちます。
-La position devient un peu plus difficile.	局面が少し難しくなります。
-La position se dégrade nettement.	局面がはっきり悪くなります。
 Rejouer	もう一局
 Bilan	レビュー
 Retourner	盤を回す
@@ -1325,11 +1320,9 @@ Analyse des coups...	指し手を解析中...
 {0} dans « Mes erreurs »	{0}を「自分のミス」に追加
 Aucun moment clé après celui-ci	これより後に重要な場面はありません
 Aucun moment clé avant celui-ci	これより前に重要な場面はありません
-Choisissez d'abord une erreur	先にミスを選んでください
 Trouvez mieux que {0}	{0}より良い手を探しましょう
 Jouez la pièce en vert	緑の駒を動かしてください
 Oui, c'était le meilleur coup !	そう、それが最善手でした！
-Ce n'est pas le meilleur coup, essayez encore	最善手ではありません。もう一度
 Bilan de la partie	対局レビュー
 Ouverture	序盤
 Milieu	中盤
@@ -1338,7 +1331,6 @@ Revoir les coups	指し手を見る
 Bravo !	お見事！
 Non !	ちがう！
 Départ	最初
-Bien joué	お見事
 Position de départ	開始局面
 Avancez coup par coup, ou sautez d'un moment clé à l'autre avec haut et bas.	一手ずつ進めるか、上下で重要な場面へ移動できます。
 Réessayer	やり直す
@@ -1495,7 +1487,6 @@ Entraînement de mémoire	暗記トレーニング
 Problème {0} sur {1}, difficulté {2}	問題 {0}／{1}、難易度 {2}
 Problème Lichess, difficulté {0}	Lichessの問題、難易度 {0}
 Problème chess.com, non classé	chess.comの問題、レート対象外
-Raté {0} sur {1}	不正解 {0}/{1}
 Difficulté {0}	難易度 {0}
 Récupération du problème sur {0}	{0}から問題を取得中
 A pour réessayer	Aでもう一度
@@ -1517,7 +1508,6 @@ Jouez la variante de mémoire	変化を記憶で指しましょう
 Trouvez le meilleur coup	最善手を見つけましょう
 Bien vu, continuez	その調子です
 Coup {0} sur {1}	{1}手中{0}手目
-Jouez la pièce en vert, ou X pour voir le coup	緑の駒を動かすか、Xで手を見る
 Vous avez les Blancs	あなたは白です
 Vous avez les Noirs	あなたは黒です
 Recommencer	最初から
@@ -1613,10 +1603,9 @@ Vos propres erreurs deviennent des problèmes, qui reviennent quelques jours plu
 Comprise	克服済み
 erreur comprise	理解したミス
 erreurs comprises	理解したミス
-partie analysée	{0}局を分析済み
-parties analysées	{0}局を分析済み
+partie analysée	分析済みの対局
+parties analysées	分析済みの対局
 {0} à analyser	分析待ち {0}
-Revoir celle-ci	これを復習
 Une recherche est déjà en cours	すでに検索中です
 Défier un joueur	プレイヤーに挑戦
 Pseudo Lichess, partie amicale 10+0.	Lichessユーザー名、フレンド戦 10+0。
@@ -1720,14 +1709,14 @@ Par défaut, celle de la console	初期設定は本体の言語です
 Langue	言語
 Langue de la console	本体の言語
 Automatique	自動
-Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	バージョン {0}、制作 lucarchives。DanyBOMBのChess NX（MIT）とStockfish 11がベース。自由ソフトウェア、GPLv3。
+Version {0}, par lucarchives. Avec Stockfish 11. Logiciel libre, GPLv3.	バージョン {0}、制作 lucarchives。Stockfish 11を使用。自由ソフトウェア、GPLv3。
 Suit la langue de la console	本体の言語に合わせます
 Choisie dans l'application	アプリで選択
 Notation des coups	棋譜表記
 Exemple : {0}	例：{0}
 Coordonnées	座標
 Lettres et chiffres dans les cases	マス内の文字と数字
-Une patte sur les cases où la pièce peut aller	駒が動けるマスに肉球を表示
+Un signe sur les cases où la pièce peut aller	駒が動けるマスに印を表示
 Cherche une nouvelle version sur GitHub	GitHubで新しいバージョンを探します
 Modifier	変更
 Oui	オン
@@ -1817,7 +1806,7 @@ Lavande	ラベンダー
 Sable	サンド
 Encre	インク
 Chats	ネコ
-Or et acier	ゴールドとスチール
+Or et acier	金と鋼
 Cristal	クリスタル
 Néon	ネオン
 Bonbon	キャンディ
@@ -1871,7 +1860,6 @@ Voir	見る
 Merci	ありがとう
 Par lucarchives	制作 lucarchives
 Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	リンクとライセンス全文：パッケージ内とGitHubのTHIRD_PARTY_NOTICES
-Par DanyBOMB : règles, Lichess, skins et audio	DanyBOMB：ルール、Lichess、スキン、音声
 Par les auteurs de Stockfish : le moteur des bots, modifié	Stockfishの作者たち：ボットのエンジン（改変あり）
 Les pièces, sauf les chats, d'après des images de Wikipédia	猫以外の駒、Wikipediaの画像に基づく
 Les problèmes et les noms des ouvertures	問題とオープニングの名称
@@ -1882,6 +1870,343 @@ Effets sonores	効果音
 Les pièces, les menus et la voix des chats	駒、メニュー、猫の声
 Musique	音楽
 La valse des menus	メニューのワルツ
+Animations	アニメーション
+Le chat change de page, les menus glissent	猫がページをめくり、メニューがすべります
 Coupé	オフ
 Voix des chats	猫の声
 Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz ほか
+Séance du jour	今日のメニュー
+Un peu chaque jour, et ça rentre.	毎日少しずつ、身につきます。
+Les pièces	駒の動き
+Votre pseudo suffit, sans mot de passe.	ユーザー名だけでOK。パスワードは不要です。
+Vos succès, vos compétences, vos parties	実績、スキル、対局の記録
+Bienvenue	ようこそ
+Jouer contre un bot	ボットと対局する
+Du plus doux au plus féroce, à vous de choisir	やさしい相手から手ごわい相手まで、お好きに
+Prendre une leçon	レッスンを受ける
+Depuis la marche des pièces, sans rien connaître	駒の動かし方から、知識ゼロでも大丈夫
+Revenir aux réglages	設定にもどる
+Aller au menu	メニューへ
+Tout y est rangé, le chat vous attend	すべてそろっています。ネコが待っています
+Bots battus	倒したボット
+Battre un bot depuis le début, sans annuler de coup.	最初から待ったなしでボットに勝つ。
+Battre un grand joueur, quel que soit son niveau.	名プレイヤーに勝つ（強さは問いません）。
+Finir une partie à deux sur la console.	本体で2人対局を1局終える。
+Finir une partie en ligne sur Lichess.	Lichessでオンライン対局を1局終える。
+Résoudre un problème, quel que soit le mode.	問題を解く（モードは問いません）。
+Gagner des étoiles dans le parcours de problèmes.	問題コースで星を集める。
+Battre son record de problèmes à la suite.	連続正解の自己記録を更新する。
+Réciter une ouverture, puis encore au moins un jour plus tard.	オープニングを暗唱し、1日以上あけてもう一度暗唱する。
+Terminer une leçon.	レッスンを1つ終える。
+Rejouer une partie célèbre jusqu'au bout.	名局を最後まで並べる。
+Finir la séance plusieurs jours de suite.	今日のメニューを何日も続けて終える。
+Erreurs comprises	克服したミス
+Réussir assez de fois une erreur ou un problème raté pour qu'il ne revienne plus.	ミスや間違えた問題を、もう出なくなるまで正解する。
+Chaton	子ネコ
+Chat	ネコ
+Matou	オスネコ
+Lynx	オオヤマネコ
+Guépard	チーター
+Panthère	ヒョウ
+Tigre	トラ
+Lion	ライオン
+La tour	ルーク
+Tout droit, aussi loin qu'elle veut	まっすぐ、どこまでも
+La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.	ルークは縦か横にまっすぐ、道があいているかぎり進めます。ほかの駒は決して飛び越えません。
+Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.	ネズミを全部つかまえましょう！ネズミは動かず、動くのはあなただけ。取るには、そのマスへ行きます。
+Une tour voit toute une ligne et toute une colonne à la fois.	ルークは縦1列と横1列を同時に見張ります。
+Encore ! L'ordre compte : une souris peut vous barrer la route.	もう一度！順番が大事です。ネズミが道をふさぐこともあります。
+Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.	同じ列の2つのルークは互いに守り合います。対局でも思い出してください。
+Le fou	ビショップ
+En diagonale, toujours sur sa couleur	斜めに、いつも同じ色の上を
+Le fou va en diagonale, aussi loin que la voie est libre. Il reste donc toute la partie sur la même couleur de cases.	ビショップは斜めに、道があいているかぎり進めます。だから対局中ずっと同じ色のマスにいます。
+Attrapez toutes les souris avec le fou.	ビショップでネズミを全部つかまえましょう。
+Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.	ビショップは各色に1つずつ、2つあります。力を合わせれば盤全体に届きます。
+Celles-ci sont mieux cachées. Passez parfois par une case vide.	今度はうまく隠れています。ときには空いたマスを経由しましょう。
+Un fou aime les longues diagonales, sans pions sur son chemin.	ビショップは、ポーンのいない長い斜めの道が大好きです。
+La dame	クイーン
+La tour et le fou à la fois	ルークとビショップを合わせた駒
+La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.	クイーンはルークのようにまっすぐ、ビショップのように斜めに進みます。いちばん強い駒です。
+Attrapez toutes les souris, une par coup si vous pouvez.	ネズミを全部、できれば1手に1匹ずつつかまえましょう。
+La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.	クイーンはどこへでも行けます。でも、みんなに狙われます。早く出しすぎないように。
+Cinq souris, cinq coups. Cherchez le bon ordre.	5匹のネズミを5手で。正しい順番を探しましょう。
+Regarder deux coups plus loin : c'est déjà jouer aux échecs.	2手先を見る。それがもうチェスです。
+Le roi	キング
+Une case à la fois, jamais en danger	1マスずつ、危険は避けて
+Le roi va dans tous les sens, mais d'une seule case. C'est la pièce à protéger : s'il est pris au piège, la partie est perdue.	キングはどの方向にも進めますが、1マスだけです。守るべき駒で、追い詰められたら負けです。
+Attrapez les souris, pas à pas.	ネズミを一歩ずつつかまえましょう。
+Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.	遅いけれど役に立ちます。終盤では、キングも立派な攻め駒になります。
+Le roi n'a pas le droit d'aller sur une case attaquée. Mais il peut prendre une pièce que personne ne protège. Prenez la dame !	キングは攻撃されているマスには行けません。でも、守られていない駒なら取れます。クイーンを取りましょう！
+Si une tour noire gardait la case e2, ce serait interdit : et même échec et mat.	もし黒のルークがe2を守っていたら、取ることはできず、チェックメイトになっていました。
+Le cavalier	ナイト
+En L, et par-dessus les autres	L字に、ほかの駒を飛び越えて
+Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.	ナイトはL字に動きます。まっすぐ2マス、それから横に1マス。ほかの駒を飛び越えられる唯一の駒です。
+Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.	ジャンプしてネズミをつかまえましょう。跳ぶたびにマスの色が変わります。
+Au centre, un cavalier a huit cases ; dans un coin, seulement deux.	中央のナイトは8マスに行けますが、隅では2マスだけです。
+Plus difficile : préparez vos sauts à l'avance.	もっと難しい問題です。ジャンプを先に考えておきましょう。
+Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !	すぐ隣へ行くのに2手か3手かかることもあります。先を読みましょう！
+Le pion	ポーン
+Tout droit, mais il prend de côté	まっすぐ進み、斜めに取る
+Le pion avance tout droit d'une case, ou de deux au tout premier coup. Il ne recule jamais. Et il prend en diagonale, une case devant lui.	ポーンはまっすぐ1マス、最初の1手だけは2マスも進めます。後ろには下がれません。取るときは斜め前の1マスです。
+Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.	ネズミを斜めに取りましょう。真正面のネズミはポーンの道をふさぎ、取ることができません。
+Voilà pourquoi deux pions face à face se bloquent.	だから、向かい合った2つのポーンは動けなくなるのです。
+Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.	いちばん奥まで行くと、ポーンは好きな駒に変わります。たいていはクイーンです。進んで、取って、変身させましょう。
+Un petit pion peut finir reine : ne les donnez pas pour rien.	小さなポーンもクイーンになれます。簡単に渡さないように。
+finale	終盤{0}問
+Deux tours	ルーク2つ
+Une tour barre une rangée, l'autre donne échec sur la suivante : l'escalier. Si le roi s'approche, éloignez la tour de l'autre côté.	片方のルークで列をふさぎ、もう片方で次の列からチェック。階段のように進みます。キングが近づいたら、ルークを反対側へ離しましょう。
+Roi et dame	キングとクイーン
+Réduisez la cage du roi avec la dame, sans donner d'échecs inutiles. Puis approchez votre roi. Attention au pat !	無駄なチェックはせず、クイーンでキングの檻を狭めます。それから自分のキングを近づけます。ステイルメイトに注意！
+Roi et tour	キングとルーク
+La tour coupe l'échiquier. Quand les deux rois se font face, un échec de la tour repousse l'autre d'une rangée.	ルークで盤を仕切ります。キング同士が向き合ったら、ルークのチェックで相手を1列後ろへ追いやれます。
+Roi et pion	キングとポーン
+Le roi passe devant, le pion suit. Prenez l'opposition : face à l'autre roi, une case entre les deux, à lui de jouer.	キングが前、ポーンは後ろ。1マスあけて相手のキングと向き合い、相手の番にする。これがオポジションです。
+Arrêter un pion	ポーンを止める
+Restez devant le pion. Quand le roi adverse avance, placez-vous en face de lui.	ポーンの前にとどまりましょう。相手のキングが進んできたら、その正面に立ちます。
+Donnez des échecs qui forcent le roi à se mettre devant son pion. À ce moment-là, votre roi gagne un pas.	チェックを続けて、キングを自分のポーンの前に立たせます。その間に、あなたのキングが一歩近づけます。
+Gagner avec une tour	ルークで勝つ
+La position de Lucena : montez la tour sur la quatrième rangée, sortez le roi, puis bloquez les échecs avec la tour.	ルセナの形。ルークを4段目へ上げ、キングを外に出し、ルークでチェックを防ぎます。
+Tenir avec une tour	ルークで守る
+La défense de Philidor : la tour garde la sixième rangée. Dès que le pion y arrive, filez tout en bas donner des échecs.	フィリドールの守り。ルークで6段目を見張ります。ポーンがそこへ来たら、すぐいちばん奥へ行ってチェックを続けます。
+Autre position	別の局面
+Réponse : {0}	答え：{0}
+Voyons pourquoi...	理由を見てみましょう…
+C'est pat : la partie serait nulle.	ステイルメイトなので、引き分けになります。
+Ce coup est bon, mais il y a encore mieux.	良い手ですが、もっと良い手があります。
+Ce coup ne perd rien, mais laisse passer l'occasion.	損はしませんが、チャンスを逃しています。
+Séance terminée, à demain !	今日のメニューは終わり。また明日！
+Déjà fait aujourd'hui	今日はもう終わりました
+{0} MIN	{0}分
+Séance terminée	メニュー終了
+{0} petites étapes	小さなステップが{0}つ
+{0} jours de suite	{0}日連続
+Revenez demain pour continuer.	続きはまた明日。
+LMMJVSD	月火水木金土日
+À demain !	また明日！
+Vos erreurs	あなたのミス
+{0} de vos parties, à rejouer	あなたの対局から{0}、もう一度
+position	{0}局面
+positions	{0}局面
+Une ouverture à réciter de mémoire	暗唱するオープニング
+Une ouverture à découvrir, puis à réciter	新しく覚えて、暗唱するオープニング
+{0} problèmes	問題{0}問
+Dont {0} que vous aviez ratés	うち{0}問は前に間違えたもの
+Vos points faibles d'abord	まずは苦手なところから
+Leçon : {0}	レッスン：{0}
+Une finale à conclure contre Stockfish	Stockfishを相手に決める終盤
+Vraiment ?	本当に？
+Attention à {0}	{0}に注意
+Annuler ce coup	この手を取り消す
+Jouer quand même	それでも指す
+Le chat vérifie votre coup...	ネコがあなたの手を確認中…
+Nouveau bot battu	新しいボットに勝利
+Aucune	なし
+Mon profil	マイプロフィール
+Compétences	スキル
+À travailler : {0}	練習したいもの：{0}
+{0} sur {1} débloquées	{1}個中{0}個を獲得
+Succès	実績
+{0}, terminé	{0}、達成
+Celle-ci se gagne en jouant des parties	これは対局で身につくスキルです
+À travailler	練習したいもの
+{0} en partie.	対局で{0}。
+{0} contre Stockfish, {1} en problèmes.	Stockfish相手に{0}、問題で{1}。
+{0} en partie, {1} en problèmes.	対局で{0}、問題で{1}。
+S'entraîner	練習する
+À gagner	未獲得
+Points faibles	苦手なところ
+Résolvez des problèmes : le chat repère ce que vous ratez le plus.	問題を解いてみましょう。よく間違えるところをネコが見つけます。
+C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	いちばんよく間違えるテーマです。「実力に合わせて」でもっと出題されます。
+Votre thème le moins sûr, et déjà bien maîtrisé.	いちばん自信のないテーマですが、もう十分身についています。
+à essayer	未挑戦
+encore {0}	あと{0}
+Succès débloqué : {0} !	実績を獲得：{0}！
+{0} : vous passez {1} !	{0}が{1}になりました！
+Succès débloqué	実績を獲得
+Nouveau grade : {0}	新しいランク：{0}
+Prévenir avant une gaffe	大悪手の前に知らせる
+Si votre coup perd beaucoup, le chat vous laisse l'annuler	大きく損をする手なら、ネコが取り消させてくれます
+Aucune leçon de cette difficulté ici.	この難しさのレッスンはありません。
+Une souris s'échappe	ネズミが逃げます
+Attrapez les souris	ネズミをつかまえましょう
+Ce pion ne peut plus la prendre. Y pour recommencer.	このポーンではもう取れません。Yでやり直し。
+Il suffit de {0}.	{0}で足ります。
+{0}, {1} suffisent	{0}（最短{1}手）
+{0}, parfait !	{0}、完璧です！
+finales	終盤{0}問
+Jouez-les jusqu'au bout : Stockfish se défend de son mieux.	最後まで指しましょう。Stockfishは全力で守ります。
+Aucune finale de cette difficulté. Appuyez sur − pour en afficher d'autres.	この難しさの終盤はありません。−を押すとほかの終盤を表示します。
+À jouer	未挑戦
+Réussie	成功
+en {0}	{0}で成功
+avec de l'aide	ヒントあり
+Aïe !	いたっ！
+La nulle est tenue !	引き分けを守りました！
+Réussi en {0} !	{0}で成功！
+La nulle s'est échappée	引き分けを逃しました
+La victoire s'est échappée	勝ちを逃しました
+La victoire s'échappe	勝ちが逃げていきます
+À vous, coup {0}	あなたの番、{0}手目
+X pour annuler votre dernier coup	Xで最後の手を取り消す
+Avec de l'aide. Et sans, la prochaine fois ?	ヒントありで成功。次はなしでどうですか？
+Prenez votre temps, il n'y a pas de pendule.	ごゆっくり。時計はありません。
+Une autre position	別の局面
+niveau terminé	{0}レベル達成
+niveaux terminés	{0}レベル達成
+Problème {0} sur {1}	問題 {0} / {1}
+À revoir, {0} sur {1}	復習 {0} / {1}
+Niveau {0}. Il reviendra demain.	レベル{0}。明日また出ます。
+Ce problème reviendra demain	この問題は明日また出ます
+Jouer la suite	続きを指す
+Problème	問題
+Oublier ce problème ?	この問題を忘れますか？
+Il ne reviendra plus dans vos révisions.	もう復習には出なくなります。
+Aucun problème raté pour l'instant	間違えた問題はまだありません
+Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.	間違えた問題は翌日にまた出て、理解できるまで少しずつ間隔をあけて出ます。
+raté {1} fois, dernière le {0}	{1}回失敗、最後は{0}
+raté le {0}	{0}に失敗
+problème compris	理解した問題
+problèmes compris	理解した問題
+problème qui reviendra	また出る問題
+problèmes qui reviendront	また出る問題
+18 chats, de 250 à 3000	18匹、250～3000
+Sur cet écran	この画面で
+Avec Lichess	Lichessで
+Terminée, à demain !	終わり。また明日！
+Coup par coup	一手ずつ
+À deviner	手を当てる
+Vos parties	あなたの対局
+Avec leur bilan. Votre pseudo suffit, sans mot de passe.	レビュー付き。ユーザー名だけでOK、パスワードは不要です。
+Problème du jour	今日の問題
+Un problème	問題を1つ
+terminée	終了
+Séance	メニュー
+Votre couleur	あなたの色
+Pendule	時計
+Jouer contre {0}	{0}と対局
+Version {0}, par lucarchives. Logiciel libre, GPLv3.	バージョン{0}、作者 lucarchives。フリーソフトウェア、GPLv3。
+Exercices	練習問題
+Mettre le roi adverse échec et mat.	相手のキングをチェックメイトする。
+Attaquer deux pièces d'un seul coup.	1手で2つの駒を攻撃する。
+Bloquer une pièce devant une autre qui vaut plus.	価値の高い駒の前にいる駒を動けなくする。
+Faire fuir une grosse pièce pour prendre celle de derrière.	大きな駒を逃げさせて、後ろの駒を取る。
+Découverte	ディスカバード
+Écarter une pièce pour en laisser attaquer une autre.	駒をどけて、別の駒に攻撃させる。
+Pièce gagnée	駒得
+Prendre une pièce mal défendue.	守りの弱い駒を取る。
+Donner une pièce pour obtenir mieux. Le bilan repère les coups brillants.	もっと大きな得のために駒を捨てる。レビューが絶妙手を見つけます。
+Roque	キャスリング
+Mettre son roi à l'abri.	自分のキングを安全にする。
+Mener un pion jusqu'au bout.	ポーンをいちばん奥まで進める。
+En passant	アンパッサン
+Prendre un pion en passant.	アンパッサンでポーンを取る。
+Conclure quand il reste peu de pièces.	駒が少なくなってから勝ち切る。
+Précision	正確さ
+Finir une partie à 80 % de précision ou plus, d'après le bilan.	レビューで正確さ80%以上の対局をする。
+Chat et souris	ネコとネズミ
+Souris	ネズミ
+Touchez « Réessayer »	「やり直す」にタッチ
+Touchez « Suivant »	「次へ」にタッチ
+Recommencez, ou explorez la suite	やり直すか、続きを調べましょう
+Touchez « Suivant » pour votre résultat	「次へ」にタッチすると結果が出ます
+Niveau {0}	レベル{0}
+Déroulez les coups avec « Avancer »	「進む」で手を順に見られます
+Réessayez, ou demandez un indice	もう一度試すか、ヒントを見ましょう
+La partie est finie	対局は終わりです
+À vous de deviner les coups	今度はあなたが手を当てる番です
+Avancez coup par coup	一手ずつ進めましょう
+Annulez votre dernier coup	最後の手を取り消しましょう
+Ce pion ne peut plus la prendre.	このポーンではもう取れません。
+Recherche en cours	相手を探しています
+Nulle proposée par l'adversaire	相手が引き分けを提案
+L'adversaire propose la nulle	相手が引き分けを提案しています
+Pré-coup : {0}	先行入力：{0}
+Pré-coups : {0}	先行入力：{0}
+Finir une partie à deux.	2人対局を1局終える。
+Langue de l'appareil	端末の言語
+Celle de l'appareil	端末と同じ
+Par défaut, celle de l'appareil	初期設定は端末の言語
+Enregistrement impossible	保存できません
+Le jeton sera révoqué et effacé de l'appareil.	トークンは無効になり、端末から削除されます。
+Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter	この端末に残ります。貸す前に必ずログアウトしてください
+Toucher, faire glisser, revenir	タッチ、スライド、戻る
+Rester ici	ここに残る
+Page précédente	前のページ
+Menu principal	メインメニュー
+Revenir à la page précédente, ou aller au menu principal ?	前のページに戻りますか、それともメインメニューへ行きますか？
+La partie	対局
+Quitter le bilan ?	レビューをやめますか？
+Et si...	もしも…
+Jouez un autre coup	別の手を指してみましょう
+Stockfish regarde votre coup...	Stockfishがあなたの手を検討中…
+Stockfish répondra comme l'adversaire : vous verrez ce que la partie serait devenue.	Stockfishが相手の代わりに応じるので、その後の展開が分かります。
+Dans la partie, {0}	対局では {0}
+Ici, {0}	ここでは {0}
+Touchez l'échiquier pour avancer, ou déplacez une pièce pour essayer un autre coup.	盤にタッチすると進みます。駒を動かすと別の手を試せます。
+Autre coup	別の手
+Quitter l'exercice ?	練習をやめますか？
+Quitter la leçon ?	レッスンをやめますか？
+Met le roi à l'abri et fait entrer la tour en jeu.	キングを安全にし、ルークも働かせます。
+Le pion arrive au bout et devient une pièce forte.	ポーンが端まで進み、強い駒になります。
+Reprend la pièce qui vient d'être prise.	取られたばかりの駒を取り返します。
+Échange {0} contre {1}.	{0}と{1}を交換します。
+Avec plus de pièces, chaque échange rapproche de la victoire.	駒が多いときは、交換するたびに勝利へ近づきます。
+Fourchette : le roi et une autre pièce sont attaqués à la fois.	フォーク：キングともう1つの駒を同時に攻撃します。
+Fourchette : deux pièces sont attaquées à la fois.	フォーク：2つの駒を同時に攻撃します。
+Échec à la découverte : c'est la pièce de derrière qui attaque le roi.	ディスカバードチェック：後ろの駒がキングを攻撃します。
+S'écarte et laisse une autre pièce attaquer {0} en {1}.	道を空け、別の駒が{1}の{0}を攻撃します。
+Cloue {0} en {1} : une pièce plus forte est juste derrière.	{1}の{0}をピンします。すぐ後ろに、より強い駒があります。
+Enfilade : la pièce en {0} doit fuir et laisse prendre celle de derrière.	スキュア：{0}の駒が逃げると、後ろの駒が取られます。
+Sort de l'échec.	チェックを逃れます。
+Menace de faire mat au prochain coup.	次の手でのメイトを狙います。
+Met le roi en échec.	キングにチェックをかけます。
+Écarte une menace de mat.	メイトの脅威を防ぎます。
+Met à l'abri {0}, en danger en {1}.	{1}で危なかった{0}を逃がします。
+Protège {0} en {1}.	{1}の{0}を守ります。
+Attaque {0} en {1}.	{1}の{0}を攻撃します。
+Développe {0} : une pièce de plus entre en jeu.	{0}を展開し、働く駒が1つ増えます。
+Avance un pion passé : aucun pion adverse ne peut plus l'arrêter.	パスポーンを進めます。もう相手のポーンでは止められません。
+Prend sa place au centre.	中央を占めます。
+Libère {0}.	{0}の道を開きます。
+Installe la tour sur l'avant-dernière rangée, où elle gêne le plus.	ルークを、最も働く敵陣2段目に置きます。
+Place la tour sur une colonne ouverte, sans aucun pion.	ルークを、ポーンのないオープンファイルに置きます。
+Rapproche le roi du centre, où il est utile en finale.	終盤で働くよう、キングを中央へ近づけます。
+Place {0} sur une case plus active.	{0}をより働くマスに置きます。
+deux pions	ポーン2つ
+une tour contre une pièce plus faible	より弱い駒と引き換えにルーク
+Permet la fourchette {0}, qui attaque deux pièces à la fois.	2つの駒を同時に攻撃するフォーク{0}を許します。
+Permet {0}, qui découvre une attaque en {1}.	{0}を許し、{1}への攻撃が開きます。
+Permet l'enfilade {0} : la pièce en {1} doit fuir et laisse prendre celle de derrière.	スキュア{0}を許します。{1}の駒が逃げると、後ろの駒が取られます。
+Permet le clouage {0} : la pièce en {1} en protège une plus forte et ne peut plus bouger.	ピン{0}を許します。{1}の駒はより強い駒を守っていて、動けません。
+Après {0}, l'adversaire gagne {1}.	{0}の後、相手は{1}を得します。
+L'adversaire répond {0} : {1}	相手の応手は{0}：{1}
+Avec {0}, on gagnait {1}.	{0}なら{1}を得していました。
+Les chances de gain passent de {0} à {1}.	勝つ見込みは{0}から{1}に下がります。
+Garde l'avantage.	優位を保ちます。
+Garde une position équilibrée.	互角の局面を保ちます。
+Résiste au mieux dans une position difficile.	苦しい局面で最善の粘りです。
+Il commençait par {0}.	初手は{0}でした。
+L'adversaire commence par {0}.	相手の初手は{0}です。
+Cette page y reste, tout en bas	このページは設定の一番下に残ります
+Par où commencer ?	何から始めますか？
+La langue, les sons et la robe du chat se changent dans les réglages.	言語、音、ネコの毛色は設定で変えられます。
+Par où commencer	はじめに
+La page de bienvenue	ようこそのページ
+Récupère {0}.	{0}を取り返します。
+Développe {0}, qui surveille le centre.	{0}を展開し、中央をにらみます。
+Ouvre la voie au roque.	キャスリングの道を開きます。
+Installe {0} dans le camp adverse, sur une case bien tenue.	{0}を、しっかり守られた敵陣のマスに据えます。
+Renforce le centre.	中央を強化します。
+Empêche une pièce adverse de venir en {0}.	相手の駒が{0}に来るのを防ぎます。
+Gagne de l'espace.	スペースを広げます。
+Place la tour sur une colonne libre de ses propres pions.	ルークを、自分のポーンがないファイルに置きます。
+Vise les cases autour du roi adverse.	相手キングの周りのマスを狙います。
+Relie les deux tours.	2つのルークをつなげます。
+Reste un peu en retrait, sans rien perdre.	少し不利なままですが、何も失いません。
+L'adversaire peut offrir {0} avec {1}, et la position le justifie.	相手は{1}で{0}を捧げることができ、局面がそれを裏付けます。
+Cette pièce était déjà menacée : il fallait s'en occuper.	この駒はすでに狙われていて、対処が必要でした。
+Rien ne défend cette pièce.	この駒を守る駒はありません。
+L'adversaire gardait cette case.	そのマスは相手が見張っていました。
+Cette pièce est défendue, mais une moins forte peut la prendre.	この駒は守られていますが、より弱い駒に取られます。
+Cette pièce est plus attaquée que défendue.	この駒は、守りより攻めの数が多くなっています。
+L'adversaire joue {0}.	相手は{0}と指します。

@@ -1181,16 +1181,11 @@ Le seul coup qui garde tout l'avantage.	The only move that keeps the whole advan
 Le seul coup qui tient vraiment la position.	The only move that really holds the position.
 Le mat est en vue, en {0}.	Mate is in sight, in {0}.
 Gagne {0}.	Wins {0}.
-Solide, même s'il existait un peu mieux.	Solid, though slightly better was available.
-Rien à redire.	Nothing to add.
 Un mat en {0} était possible.	A mate in {0} was possible.
 Permet un mat en {0}.	Allows a mate in {0}.
 Laisse {0} en prise en {1}.	Leaves {0} hanging on {1}.
 On pouvait gagner {0} en {1}.	You could have won {0} on {1}.
-L'avantage s'envole.	The advantage slips away.
 L'adversaire prend l'avantage.	The opponent takes the advantage.
-La position devient un peu plus difficile.	The position becomes a little harder.
-La position se dégrade nettement.	The position clearly gets worse.
 Rejouer	Replay
 Bilan	Review
 Retourner	Flip
@@ -1325,11 +1320,9 @@ Analyse des coups...	Analyzing the moves...
 {0} dans « Mes erreurs »	{0} added to “My mistakes”
 Aucun moment clé après celui-ci	No key moment after this one
 Aucun moment clé avant celui-ci	No key moment before this one
-Choisissez d'abord une erreur	First choose a mistake
 Trouvez mieux que {0}	Find better than {0}
 Jouez la pièce en vert	Play the green piece
 Oui, c'était le meilleur coup !	Yes, that was the best move!
-Ce n'est pas le meilleur coup, essayez encore	Not the best move, try again
 Bilan de la partie	Game review
 Ouverture	Opening
 Milieu	Middle
@@ -1338,7 +1331,6 @@ Revoir les coups	Go through the moves
 Bravo !	Bravo!
 Non !	No!
 Départ	Start
-Bien joué	Well played
 Position de départ	Starting position
 Avancez coup par coup, ou sautez d'un moment clé à l'autre avec haut et bas.	Step through the moves, or jump between key moments with up and down.
 Réessayer	Try again
@@ -1495,7 +1487,6 @@ Entraînement de mémoire	Memory training
 Problème {0} sur {1}, difficulté {2}	Puzzle {0} of {1}, difficulty {2}
 Problème Lichess, difficulté {0}	Lichess puzzle, difficulty {0}
 Problème chess.com, non classé	Chess.com puzzle, unrated
-Raté {0} sur {1}	Missed {0} of {1}
 Difficulté {0}	Difficulty {0}
 Récupération du problème sur {0}	Fetching the puzzle from {0}
 A pour réessayer	A to try again
@@ -1517,7 +1508,6 @@ Jouez la variante de mémoire	Play the line from memory
 Trouvez le meilleur coup	Find the best move
 Bien vu, continuez	Well spotted, keep going
 Coup {0} sur {1}	Move {0} of {1}
-Jouez la pièce en vert, ou X pour voir le coup	Play the green piece, or X to see the move
 Vous avez les Blancs	You are White
 Vous avez les Noirs	You are Black
 Recommencer	Restart
@@ -1616,7 +1606,6 @@ erreurs comprises	mistakes understood
 partie analysée	game analysed
 parties analysées	games analysed
 {0} à analyser	{0} to analyse
-Revoir celle-ci	Review this one
 Une recherche est déjà en cours	A search is already in progress
 Défier un joueur	Challenge a player
 Pseudo Lichess, partie amicale 10+0.	Lichess username, casual 10+0 game.
@@ -1720,14 +1709,14 @@ Par défaut, celle de la console	By default, the console language
 Langue	Language
 Langue de la console	Console language
 Automatique	Automatic
-Version {0}, par lucarchives. D'après Chess NX de DanyBOMB (MIT) et Stockfish 11. Logiciel libre, GPLv3.	Version {0}, by lucarchives. Based on Chess NX by DanyBOMB (MIT) and Stockfish 11. Free software, GPLv3.
+Version {0}, par lucarchives. Avec Stockfish 11. Logiciel libre, GPLv3.	Version {0}, by lucarchives. With Stockfish 11. Free software, GPLv3.
 Suit la langue de la console	Follows the console language
 Choisie dans l'application	Chosen in the app
 Notation des coups	Move notation
 Exemple : {0}	Example: {0}
 Coordonnées	Coordinates
 Lettres et chiffres dans les cases	Letters and numbers in the squares
-Une patte sur les cases où la pièce peut aller	A paw on the squares the piece can reach
+Un signe sur les cases où la pièce peut aller	A mark on the squares the piece can reach
 Cherche une nouvelle version sur GitHub	Looks for a new version on GitHub
 Modifier	Change
 Oui	Yes
@@ -1871,7 +1860,6 @@ Voir	View
 Merci	Thanks
 Par lucarchives	By lucarchives
 Liens et licences complètes : fichier THIRD_PARTY_NOTICES, dans le paquet et sur GitHub.	Links and full licenses: THIRD_PARTY_NOTICES file, in the package and on GitHub.
-Par DanyBOMB : règles, Lichess, skins et audio	By DanyBOMB: rules, Lichess, skins and audio
 Par les auteurs de Stockfish : le moteur des bots, modifié	By the Stockfish authors: the bots' engine, modified
 Les pièces, sauf les chats, d'après des images de Wikipédia	The pieces, except the cats, based on Wikipedia images
 Les problèmes et les noms des ouvertures	The puzzles and the opening names
@@ -1882,6 +1870,343 @@ Effets sonores	Sound effects
 Les pièces, les menus et la voix des chats	Pieces, menus and cat voices
 Musique	Music
 La valse des menus	The menu waltz
+Animations	Animations
+Le chat change de page, les menus glissent	The cat changes the page, menus slide
 Coupé	Off
 Voix des chats	Cat voices
 Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz et d'autres	Tobias Puderer, PantheraLeo1359531, Dan Crosby, Luisalvaz and others
+Bots battus	Bots beaten
+Battre un bot depuis le début, sans annuler de coup.	Beat a bot from the start, without undoing a move.
+Battre un grand joueur, quel que soit son niveau.	Beat a famous player, at any level.
+Finir une partie à deux sur la console.	Finish a two-player game on the console.
+Finir une partie en ligne sur Lichess.	Finish an online game on Lichess.
+Résoudre un problème, quel que soit le mode.	Solve a puzzle, in any mode.
+Gagner des étoiles dans le parcours de problèmes.	Earn stars on the puzzle path.
+Battre son record de problèmes à la suite.	Beat your record of puzzles in a row.
+Réciter une ouverture, puis encore au moins un jour plus tard.	Recite an opening, then again at least a day later.
+Terminer une leçon.	Finish a lesson.
+Rejouer une partie célèbre jusqu'au bout.	Replay a famous game to the end.
+Séance du jour	Daily session
+Finir la séance plusieurs jours de suite.	Finish the session several days in a row.
+Erreurs comprises	Mistakes understood
+Réussir assez de fois une erreur ou un problème raté pour qu'il ne revienne plus.	Solve a mistake or a failed puzzle enough times that it stops coming back.
+Chaton	Kitten
+Chat	Cat
+Matou	Tomcat
+Lynx	Lynx
+Guépard	Cheetah
+Panthère	Panther
+Tigre	Tiger
+Lion	Lion
+Les pièces	The pieces
+La tour	The rook
+Tout droit, aussi loin qu'elle veut	In a straight line, as far as it likes
+La tour va tout droit, en ligne ou en colonne, aussi loin que la voie est libre. Elle ne saute jamais par-dessus une autre pièce.	The rook moves in a straight line, along a rank or a file, as far as the way is clear. It never jumps over another piece.
+Attrapez toutes les souris ! Elles ne bougent pas : vous jouez seul. Pour prendre, allez sur leur case.	Catch all the mice! They do not move: you play alone. To capture one, move onto its square.
+Une tour voit toute une ligne et toute une colonne à la fois.	A rook sees a whole rank and a whole file at once.
+Encore ! L'ordre compte : une souris peut vous barrer la route.	Again! Order matters: a mouse can block your way.
+Deux tours sur la même ligne se protègent l'une l'autre : pensez-y dans vos parties.	Two rooks on the same rank protect each other: remember it in your games.
+Le fou	The bishop
+En diagonale, toujours sur sa couleur	Diagonally, always on its own colour
+Le fou va en diagonale, aussi loin que la voie est libre. Il reste donc toute la partie sur la même couleur de cases.	The bishop moves diagonally, as far as the way is clear. So it stays on the same colour of squares all game.
+Attrapez toutes les souris avec le fou.	Catch all the mice with the bishop.
+Vous avez deux fous, un par couleur : ensemble, ils couvrent tout l'échiquier.	You have two bishops, one for each colour: together they cover the whole board.
+Celles-ci sont mieux cachées. Passez parfois par une case vide.	These are better hidden. Sometimes you must go through an empty square.
+Un fou aime les longues diagonales, sans pions sur son chemin.	A bishop loves long diagonals, with no pawns in its way.
+La dame	The queen
+La tour et le fou à la fois	Rook and bishop in one
+La dame va tout droit comme la tour, et en diagonale comme le fou. C'est la pièce la plus forte.	The queen moves straight like the rook, and diagonally like the bishop. It is the strongest piece.
+Attrapez toutes les souris, une par coup si vous pouvez.	Catch all the mice, one per move if you can.
+La dame est partout... et tout le monde veut l'attraper. Ne la sortez pas trop tôt.	The queen is everywhere... and everyone wants to catch it. Do not bring it out too early.
+Cinq souris, cinq coups. Cherchez le bon ordre.	Five mice, five moves. Find the right order.
+Regarder deux coups plus loin : c'est déjà jouer aux échecs.	Looking two moves ahead: that is already playing chess.
+Le roi	The king
+Une case à la fois, jamais en danger	One square at a time, never into danger
+Le roi va dans tous les sens, mais d'une seule case. C'est la pièce à protéger : s'il est pris au piège, la partie est perdue.	The king moves in every direction, but only one square. It is the piece to protect: if it is trapped, the game is lost.
+Attrapez les souris, pas à pas.	Catch the mice, step by step.
+Lent, mais utile : en fin de partie, le roi devient une vraie pièce d'attaque.	Slow, but useful: late in the game, the king becomes a real attacking piece.
+Le roi n'a pas le droit d'aller sur une case attaquée. Mais il peut prendre une pièce que personne ne protège. Prenez la dame !	The king may not move to an attacked square. But it can capture a piece that nobody protects. Take the queen!
+Si une tour noire gardait la case e2, ce serait interdit : et même échec et mat.	If a black rook guarded e2, it would not be allowed: it would even be checkmate.
+Le cavalier	The knight
+En L, et par-dessus les autres	In an L, and over the others
+Le cavalier avance en L : deux cases tout droit, puis une de côté. C'est la seule pièce qui saute par-dessus les autres.	The knight moves in an L: two squares straight, then one to the side. It is the only piece that jumps over the others.
+Attrapez les souris en sautant. À chaque saut, le cavalier change de couleur de case.	Catch the mice by jumping. With every jump, the knight lands on the other colour.
+Au centre, un cavalier a huit cases ; dans un coin, seulement deux.	In the centre a knight has eight squares; in a corner, only two.
+Plus difficile : préparez vos sauts à l'avance.	Harder: plan your jumps ahead.
+Le cavalier met parfois deux ou trois coups pour aller juste à côté. Prévoyez !	A knight sometimes needs two or three moves to get right next door. Plan ahead!
+Le pion	The pawn
+Tout droit, mais il prend de côté	Straight ahead, but it captures diagonally
+Le pion avance tout droit d'une case, ou de deux au tout premier coup. Il ne recule jamais. Et il prend en diagonale, une case devant lui.	The pawn moves one square straight ahead, or two on its very first move. It never goes back. And it captures diagonally, one square ahead.
+Prenez les souris en diagonale. Une souris juste devant vous bloque le pion : il ne peut pas la prendre.	Capture the mice diagonally. A mouse right in front blocks the pawn: it cannot capture it.
+Voilà pourquoi deux pions face à face se bloquent.	That is why two pawns face to face block each other.
+Tout au bout, le pion se transforme en la pièce de votre choix, souvent une dame. Avancez, prenez, et transformez-le.	At the far end, the pawn turns into the piece you choose, often a queen. Advance, capture, and promote it.
+Un petit pion peut finir reine : ne les donnez pas pour rien.	A little pawn can end up a queen: do not give them away for nothing.
+Deux tours	Two rooks
+Une tour barre une rangée, l'autre donne échec sur la suivante : l'escalier. Si le roi s'approche, éloignez la tour de l'autre côté.	One rook cuts off a rank, the other checks on the next one: the ladder. If the king comes close, move the rook to the far side.
+Roi et dame	King and queen
+Réduisez la cage du roi avec la dame, sans donner d'échecs inutiles. Puis approchez votre roi. Attention au pat !	Shrink the king's cage with the queen, without needless checks. Then bring your king closer. Beware of stalemate!
+Roi et tour	King and rook
+La tour coupe l'échiquier. Quand les deux rois se font face, un échec de la tour repousse l'autre d'une rangée.	The rook cuts the board in two. When the kings face each other, a rook check pushes the other one back a rank.
+Roi et pion	King and pawn
+Le roi passe devant, le pion suit. Prenez l'opposition : face à l'autre roi, une case entre les deux, à lui de jouer.	The king goes first, the pawn follows. Take the opposition: facing the other king, one square between them, with him to move.
+Arrêter un pion	Stopping a pawn
+Restez devant le pion. Quand le roi adverse avance, placez-vous en face de lui.	Stay in front of the pawn. When the enemy king advances, place yourself opposite it.
+Donnez des échecs qui forcent le roi à se mettre devant son pion. À ce moment-là, votre roi gagne un pas.	Give checks that force the king in front of its own pawn. That is when your king gains a step.
+Gagner avec une tour	Winning with a rook
+La position de Lucena : montez la tour sur la quatrième rangée, sortez le roi, puis bloquez les échecs avec la tour.	The Lucena position: bring the rook to the fourth rank, step out with the king, then block the checks with the rook.
+Tenir avec une tour	Holding with a rook
+La défense de Philidor : la tour garde la sixième rangée. Dès que le pion y arrive, filez tout en bas donner des échecs.	The Philidor defence: the rook guards the sixth rank. As soon as the pawn gets there, run to the far end and give checks.
+Réponse : {0}	Reply: {0}
+Voyons pourquoi...	Let us see why...
+C'est pat : la partie serait nulle.	That is stalemate: the game would be a draw.
+Ce coup est bon, mais il y a encore mieux.	This move is good, but there is an even better one.
+Ce coup ne perd rien, mais laisse passer l'occasion.	This move loses nothing, but misses the chance.
+Séance terminée, à demain !	Session finished, see you tomorrow!
+Déjà fait aujourd'hui	Already done today
+{0} MIN	{0} MIN
+Séance terminée	Session finished
+{0} jours de suite	{0} days in a row
+Revenez demain pour continuer.	Come back tomorrow to go on.
+Un peu chaque jour, et ça rentre.	A little every day, and it sticks.
+LMMJVSD	MTWTFSS
+À demain !	See you tomorrow!
+Vos erreurs	Your mistakes
+{0} de vos parties, à rejouer	{0} from your games, to replay
+Une ouverture à réciter de mémoire	An opening to recite from memory
+Une ouverture à découvrir, puis à réciter	An opening to discover, then recite
+{0} problèmes	{0} puzzles
+Dont {0} que vous aviez ratés	Including {0} you had failed
+Vos points faibles d'abord	Your weak spots first
+Leçon : {0}	Lesson: {0}
+Une finale à conclure contre Stockfish	An endgame to finish against Stockfish
+Vraiment ?	Really?
+Attention à {0}	Careful with {0}
+Annuler ce coup	Take this move back
+Jouer quand même	Play it anyway
+Le chat vérifie votre coup...	The cat is checking your move...
+À travailler : {0}	To improve: {0}
+Compétences	Skills
+{0} sur {1} débloquées	{0} of {1} unlocked
+Succès	Achievements
+{0}, terminé	{0}, complete
+Celle-ci se gagne en jouant des parties	This one is earned by playing games
+À travailler	To improve
+{0} en partie.	{0} in games.
+{0} contre Stockfish, {1} en problèmes.	{0} against Stockfish, {1} in puzzles.
+{0} en partie, {1} en problèmes.	{0} in games, {1} in puzzles.
+S'entraîner	Practise
+À gagner	To earn
+Points faibles	Weak spots
+Résolvez des problèmes : le chat repère ce que vous ratez le plus.	Solve puzzles: the cat spots what you miss most.
+C'est ce que vous ratez le plus. « À votre niveau » vous en donnera plus souvent.	This is what you miss most. “At your level” will give you more of them.
+Votre thème le moins sûr, et déjà bien maîtrisé.	Your least certain theme, and already well mastered.
+à essayer	to try
+encore {0}	{0} more
+Succès débloqué : {0} !	Achievement unlocked: {0}!
+{0} : vous passez {1} !	{0}: you are now a {1}!
+Prévenir avant une gaffe	Warn before a blunder
+Si votre coup perd beaucoup, le chat vous laisse l'annuler	If your move loses a lot, the cat lets you take it back
+Une souris s'échappe	A mouse gets away
+Attrapez les souris	Catch the mice
+Ce pion ne peut plus la prendre. Y pour recommencer.	This pawn can no longer capture it. Y to start again.
+Il suffit de {0}.	{0} will do.
+{0}, {1} suffisent	{0}, {1} are enough
+{0}, parfait !	{0}, perfect!
+Jouez-les jusqu'au bout : Stockfish se défend de son mieux.	Play them to the end: Stockfish defends as best it can.
+Aucune finale de cette difficulté. Appuyez sur − pour en afficher d'autres.	No endgame at this difficulty. Press − to show others.
+À jouer	To play
+Réussie	Solved
+en {0}	in {0}
+avec de l'aide	with help
+Aïe !	Ouch!
+La nulle est tenue !	The draw is held!
+Réussi en {0} !	Solved in {0}!
+La nulle s'est échappée	The draw got away
+La victoire s'est échappée	The win got away
+La victoire s'échappe	The win is slipping away
+À vous, coup {0}	Your turn, move {0}
+X pour annuler votre dernier coup	X to undo your last move
+Avec de l'aide. Et sans, la prochaine fois ?	With help. Without it next time?
+Prenez votre temps, il n'y a pas de pendule.	Take your time, there is no clock.
+Une autre position	Another position
+Autre position	Another position
+niveau terminé	level finished
+niveaux terminés	levels finished
+Problème {0} sur {1}	Puzzle {0} of {1}
+À revoir, {0} sur {1}	To review, {0} of {1}
+Niveau {0}. Il reviendra demain.	Level {0}. It will be back tomorrow.
+Ce problème reviendra demain	This puzzle will be back tomorrow
+Jouer la suite	Play on
+Problème	Puzzle
+Oublier ce problème ?	Forget this puzzle?
+Il ne reviendra plus dans vos révisions.	It will not come back in your reviews.
+Aucun problème raté pour l'instant	No failed puzzle so far
+Un problème raté revient le lendemain, puis de plus en plus tard, jusqu'à être compris.	A failed puzzle comes back the next day, then later and later, until it is understood.
+raté {1} fois, dernière le {0}	failed {1} times, last on {0}
+raté le {0}	failed on {0}
+problème compris	puzzle understood
+problèmes compris	puzzles understood
+problème qui reviendra	puzzle that will come back
+problèmes qui reviendront	puzzles that will come back
+Mon profil	My profile
+terminée	done
+Séance	Session
+Mettre le roi adverse échec et mat.	Checkmate the enemy king.
+Attaquer deux pièces d'un seul coup.	Attack two pieces with a single move.
+Bloquer une pièce devant une autre qui vaut plus.	Freeze a piece in front of a more valuable one.
+Faire fuir une grosse pièce pour prendre celle de derrière.	Chase a big piece away to capture the one behind it.
+Découverte	Discovery
+Écarter une pièce pour en laisser attaquer une autre.	Move a piece aside so that another one attacks.
+Pièce gagnée	Piece won
+Prendre une pièce mal défendue.	Capture a poorly defended piece.
+Donner une pièce pour obtenir mieux. Le bilan repère les coups brillants.	Give up a piece to get something better. The review spots brilliant moves.
+Roque	Castling
+Mettre son roi à l'abri.	Bring your king to safety.
+Mener un pion jusqu'au bout.	Take a pawn all the way.
+En passant	En passant
+Prendre un pion en passant.	Capture a pawn en passant.
+Conclure quand il reste peu de pièces.	Finish the job when few pieces are left.
+Précision	Accuracy
+Finir une partie à 80 % de précision ou plus, d'après le bilan.	Finish a game with 80% accuracy or more, according to the review.
+Chat et souris	Cat and mouse
+Souris	Mice
+position	position
+positions	positions
+finale	endgame
+finales	endgames
+Votre pseudo suffit, sans mot de passe.	Your username is enough, no password.
+Vos succès, vos compétences, vos parties	Your achievements, skills and games
+Bienvenue	Welcome
+Jouer contre un bot	Play against a bot
+Du plus doux au plus féroce, à vous de choisir	From the gentlest to the fiercest, you choose
+Prendre une leçon	Take a lesson
+Depuis la marche des pièces, sans rien connaître	From how the pieces move, no experience needed
+Revenir aux réglages	Back to Settings
+Aller au menu	Go to the menu
+Tout y est rangé, le chat vous attend	Everything is there, the cat is waiting
+{0} petites étapes	{0} small steps
+Nouveau bot battu	New bot beaten
+Aucune	None
+Succès débloqué	Achievement unlocked
+Nouveau grade : {0}	New rank: {0}
+Aucune leçon de cette difficulté ici.	No lesson of this difficulty here.
+18 chats, de 250 à 3000	18 cats, from 250 to 3000
+Sur cet écran	On this screen
+Avec Lichess	With Lichess
+Terminée, à demain !	Done, see you tomorrow!
+Coup par coup	Move by move
+À deviner	Guess the moves
+Vos parties	Your games
+Avec leur bilan. Votre pseudo suffit, sans mot de passe.	With their review. Your username is enough, no password.
+Problème du jour	Daily puzzle
+Un problème	One puzzle
+Votre couleur	Your color
+Pendule	Clock
+Jouer contre {0}	Play {0}
+Version {0}, par lucarchives. Logiciel libre, GPLv3.	Version {0}, by lucarchives. Free software, GPLv3.
+Exercices	Exercises
+Touchez « Réessayer »	Tap “Try again”
+Touchez « Suivant »	Tap “Next”
+Recommencez, ou explorez la suite	Start again, or explore what follows
+Touchez « Suivant » pour votre résultat	Tap “Next” for your result
+Niveau {0}	Level {0}
+Déroulez les coups avec « Avancer »	Go through the moves with “Forward”
+Réessayez, ou demandez un indice	Try again, or ask for a hint
+La partie est finie	The game is over
+À vous de deviner les coups	Your turn to guess the moves
+Avancez coup par coup	Go forward move by move
+Annulez votre dernier coup	Undo your last move
+Ce pion ne peut plus la prendre.	This pawn can no longer capture it.
+Recherche en cours	Searching
+Nulle proposée par l'adversaire	The opponent offers a draw
+L'adversaire propose la nulle	The opponent offers a draw
+Pré-coup : {0}	Premove: {0}
+Pré-coups : {0}	Premoves: {0}
+Finir une partie à deux.	Finish a two-player game.
+Langue de l'appareil	Device language
+Celle de l'appareil	Follows the device language
+Par défaut, celle de l'appareil	By default, the device language
+Enregistrement impossible	Cannot save
+Le jeton sera révoqué et effacé de l'appareil.	The token will be revoked and erased from the device.
+Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter	It stays on this device: sign out before lending it
+Toucher, faire glisser, revenir	Tap, slide, go back
+Rester ici	Stay here
+Page précédente	Previous page
+Menu principal	Main menu
+Revenir à la page précédente, ou aller au menu principal ?	Go back to the previous page, or to the main menu?
+La partie	The game
+Quitter le bilan ?	Leave the review?
+Et si...	What if...
+Jouez un autre coup	Play another move
+Stockfish regarde votre coup...	Stockfish is looking at your move...
+Stockfish répondra comme l'adversaire : vous verrez ce que la partie serait devenue.	Stockfish will answer for your opponent, so you can see what the game would have become.
+Dans la partie, {0}	In the game, {0}
+Ici, {0}	Here, {0}
+Touchez l'échiquier pour avancer, ou déplacez une pièce pour essayer un autre coup.	Tap the board to move forward, or move a piece to try another move.
+Autre coup	Another move
+Quitter l'exercice ?	Leave the exercise?
+Quitter la leçon ?	Leave the lesson?
+Met le roi à l'abri et fait entrer la tour en jeu.	Brings the king to safety and the rook into play.
+Le pion arrive au bout et devient une pièce forte.	The pawn reaches the end and becomes a strong piece.
+Reprend la pièce qui vient d'être prise.	Takes back the piece that was just lost.
+Échange {0} contre {1}.	Trades {0} for {1}.
+Avec plus de pièces, chaque échange rapproche de la victoire.	With more pieces, every trade brings you closer to winning.
+Fourchette : le roi et une autre pièce sont attaqués à la fois.	Fork: the king and another piece are attacked at once.
+Fourchette : deux pièces sont attaquées à la fois.	Fork: two pieces are attacked at once.
+Échec à la découverte : c'est la pièce de derrière qui attaque le roi.	Discovered check: the piece behind attacks the king.
+S'écarte et laisse une autre pièce attaquer {0} en {1}.	Steps aside and lets another piece attack {0} on {1}.
+Cloue {0} en {1} : une pièce plus forte est juste derrière.	Pins {0} on {1}: a stronger piece stands right behind.
+Enfilade : la pièce en {0} doit fuir et laisse prendre celle de derrière.	Skewer: the piece on {0} must run and leaves the one behind it.
+Sort de l'échec.	Gets out of check.
+Menace de faire mat au prochain coup.	Threatens mate next move.
+Met le roi en échec.	Gives check.
+Écarte une menace de mat.	Stops a mate threat.
+Met à l'abri {0}, en danger en {1}.	Saves {0} from danger on {1}.
+Protège {0} en {1}.	Protects {0} on {1}.
+Attaque {0} en {1}.	Attacks {0} on {1}.
+Développe {0} : une pièce de plus entre en jeu.	Develops {0}: one more piece joins the game.
+Avance un pion passé : aucun pion adverse ne peut plus l'arrêter.	Pushes a passed pawn: no enemy pawn can stop it any more.
+Prend sa place au centre.	Takes its place in the centre.
+Libère {0}.	Frees {0}.
+Installe la tour sur l'avant-dernière rangée, où elle gêne le plus.	Puts the rook on the seventh rank, where it hurts most.
+Place la tour sur une colonne ouverte, sans aucun pion.	Puts the rook on an open file, with no pawns on it.
+Rapproche le roi du centre, où il est utile en finale.	Brings the king towards the centre, where it helps in the endgame.
+Place {0} sur une case plus active.	Puts {0} on a more active square.
+deux pions	two pawns
+une tour contre une pièce plus faible	a rook for a weaker piece
+Permet la fourchette {0}, qui attaque deux pièces à la fois.	Allows the fork {0}, which attacks two pieces at once.
+Permet {0}, qui découvre une attaque en {1}.	Allows {0}, which uncovers an attack on {1}.
+Permet l'enfilade {0} : la pièce en {1} doit fuir et laisse prendre celle de derrière.	Allows the skewer {0}: the piece on {1} must run and leaves the one behind it.
+Permet le clouage {0} : la pièce en {1} en protège une plus forte et ne peut plus bouger.	Allows the pin {0}: the piece on {1} shields a stronger one and cannot move.
+Après {0}, l'adversaire gagne {1}.	After {0}, the opponent wins {1}.
+L'adversaire répond {0} : {1}	The opponent answers {0}: {1}
+Avec {0}, on gagnait {1}.	With {0}, you could win {1}.
+Les chances de gain passent de {0} à {1}.	Winning chances drop from {0} to {1}.
+Garde l'avantage.	Keeps the advantage.
+Garde une position équilibrée.	Keeps the position balanced.
+Résiste au mieux dans une position difficile.	Holds on as well as possible in a hard position.
+Il commençait par {0}.	It started with {0}.
+L'adversaire commence par {0}.	The opponent starts with {0}.
+Cette page y reste, tout en bas	This page stays there, at the bottom
+Par où commencer ?	Where to start?
+La langue, les sons et la robe du chat se changent dans les réglages.	Language, sounds and the cat's coat can be changed in the settings.
+Par où commencer	Where to start
+La page de bienvenue	The welcome page
+Récupère {0}.	Wins back {0}.
+Développe {0}, qui surveille le centre.	Develops {0} to watch over the centre.
+Ouvre la voie au roque.	Clears the way for castling.
+Installe {0} dans le camp adverse, sur une case bien tenue.	Settles {0} in enemy territory, on a well-supported square.
+Renforce le centre.	Strengthens the centre.
+Empêche une pièce adverse de venir en {0}.	Stops an enemy piece from coming to {0}.
+Gagne de l'espace.	Gains space.
+Place la tour sur une colonne libre de ses propres pions.	Puts the rook on a file free of its own pawns.
+Vise les cases autour du roi adverse.	Aims at the squares around the enemy king.
+Relie les deux tours.	Connects the two rooks.
+Reste un peu en retrait, sans rien perdre.	Still slightly worse, but loses nothing.
+L'adversaire peut offrir {0} avec {1}, et la position le justifie.	The opponent can offer {0} with {1}, and the position justifies it.
+Cette pièce était déjà menacée : il fallait s'en occuper.	That piece was already under attack and needed help.
+Rien ne défend cette pièce.	Nothing defends that piece.
+L'adversaire gardait cette case.	The opponent was guarding that square.
+Cette pièce est défendue, mais une moins forte peut la prendre.	That piece is defended, but a weaker one can take it.
+Cette pièce est plus attaquée que défendue.	That piece has more attackers than defenders.
+L'adversaire joue {0}.	The opponent plays {0}.

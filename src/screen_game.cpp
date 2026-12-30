@@ -47,12 +47,20 @@ public:
         Input input = raw;
         if (setup_.training) updateAids(app, input);
         runClock(app);
+        if (trial_) return weigh(app, input);
         const bool over = status_.result != chess::Result::Ongoing;
         if (setup_.twoPads && !yours(app, input, over)) return leave(app, input.player);
         if (input.action == Action::Plus) return leave(app, input.player);
         if (input.action == Action::Back) {
-            if (!board_.cancel()) leave(app, input.player);
+            if (input.direct || !board_.cancel()) leave(app, input.player);
             return;
+        }
+        // Dans les coups passés, gauche et droite les parcourent ; toucher l'échiquier revient à la partie.
+        if (!record_.atEnd() && !over) {
+            const SDL_Point point{input.x, input.y};
+            if (input.action == Action::Left) input.action = Action::L;
+            else if (input.action == Action::Right) input.action = Action::R;
+            else if (input.action == Action::X || input.action == Action::Confirm || (input.tapped && SDL_PointInRect(&point, &board_.rect))) input = Input{}, input.action = Action::ZR;
         }
         if (browse(record_, input.action)) {
             board_.clearPremoves();
@@ -63,6 +71,16 @@ public:
         if (input.action == Action::Minus && canResign()) return askResign(app, input.player);
         if (input.action == Action::X) return over ? review(app) : undo(app);
         if (posterUp(app)) {
+            if (!told_) {  // ce que la partie a fait gagner se fête ici ; le reste attendra le menu
+                told_ = true;
+                gatherNews(app);
+                std::stable_sort(app.news.begin(), app.news.end(), [](const News& a, const News& b) { return (a.success >= 0) > (b.success >= 0); });
+                for (auto one = app.news.begin(); one != app.news.end() && news_.size() < 2;) {
+                    if (one->name.empty()) ++one;
+                    else news_.push_back(*one), one = app.news.erase(one);
+                }
+                if (!news_.empty()) app.audio.play("etoile", 1, 1.26F, 500);
+            }
             // L'affiche de fin couvre le plateau.
             if (input.action == Action::Confirm) again(app);
             return refresh(app);
@@ -79,7 +97,10 @@ public:
 
         const bool live = record_.atEnd() && !over;
         const bool humanTurn = !setup_.bot || record_.last().sideToMove == setup_.human;
-        if (const auto move = board_.update(app, input, live && (humanTurn || board_.premover))) play(app, *move);
+        if (const auto move = board_.update(app, input, live && (humanTurn || board_.premover))) {
+            if (aid(app, AidWarning) && chess::legalMoves(record_.last()).size() > 1) return consider(app, *move);
+            play(app, *move);
+        }
         else if (live && !humanTurn) botTurn(app);
         refresh(app);
         if (live && !humanTurn && !board_.premoves().empty() && record_.last().sideToMove == setup_.human) playPremove(app);
@@ -87,9 +108,10 @@ public:
 
     void draw(App& app) override {
         if (posterUp(app)) return drawPoster(app);
-        board_.draw(app);
+        board_.draw(app, !trial_);
         const bool over = status_.result != chess::Result::Ongoing, ended = over && record_.atEnd();
-        if (setup_.training) drawTraining(app, ended);
+        if (tall() && !setup_.training) drawTall(app, over, ended);
+        else if (setup_.training) drawTraining(app, ended);
         else if (setup_.bot) drawAgainst(app, over, ended);
         else drawTogether(app, over, ended);
         drawKeys(app, over, ended);
@@ -99,18 +121,98 @@ public:
     bool twoPads() const override { return setup_.twoPads; }
 
 private:
-    static constexpr int ReviewZone = 500, AidZone = 600, BestZone = 620;
-    static constexpr int Left = PanelLeft, Right = PanelRight;
+    static constexpr int ReviewZone = 500, AidZone = 600, BestZone = 620, TakeBackZone = 630;
+    int &Left = PanelLeft, &Right = PanelRight;
+
+    // --- À la verticale : l'adversaire au-dessus de l'échiquier, le reste sous le pouce.
+    void drawTall(App& app, bool over, bool ended) {
+        const Theme& t = app.theme();
+        const int rest = place.keys - ScreenWidth, foot = setup_.bot ? 118 : std::clamp(rest / 2 + 20, 150, 210);
+        place.stage = std::clamp(rest - foot, SafeTop + 84, setup_.bot ? SafeTop + 262 : SafeTop + 190);
+        place.board = {0, place.stage, ScreenWidth, ScreenWidth};
+        board_.rect = place.board;
+        app.gfx.fill({0, 0, ScreenWidth, ScreenHeight}, t.deep);
+        board_.draw(app, false);
+        const Color low = board_.flipped ? Color::Black : Color::White, high = board_.flipped ? Color::White : Color::Black;
+        const SDL_Rect scene{0, 0, ScreenWidth, place.stage};
+        const int base = place.stage;
+        if (setup_.bot) {
+            const Color foe = setup_.human == Color::White ? Color::Black : Color::White;
+            const SDL_Color ground = groundOf(app, profile_.key), ink = inkOn(app, ground);
+            const std::string move = lastMove(app, foe), name = shortName(profile_.name);
+            stage(app, scene, ground, std::string("bot/") + profile_.key, move.empty() ? upper(name) : move + " !");
+            const bool roomy = place.stage - SafeTop > 130;
+            app.gfx.middle(name, 20, base - (roomy ? 74 : 38), 38, ink, Align::Left, Title, 150);
+            if (roomy) app.gfx.middle(std::to_string(profile_.elo), 20, base - 44, 20, ink, Align::Left, Bold, 120);
+            captures(app, 16, base - 32, 176, foe, record_.shown());
+            if (clock_.on()) clockTag(app, {ScreenWidth - 138, base - 56, 122, 46}, info(foe, over));
+            else if (roomy) {
+                std::string words = say("« {0} »", {tr(line_)});
+                for (const auto& [from, to] : {std::pair<std::string, std::string>{"« ", "«\u00a0"}, {" »", "\u00a0»"}}) if (const auto at = words.find(from); at != std::string::npos) words.replace(at, from.size(), to);  // les guillemets restent collés
+                const int height = std::min(place.stage - SafeTop - 24, app.gfx.paragraphHeight(words, 142, 19));
+                app.gfx.paragraph(words, ScreenWidth - 158, base - 14 - height, 142, 19, ink, height + 4, Align::Right);
+            }
+        } else {
+            const auto side = [&](Color color, const SDL_Rect& rect, SDL_Color ground) {
+                PlayerInfo player = info(color, over);
+                const std::string move = lastMove(app, color), white = color == Color::White ? "blanc-" : "";
+                stage(app, rect, ground, "court/" + white + (player.active ? "vus" : "dor"), clock_.on() ? player.clock : !move.empty() ? move : tr(color == setup_.human ? "J1" : "J2"), player.active ? Jaw::Grin : Jaw::Flat);
+                const int y = rect.y + rect.h;
+                const bool shallow = rect.y == 0 && rect.h - SafeTop < 150;  // la flèche de retour prend la gauche
+                app.gfx.middle(player.name, shallow ? ScreenWidth - 20 : 20, y - (shallow ? 28 : 56), 36, inkOn(app, ground), shallow ? Align::Right : Align::Left, Title, 150);
+                captures(app, 16, y - 34, 180, color, record_.shown());
+            };
+            side(high, scene, rgb(0x8f7cc4));
+            side(low, {0, base + ScreenWidth, ScreenWidth, foot - 56}, t.accent);
+        }
+        const int y = base + ScreenWidth + (setup_.bot ? 0 : foot - 56);
+        if (ended) {
+            const SDL_Rect go{16, y + (setup_.bot ? 54 : 4), ScreenWidth - 32, setup_.bot ? 58 : 48};
+            if (setup_.bot) app.gfx.middle(statusText(true), 20, y + 28, 32, t.accent, Align::Left, Title, ScreenWidth - 40);
+            const SDL_Color word = tile(app, go, t.accent);
+            app.gfx.middle("Bilan complet", go.x + go.w / 2, go.y + go.h / 2, 34, word, Align::Center, Title, go.w - 40);
+            app.zone(go, ReviewZone);
+            return;
+        }
+        if (setup_.bot) {
+            const int right = clock_.on() ? 150 : 200;
+            app.gfx.middle(statusText(false), 20, y + 30, 38, t.onDeep, Align::Left, Title, ScreenWidth - 40 - right);
+            if (clock_.on()) clockTag(app, {ScreenWidth - 138, y + 7, 122, 46}, info(setup_.human, over));
+            else tallCaptures(app, y + 14);
+        }
+        moves_.view = {8, y + (setup_.bot ? 60 : 4), ScreenWidth - 8, 48};
+        moves_.draw(app, record_);
+    }
+
+    // Ses prises, rangées contre le bord droit.
+    void tallCaptures(App& app, int y) {
+        static const int initial[7] = {0, 8, 2, 2, 2, 1, 1};
+        const Color foe = setup_.human == Color::White ? Color::Black : Color::White;
+        int count[7]{}, total = 0;
+        for (const chess::Piece& piece : record_.shown().squares) if (piece.color == foe) ++count[static_cast<int>(piece.type)];
+        for (int type = 1; type <= 5; ++type) total += std::max(0, initial[type] - count[type]);
+        if (total > 0) captures(app, ScreenWidth - 16 - std::min(200, 26 + 22 * (total - 1) + 46), y, 200, setup_.human, record_.shown());
+    }
 
     // --- Affichage
     void drawKeys(App& app, bool over, bool ended) {
         std::vector<Hint> commands;
-        if (ended) commands = {{Action::Confirm, "Rejouer"}, {Action::X, "Bilan"}, {Action::Y, "Retourner"}, {Action::L, "Reculer"}, {Action::Back, "Quitter"}};
-        else if (!record_.atEnd()) commands = {{Action::L, "Reculer"}, {Action::R, "Avancer"}, {Action::ZR, "Dernier coup"}, {Action::X, over ? "Bilan" : "Annuler"}, {Action::Back, "Quitter"}};
-        else if (setup_.training) commands = {{Action::X, "Annuler"}, {Action::Minus, "Aides"}, {Action::Y, "Retourner"}, {Action::Back, "Quitter"}};
-        else if (canResign()) commands = {{Action::X, "Annuler"}, {Action::Y, "Retourner"}, {Action::Minus, "Abandonner"}, {Action::Back, "Quitter"}};
-        else commands = {{Action::Y, "Retourner"}, {Action::Back, "Quitter"}};
-        keys(app, commands, ended);
+        if (warning_ && Web) commands = {{Action::Back, "Annuler"}};
+        else if (warning_) commands = {{Action::Confirm, "Choisir"}, {Action::Back, "Annuler"}};
+        else if (ended) commands = {{Action::Confirm, "Rejouer"}, {Action::X, "Bilan"}, {Action::Y, "Retourner"}, {Action::L, "Reculer"}, {Action::Back, "Quitter"}};
+        else if (!record_.atEnd()) {
+            // On regarde un coup passé : rien ne s'annule, on revient à la partie.
+            commands = {{Action::ZR, "Dernier coup"}, {Action::L, "Reculer"}, {Action::R, "Avancer"}, {Action::Back, "Quitter"}};
+            if (over) commands.insert(commands.end() - 1, {Action::X, "Bilan"});
+            else commands.insert(commands.end() - 1, {Action::Y, "Retourner"});
+        } else {
+            if (setup_.training && Web) commands = {{Action::X, "Annuler"}, {Action::Y, "Retourner"}, {Action::Back, "Quitter"}};
+            else if (setup_.training) commands = {{Action::X, "Annuler"}, {Action::Minus, "Aides"}, {Action::Y, "Retourner"}, {Action::Back, "Quitter"}};
+            else if (canResign()) commands = {{Action::X, "Annuler"}, {Action::Y, "Retourner"}, {Action::Minus, "Abandonner"}, {Action::Back, "Quitter"}};
+            else commands = {{Action::Y, "Retourner"}, {Action::Back, "Quitter"}};
+            if (record_.size() > 0) commands.insert(commands.begin(), {Action::L, "Reculer"});
+        }
+        keys(app, commands, ended || warning_ || (!record_.atEnd() && !trial_));
     }
 
     std::string subject(const App& app) const {
@@ -184,7 +286,7 @@ private:
 
     // --- Affiche de fin : le vainqueur remplit l'écran, une fois le dernier coup vu.
     bool posterUp(const App& app) const {
-        return poster_ && !setup_.training && status_.result != chess::Result::Ongoing && record_.atEnd() && app.now() - turnAt_ > 1400 && !app.dialogOpen();
+        return poster_ && !setup_.training && status_.result != chess::Result::Ongoing && record_.atEnd() && app.now() - turnAt_ > 1400 + falling() && !app.dialogOpen();
     }
 
     void drawPoster(App& app) {
@@ -207,6 +309,7 @@ private:
         end.leftText = setup_.bot ? say("« {0} »", {tr(line_)}) : tr(endText(status_));
         end.right = plural((record_.size() + 1) / 2, "coup", "coups");
         end.rightText = subject(app);
+        end.news = news_;
         poster(app, end, {{Action::Confirm, "Revanche"}, {Action::X, "Bilan complet"}, {Action::Y, "Voir le plateau"}, {Action::Back, "Menu"}});
     }
 
@@ -252,12 +355,16 @@ private:
         if (setup_.bot && !setup_.training) react(app, false, false);
     }
 
+    // Au mat, le roi tombe d'abord.
+    Uint32 falling() const { return status_.reason == chess::EndReason::Checkmate ? 450 : 0; }
+
     // Les deux camps ont fini : le bot réagit, puis la musique arrive avec l'affiche.
     void soundEnd(App& app) {
         const bool draw = status_.result == chess::Result::Draw;
         const bool lost = setup_.bot && !draw && (status_.result == chess::Result::WhiteWins) != (setup_.human == Color::White);
-        app.audio.play(draw ? "nulle" : lost ? "defaite" : "victoire", 1, 1, 1350);
-        if (setup_.bot && !setup_.training && !draw) app.audio.play(voiceOf(setup_.opponent) + (lost ? "-ricane" : "-decu"), 1, 1, 500);
+        app.audio.play(draw ? "nulle" : lost ? "defaite" : "victoire", 1, 1, 1350 + static_cast<int>(falling()));
+        if (setup_.bot && !setup_.training && !draw) app.audio.play(voiceOf(setup_.opponent) + (lost ? "-ricane" : "-decu"), 1, 1, falling() > 0 ? 1200 : 500);
+        if (setup_.bot && !draw) app.feel(lost ? App::Mood::Laughing : App::Mood::Sorry, falling() > 0 ? 1200 : 500);
     }
 
     // Une pièce de prise ou de perdue pour rien, échange et reprise comptés : le bot ricane ou s'étonne, sans insister.
@@ -281,6 +388,7 @@ private:
         if (gain < 3) return;
         spoken_ = ply;
         app.audio.play(voiceOf(setup_.opponent) + (byBot ? "-ricane" : "-surpris"), 1, 1, 450);
+        app.feel(byBot ? App::Mood::Laughing : App::Mood::Startled, 450);
     }
 
     // Range la partie finie dans l'historique.
@@ -352,7 +460,7 @@ private:
     // --- Entraînement
     bool aid(const App& app, TrainAid which) const { return setup_.training && app.settings.trainAids[which]; }
     bool humanToMove() const {
-        return record_.atEnd() && status_.result == chess::Result::Ongoing && (!setup_.bot || record_.last().sideToMove == setup_.human);
+        return !trial_ && record_.atEnd() && status_.result == chess::Result::Ongoing && (!setup_.bot || record_.last().sideToMove == setup_.human);
     }
 
     void updateAids(App& app, Input& input) {
@@ -389,6 +497,91 @@ private:
             const Evaluation* now = live_.position(record_.size());
             const std::size_t index = static_cast<std::size_t>(touched - BestZone);
             if (now != nullptr && index < now->lines.size()) play(app, now->lines[index].move);
+        }
+    }
+
+    // --- Avertissement : le coup est posé, et vérifié avant de compter.
+    void consider(App& app, const chess::Move& move) {
+        const Evaluation* now = live_.position(record_.size());
+        trial_ = std::make_unique<GameRecord>(record_);
+        trial_->play(move);
+        warning_.reset();
+        insist_ = false;
+        pickedAt_ = app.now();
+        board_.badge.clear();
+        board_.arrow.reset();
+        board_.threat.reset();
+        board_.attacked.clear();
+        attackedKey_.clear();
+        check_.ask(record_.last(), move, true, now == nullptr ? std::nullopt : std::optional(now->score));
+        board_.show(app, *trial_);
+    }
+
+    void weigh(App& app, const Input& input) {
+        if (input.action == Action::Plus) {
+            takeBack(app);
+            return leave(app, input.player);
+        }
+        if (input.action == Action::Back || input.action == Action::X) return takeBack(app);
+        board_.show(app, *trial_);
+        if (!warning_) {
+            const auto verdict = check_.take();
+            if (!verdict) return;
+            if (verdict->loss < Blunder) return confirm(app);
+            warning_ = verdict;
+            board_.wrong = trial_->moves().back().to;
+            board_.threat = verdict->reply;
+            app.audio.play("menace", Telling);
+            return;
+        }
+        if (input.direction()) {
+            insist_ = !insist_;
+            app.audio.play("cran", Telling);
+        }
+        const int touched = input.tapped ? app.hit(input.x, input.y) : -1;
+        if (touched == TakeBackZone || (input.action == Action::Confirm && !insist_)) takeBack(app);
+        else if (touched == TakeBackZone + 1 || input.action == Action::Confirm) confirm(app);
+    }
+
+    void closeTrial() {
+        check_.cancel();
+        trial_.reset();
+        warning_.reset();
+        board_.wrong = -1;
+        board_.threat.reset();
+    }
+
+    void takeBack(App& app) {
+        closeTrial();
+        app.audio.play("annule", Quiet);
+        board_.reset();
+        refresh(app);
+    }
+
+    void confirm(App& app) {
+        const chess::Move move = trial_->moves().back();
+        closeTrial();
+        play(app, move);
+        turnAt_ = pickedAt_;  // la vérification compte dans la pause du bot
+        refresh(app);
+    }
+
+    void drawWarning(App& app) {
+        const Theme& t = app.theme();
+        stage(app, sceneOf(250), ink::Red, "court/eff", upper(tr("Vraiment ?")), Jaw::Pout);
+        below(app, 250);
+        app.gfx.round({SidePanel.x, 250, SidePanel.w, KeysTop - 250}, 0, t.deep);
+        app.gfx.middle(say("Attention à {0}", {app.san(trial_->sans().back())}), Left, 290, 44, t.onDeep, Align::Left, Title, Right - Left);
+        app.gfx.paragraph(warning_->text, Left, 320, Right - Left, 20, t.onDeep, 50);
+        if (warning_->reply) app.gfx.middle(say("Réponse : {0}", {app.san(chess::toSan(trial_->last(), *warning_->reply))}), Left, 382, 18, t.soft, Align::Left, Bold, Right - Left);
+        static const char* const names[2] = {"Annuler ce coup", "Jouer quand même"};
+        for (int i = 0; i < 2; ++i) {
+            const SDL_Rect rect = tall() ? SDL_Rect{Left + i * ((Right - Left + 8) / 2), KeysTop - 74 - 76, (Right - Left - 8) / 2, 68} : SDL_Rect{Left, 408 + i * 70, Right - Left, 62};
+            const bool on = insist_ == (i == 1);
+            const SDL_Color ink = tile(app, rect, on ? t.accent : t.raised);
+            app.gfx.middle(names[i], rect.x + (tall() ? 14 : 22), rect.y + rect.h / 2, tall() ? 32 : 38, ink, Align::Left, Title, rect.w - (tall() ? 28 : 96));
+            if (on) key(app, "A", rect.x + rect.w - 40, rect.y + 31, 19, t.deep, t.onDeep);
+            app.zone(rect, TakeBackZone + i);
         }
     }
 
@@ -434,7 +627,8 @@ private:
     // Le jugement, en scène ; dessous, la barre d'évaluation et l'explication. Renvoie le bas du texte.
     int drawVerdict(App& app, bool ended) {
         const Theme& t = app.theme();
-        const SDL_Rect scene{SidePanel.x, 0, SidePanel.w, 250};
+        const SDL_Rect scene = sceneOf(250);
+        const int first = tall() ? scene.h - 62 : 38;
         const auto index = judging_ ? judged() : std::nullopt;
         const ReviewedMove* move = index ? live_.move(*index) : nullptr;
         SDL_Color ground = ink::Pink;
@@ -443,7 +637,7 @@ private:
             ground = {info.r, info.g, info.b, 255};
             verdict(app, scene, move->quality);
             const bool black = setup_.bot && setup_.human == Color::Black;
-            corner(app, scene.x + 20, 38, scoreText(black ? -move->after : move->after), setup_.bot ? "pour vous" : "pour les Blancs", inkOn(app, ground), Align::Left, 138);
+            corner(app, scene.x + besideButton(app, "Quitter"), first, scoreText(black ? -move->after : move->after), setup_.bot ? "pour vous" : "pour les Blancs", inkOn(app, ground), Align::Left, 138);
         } else {
             const bool mine = humanToMove();
             const std::string foe = setup_.bot ? lastMove(app, setup_.human == Color::White ? Color::Black : Color::White) : std::string{};
@@ -454,8 +648,9 @@ private:
             std::string detail = std::to_string(profile_.elo);
             const double accuracy = judging_ ? live_.side(setup_.human).accuracy : 0;
             if (accuracy > 0) detail = say("Précision {0}", {std::to_string(std::lround(accuracy))});
-            corner(app, scene.x + scene.w - 20, 38, shortName(profile_.name), detail, inkOn(app, ground), Align::Right, 138);
+            corner(app, scene.x + scene.w - 20, first, shortName(profile_.name), detail, inkOn(app, ground), Align::Right, 138);
         }
+        below(app, 250);
         app.gfx.round({SidePanel.x, 250, SidePanel.w, KeysTop - 250}, 0, t.deep);
         if (!judging_) return 262;
         if (const Evaluation* now = live_.position(record_.view())) target_ = winChance(now->score);
@@ -466,11 +661,15 @@ private:
             return 312;
         }
         app.gfx.middle(say(qualityInfo(move->quality).sentence, {app.san(record_.sans()[*index])}), Left, 286, 19, t.onDeep, Align::Left, Bold, Right - Left);
-        app.gfx.middle(move->comment, Left, 311, 17, t.onDeep, Align::Left, Plain, Right - Left);
-        if (!isError(move->quality) || !move->best) return 330;
+        const int room = std::clamp(AidsTop() - 420, 42, 66);  // deux ou trois lignes, selon l'écran
+        int y = 302 + app.gfx.paragraph(move->comment, Left, 302, Right - Left, 17, t.onDeep, room) + 8;
+        if (!isError(move->quality) || !move->best) return y;
         app.gfx.middle(say(humanToMove() ? "Meilleur : {0}. X pour l'annuler." : "Meilleur : {0}", {app.san(chess::toSan(record_.at(*index), *move->best))}),
-                       Left, 335, 17, t.accent, Align::Left, Bold, Right - Left);
-        return 354;
+                       Left, y + 11, 17, t.accent, Align::Left, Bold, Right - Left);
+        y += 26;
+        const int left = std::min(44, AidsTop() - 100 - y);
+        if (!move->better.empty() && left >= 20) y += app.gfx.paragraph(move->better, Left, y, Right - Left, 17, t.onDeep, left) + 6;
+        return y;
     }
 
     void drawBest(App& app, int y) {
@@ -496,6 +695,7 @@ private:
     // La phrase du moment, et la couleur de sa bande.
     std::pair<std::string, SDL_Color> situation(App& app, bool ended) const {
         const Theme& t = app.theme();
+        if (trial_) return {tr("Le chat vérifie votre coup..."), t.raisedToo};
         if (ended || !record_.atEnd()) return {statusText(ended), ended ? t.accent : t.raisedToo};
         if (!board_.premoves().empty()) {
             std::string text;
@@ -518,6 +718,12 @@ private:
     }
 
     void drawTraining(App& app, bool ended) {
+        if (warning_) drawWarning(app);
+        else drawAdvice(app, ended);
+        drawAids(app);
+    }
+
+    void drawAdvice(App& app, bool ended) {
         const Theme& t = app.theme();
         int y = drawVerdict(app, ended);
         if (ended) {
@@ -526,24 +732,32 @@ private:
             app.gfx.middle("Bilan complet de la partie", go.x + 18, go.y + 23, 30, word, Align::Left, Title, go.w - 36);
             app.zone(go, ReviewZone);
             y += 54;
-        } else if (aid(app, AidBest)) {
+        } else if (aid(app, AidBest) && y + 52 <= AidsTop()) {
             drawBest(app, y);
             y += 54;
         }
+        if (y + 42 > AidsTop()) return;  // un petit écran garde l'essentiel
         const auto [text, color] = situation(app, ended);
         const SDL_Rect strip{Left, y, Right - Left, 40};
         const SDL_Color ink = tile(app, strip, color);
         app.gfx.middle(text, strip.x + 14, strip.y + 20, 18, ink, Align::Left, Bold, strip.w - 28);
         y += 44;
-        moves_.view = {Left - 12, y, Right - Left + 24, 554 - y};
+        moves_.view = {Left - 12, y, Right - Left + 24, AidsTop() - 4 - y};
         moves_.draw(app, record_);
-        static const char* names[AidCount] = {"Bilan", "Coups", "Menaces", "Conseils", "Pré-coups"};
+    }
+
+    static int AidsTop() { return KeysTop - 74; }
+
+    void drawAids(App& app) {
+        const Theme& t = app.theme();
+        static const char* names[AidCount] = {"Bilan", "Coups", "Menaces", "Conseils", "Pré-coups", "Gaffes"};
         for (int i = 0; i < AidCount; ++i) {
-            const SDL_Rect rect{SidePanel.x + i * 112, 558, 112, 74};
+            const int x0 = SidePanel.x + SidePanel.w * i / AidCount, x1 = SidePanel.x + SidePanel.w * (i + 1) / AidCount;
+            const SDL_Rect rect{x0, AidsTop(), x1 - x0, 74};
             const bool on = app.settings.trainAids[i];
             const SDL_Color ground = chip_ == i ? t.accent : t.raisedToo, word = tile(app, rect, ground);
-            eye(app, {rect.x + 33, rect.y + 8, 46, 34}, on, chip_ == i ? word : on ? t.accent : t.soft, ground);
-            app.gfx.middle(names[i], rect.x + 56, rect.y + 56, 16, word, Align::Center, Plain, 104);
+            eye(app, {rect.x + rect.w / 2 - 23, rect.y + 8, 46, 34}, on, chip_ == i ? word : on ? t.accent : t.soft, ground);
+            app.gfx.middle(names[i], rect.x + rect.w / 2, rect.y + 56, 16, word, Align::Center, Plain, rect.w - 8);
             app.zone(rect, AidZone + i);
         }
     }
@@ -600,7 +814,6 @@ private:
         } else if (setup_.bot && !setup_.training) {
             soundReaction(app, byBot);
         }
-        if (status_.result == chess::Result::Draw) app.toast(endText(status_));
         if (setup_.bot && !setup_.training) react(app, byBot, capture);
     }
 
@@ -613,7 +826,9 @@ private:
             // Seule une victoire depuis un vrai départ et sans annulation compte.
             if (!humanWon || helped_ || !(setup_.chess960 || record_.keyAt(0) == chess::positionKey(chess::initialPosition()))) return;
             if (app.settings.beatenBots.insert(profile_.key).second) {
-                app.toast(say("Nouveau bot battu : {0} !", {profile_.name}));
+                News one{say("Nouveau bot battu : {0} !", {profile_.name}), tr("Nouveau bot battu"), shortName(profile_.name)};
+                one.bot = profile_.key;
+                app.announce(std::move(one));
                 app.settings.save();
             }
         } else if (byBot && status_.inCheck) {
@@ -624,6 +839,7 @@ private:
     }
 
     void botTurn(App& app) {
+        if (app.now() - turnAt_ > 500) app.think();
         if (!bot_.thinking()) {
             // Son répertoire d'abord, puis le livre général pour les plus forts.
             if (app.now() - turnAt_ < (setup_.training ? 1500U : botPause(500))) return;
@@ -659,7 +875,7 @@ private:
         helped_ = true;
         spoken_ = 0;
         app.audio.skipWaiting();
-        app.audio.play("annule");
+        app.audio.play("annule", Quiet);
         status_ = record_.status();
         turnAt_ = app.now();
         keep(app);
@@ -692,15 +908,19 @@ private:
     }
 
     void leave(App& app, int player) {
-        if (!canResign()) return app.pop();
-        app.ask("Quitter la partie ?", "Vous pourrez la reprendre plus tard.",
-                {"Continuer à jouer", "Quitter", "Abandonner la partie"}, [this, &app, player](int choice) {
-                    if (choice == 1) {
-                        keep(app);
-                        app.pop();
-                    }
-                    if (choice == 2) askResign(app, player);
-                }, true);
+        if (posterUp(app)) return app.home();
+        if (record_.size() == 0) return app.pop();
+        if (!canResign()) return app.leave("Quitter la partie ?");
+        std::vector<std::string> options{"Continuer à jouer", "Page précédente", "Menu principal", "Abandonner la partie"};
+        const bool nested = app.nested();
+        if (!nested) options.erase(options.begin() + 1);
+        app.ask("Quitter la partie ?", "Vous pourrez la reprendre plus tard.", options, [this, &app, player, nested](int choice) {
+            if (!nested && choice > 0) ++choice;
+            if (choice == 1 || choice == 2) keep(app);
+            if (choice == 1) app.pop();
+            if (choice == 2) app.home();
+            if (choice == 3) askResign(app, player);
+        }, true);
     }
 
     bool padsReady_ = true;
@@ -717,7 +937,14 @@ private:
     double chance_ = 50, target_ = 50;
     int chip_ = -1;
     bool judging_ = false;
-    bool poster_ = true;
+    static constexpr double Blunder = 20;  // points de chances de gain, le seuil d'une gaffe au bilan
+    std::unique_ptr<GameRecord> trial_;    // coup posé, en attente de l'avis du chat
+    MoveCheck check_;
+    std::optional<Refutation> warning_;
+    bool insist_ = false;
+    Uint32 pickedAt_ = 0;
+    bool poster_ = true, told_ = false;
+    std::vector<News> news_;  // sur l'affiche
     std::string line_;
     Uint32 turnAt_ = 0;
     int archived_ = 0;  // numéro dans l'historique

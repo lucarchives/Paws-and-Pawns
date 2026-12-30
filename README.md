@@ -6,7 +6,8 @@
 </p>
 
 <p align="center">
-  Chess with cats, for Nintendo Switch homebrew.<br>
+  Chess with cats, in your browser and for Nintendo Switch homebrew.<br>
+  <a href="https://lucarchives.github.io/Paws-and-Pawns/"><b>Play now</b></a> | <a href="https://github.com/lucarchives/Paws-and-Pawns/releases/latest"><b>Download the Switch app</b></a><br>
   <b>English</b> | <a href="README.fr.md">Français</a> | <a href="README.es.md">Español</a> | <a href="README.ru.md">Русский</a>
 </p>
 
@@ -14,12 +15,28 @@
 
 Every piece is a cat, every bot is a cat, and the one that grins when you blunder is the **Chesshire**
 (chess + Cheshire cat). Behind the whiskers is a complete chess app: bots, lessons, openings, puzzles and
-full game reviews, all offline. Chess.com and Lichess features need Wi-Fi.
+full game reviews, all offline. Chess.com and Lichess features need an internet connection.
 
-> [!IMPORTANT]
-> **Paws and Pawns is in development and there is no release yet.** You can already
-> [build the app](#build) yourself. The newest features shown here (daily session, skills, achievements, endgames,
-> mice and blunder warning) are not in the source code yet: they will come with the next update.
+| | Web app | Switch app |
+| --- | --- | --- |
+| **For** | iPhone, iPad, Android, Mac and PC | A Switch that can already run homebrew |
+| **Get it** | [Open the page](https://lucarchives.github.io/Paws-and-Pawns/) | [Download the `.zip`](https://github.com/lucarchives/Paws-and-Pawns/releases/latest) |
+| **Controls** | Touch or mouse | Touchscreen, controller or Joy-Con |
+
+Both come from the same code and have the same bots, lessons, puzzles and reviews. Progress is not shared between them.
+
+## On your phone
+
+![Paws and Pawns on iPhone](apercu/13-iphone.png)
+
+Every screen has an upright version, drawn for a phone held in one hand. To install it on an iPhone:
+
+1. Open **[lucarchives.github.io/Paws-and-Pawns](https://lucarchives.github.io/Paws-and-Pawns/)** in Safari.
+2. Tap **Share**, then **Add to Home Screen**.
+3. Open Paws and Pawns from its icon. It fills the screen and works offline.
+
+Install it before you start playing: the Home Screen app keeps its own games, separate from the Safari page. If you stay in
+Safari, it may erase them after a week without a visit. The web app needs iOS 15.4 or later, or a recent Chrome, Edge, Firefox or Safari.
 
 ## The cats
 
@@ -45,7 +62,7 @@ Each cat keeps the mark of its chess piece: cross, crown, battlements, mitre, se
 - **18 bots** from 250 to 3000 Elo, each with a character, an opening repertoire and a playing style. The three
   Masters play with Stockfish 11.
 - **16 famous players**, from Morphy to Carlsen: bots that imitate their openings and style, at the strength you choose.
-- **Two players on one console**, by touch or with one Joy-Con each.
+- **Two players on one screen**, by touch or, on Switch, with one Joy-Con each.
 - **Clocks, blitz and Chess960**, against bots or with two players.
 - **Online on Lichess**: rapid, classical, correspondence and challenges.
 - **Resume, resign or take back a move** whenever you need to.
@@ -74,14 +91,16 @@ Each cat keeps the mark of its chess piece: cross, crown, battlements, mitre, se
   The app also shows the themes you miss most.
 - **12 achievements** with eight grades, from Kitten to Lion. The latest ones appear on your profile.
 - **Blunder warning** in training: when a move loses a lot, the cat lets you take it back. You can switch it off.
-- **Full game review** on the console: brilliant moves, mistakes, missed chances, blunders, accuracy and best move.
-- **My mistakes**: the errors of your games become puzzles, which come back until you have understood them.
+- **Full game review** on your device: brilliant moves, mistakes, missed chances, blunders, accuracy and best move, with the reason behind every move, good or bad.
+  Play a different move at any point, and Stockfish shows you how the game would have gone.
+- **My mistakes**: the one or two most telling errors of each game become puzzles, which come back until you have
+  understood them.
 - **Profile and history**: estimated Elo, best openings, results against each bot, and PGN export.
 - **Chess.com profiles**: ratings and monthly archives, with a review of any game.
 
 ![Daily session, mistakes, blunder warning, training and history](apercu/08-progresser.png)
 ![Skills, themes to improve and achievements](apercu/12-competences.png)
-![Finishing and reviewing a game](apercu/09-bilan.png)
+![Finishing a game, reviewing it, and trying another move](apercu/09-bilan.png)
 
 ### Listen
 
@@ -94,16 +113,16 @@ Each cat keeps the mark of its chess piece: cross, crown, battlements, mitre, se
 
 ### In your language, in your colours
 
-The app is available in **13 languages** and follows the console language. It offers nine colour themes, including
+The app is available in **13 languages** and follows the language of your console or browser. It offers nine colour themes, including
 Light and OLED black. Besides the cats, you can choose mice, cats against mice, or classic pieces.
 
 ![OLED and Light themes](apercu/10-themes.png)
 
-## Install
+## Install on Switch
 
-You need a Switch that can already run homebrew.
+You need a Switch that can already run homebrew. For the web app, see [On your phone](#on-your-phone).
 
-1. When the first version is out, get the `.zip` from the [releases page](https://github.com/lucarchives/Paws-and-Pawns/releases). Until then, you can [build the app](#build).
+1. Download the `.zip` from the [latest release](https://github.com/lucarchives/Paws-and-Pawns/releases/latest).
 2. Extract it to the root of the SD card. The app goes to `switch/pawsandpawns.nro`.
 3. Open **Paws and Pawns** from the Homebrew Menu.
 
@@ -111,7 +130,9 @@ Settings, games and progress are stored in `switch/PawsAndPawns/`.
 
 ## Controls
 
-The touchscreen works everywhere: tap or drag pieces, and tap the button hints.
+The touchscreen works everywhere: tap or drag pieces, and tap the button hints. In the web app, a mouse does the same.
+
+On Switch:
 
 | Action | Controller | Joy-Con held sideways |
 | --- | --- | --- |
@@ -138,7 +159,7 @@ For two players, open **Two players** and choose:
   [public API](https://support.chess.com/en/articles/9650547-what-is-the-pubapi-and-how-do-i-use-it)
   does not let other apps play moves. Paws and Pawns only asks for a username, never a password.
 - **Lichess** games use the official Board API and a personal token with the `board:play` permission.
-  The token is stored unencrypted on the SD card, so sign out before lending it.
+  The token is stored unencrypted on the SD card, or in your browser for the web app: sign out before lending either.
 - Lichess puzzles and exercises need no account.
 
 ## Build
@@ -150,11 +171,12 @@ Docker is the only requirement.
 ```
 
 The script compiles the app, runs the tests and writes `dist/pawsandpawns.nro` and the SD card package
-`dist/PawsAndPawns-1.0.0.zip`.
+`dist/PawsAndPawns-1.0.0.zip`. For the web app, `./web/build.sh` writes a site ready to host in `dist/web`.
 
 | Folder | Contents |
 | --- | --- |
-| `src/` | Application code (C++17, SDL2) |
+| `src/` | Application code (C++17, SDL2), shared by both versions |
+| `web/` | Web page, network layer and build for the browser (Emscripten) |
 | `assets/` | Fonts, images, sounds, translations, puzzles and openings |
 | `tests/` | Rules, data, lesson and interface tests |
 | `tools/` | Scripts that generate art, sounds and data |
@@ -171,8 +193,7 @@ phrase, a tab, then its translation. `python3 tools/textes.py verifie` reports a
 
 ## Credits and license
 
-Made by **lucarchives**. Paws and Pawns is based on
-[Chess NX v2](https://github.com/DanyBOMB/Chess-NX) by DanyBOMB (MIT). It also uses
+Made by **lucarchives**. Paws and Pawns uses
 [Stockfish](https://github.com/official-stockfish/Stockfish) and [Lichess](https://database.lichess.org/) puzzles and
 openings. The cat voices are recordings from [Wikimedia Commons](https://commons.wikimedia.org/) by Tobias Puderer,
 PantheraLeo1359531, Dan Crosby, Luisalvaz and others. Images, sounds, fonts and data have their own licenses, listed in

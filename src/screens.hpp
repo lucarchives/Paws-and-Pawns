@@ -13,6 +13,7 @@ struct Pace;
 struct SDL_Rect;
 struct Lesson;
 struct Course;
+struct Endgame;
 struct PracticeStudy;
 class App;
 struct Puzzle;
@@ -56,8 +57,11 @@ void chooseSide(App& app, GameSetup& setup, int side);
 void setPace(GameSetup& setup, const Pace& pace);
 void drawStart(App& app, GameSetup& setup);  // position de départ, tirée au sort en Chess960
 std::string paceText(const Pace& pace);
+std::string shortPace(const Pace& pace);  // « Aucune », « 5 min », « Chess960 »
 void paceButton(App& app, const SDL_Rect& rect, const Pace& pace, bool focused, int id);
 void randomBot(App& app);  // un autre bot que l'actuel
+// Ce que le grand chat porte, à sa place sur la tête ; (x, y, s) comme pour le chat.
+void drawThing(App& app, const std::string& name, float x, float y, float s);
 void greet(App& app, const std::string& bot, int delay);  // sa voix, qui coupe celle du précédent
 std::unique_ptr<Screen> makeHomeScreen();
 std::unique_ptr<Screen> makeBotsScreen();
@@ -78,12 +82,20 @@ std::unique_ptr<Screen> makePathScreen();
 std::unique_ptr<Screen> makeLevelScreen(int level);  // cinq problèmes du parcours
 std::unique_ptr<Screen> makePuzzleScreen(PuzzleSource source, const std::string& theme);
 std::unique_ptr<Screen> makePuzzlesScreen(std::vector<Puzzle> queue);  // à la suite, sans classement
+std::unique_ptr<Screen> makeSessionPuzzlesScreen(std::vector<Puzzle> queue);  // séance du jour : ratés et nouveaux mêlés
 // revision : une fois jouée, on enchaîne avec la prochaine leçon à réviser.
 std::unique_ptr<Screen> makeLessonScreen(const Lesson& lesson, bool revision = false);
 const Lesson* lessonToRevise(const App& app);  // nullptr : rien à réviser aujourd'hui
 std::unique_ptr<Screen> makeProfileScreen();
 std::unique_ptr<Screen> makeHistoryScreen();
 std::unique_ptr<Screen> makeMistakesScreen();
+std::unique_ptr<Screen> makeMistakesReview(std::vector<std::string> positions);  // erreurs de partie, à la suite
+std::unique_ptr<Screen> makeStrengthsScreen();
+std::unique_ptr<Screen> makeAchievementsScreen(int chosen = 0);  // 0 compétences, 1 succès, 2 thèmes à travailler
+void gatherNews(App& app);  // succès et compétences gagnés depuis la dernière fois, ajoutés à app.news
+std::unique_ptr<Screen> makeDailyScreen();
+std::unique_ptr<Screen> makeEndgamesScreen();
+std::unique_ptr<Screen> makeEndgameScreen(const Endgame& endgame);
 std::unique_ptr<Screen> makeRushScreen();  // problèmes contre la montre
 std::unique_ptr<Screen> makeFamousGamesScreen();
 void openFamousGame(App& app, const FamousGame& game);  // demande : deviner ou regarder
@@ -98,6 +110,8 @@ std::unique_ptr<Screen> makeChessComScreen();
 std::unique_ptr<Screen> makeLichessScreen();
 std::unique_ptr<Screen> makeOnlineGameScreen();
 std::unique_ptr<Screen> makeSettingsScreen();
+std::unique_ptr<Screen> makeLanguageScreen(const App& app);
+std::unique_ptr<Screen> makeTutorialScreen(bool replay = false);  // replay : depuis les réglages, et non à la première ouverture
 std::unique_ptr<Screen> makeCreditsScreen();
 std::unique_ptr<Screen> makeUpdateScreen();
 std::unique_ptr<Screen> makeAppearanceScreen();

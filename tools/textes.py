@@ -17,9 +17,13 @@ TECHNICAL = re.compile(
     r"|.*/.*/.* [wb] .*"                           # FEN
     rf"|{MOVE}(?:[ |,]+{MOVE})*"                   # coups
     r"|[a-z0-9-]+|[A-Z]{2}|[a-z]+[A-Z][A-Za-z]*"   # clés
-    r"|(?=.*[0-9A-Z].*[0-9A-Z])[A-Za-z0-9]{8}")    # études Lichess
+    r"|(?=.*[0-9A-Z].*[0-9A-Z])[A-Za-z0-9]{8}"     # études Lichess
+    r"|(?:\\n)?[a-z]+\\t|[a-z]+/"               # champs des fichiers, préfixes des dessins
+    r"|[KQRBNP]+(?: [KQRBNP]+)?|[KQRBNP](?:[a-h][1-8] ?)+"  # matériel et pièces d'une position
+    r"|(?:promotion with|draw in) \d+(?:cp)?")    # but d'une finale
 LOWERCASE = set("""janvier février mars avril mai juin juillet août septembre octobre novembre décembre abandon pat coup coups
-partie parties victoire victoires nulle nulles langue langues ligne lignes exercice exercices variante variantes skin skins invalide invalides correspondance jour jours""".split())
+partie parties victoire victoires nulle nulles langue langues ligne lignes exercice exercices variante variantes skin skins invalide invalides correspondance jour jours
+position positions finale finales""".split())
 # Noms propres, mots anglais des formats lus en ligne, polices et variantes réservées au français.
 NAMES = set("""Malo Mina Gaspard Zoé Basile Nora Hugo Inès Malik Anna Sacha Yuki Viktor Elena Raphaël Iris Magnar Caïssa
 Chess Lichess LICHESS Chess.com CHESS.COM chess.com OLED Bullet Blitz Chess960 Language ChapterMode ChapterURL ChapterName
@@ -29,9 +33,12 @@ Termination FEN GET POST DELETE Grmtwuft mateIn1 mateIn2 mateIn3 zh-Hans zh-Hant
     " refusé", "variante d'échange", "variante d'avance", "variante classique", "ligne principale",
     "PawsAndPawns/1.0 (Nintendo Switch homebrew)", "PawsAndPawns/1.0 (Lichess Board API)", "Lichess game state synchronized.",
     "Lichess game state updated.", "Move accepted by Lichess.", "Lichess request completed.", "Authorization: Bearer ",
-    "Chess NX v2", "Stockfish 11", "Green Chess", "Alumni Sans, Onest", "MIT", "GPLv3", "CC0", "CC BY-SA, BY", "CC BY-SA 3.0", "OFL 1.1",
+    "Stockfish 11", "Green Chess", "Alumni Sans, Onest", "MIT", "GPLv3", "CC0", "CC BY-SA, BY", "CC BY-SA 3.0", "OFL 1.1",
     "Paws and Pawns", "Chesshire", "Liren", "Gotham", " / Language", "dent|", "Onest-Bold", "Onest-SemiBold", "AlumniSans-Black",
-    "Dessins introuvables : ", r"\xC5\x92", r"\xD0\x81", "NRO0", "PawsAndPawns-", "Content-Type: application/x-www-form-urlencoded", "Accept: application/x-ndjson"}
+    "Dessins introuvables : ", r"\xC5\x92", r"\xD0\x81", "NRO0", "PawsAndPawns-", "Content-Type: application/x-www-form-urlencoded", "Accept: application/x-ndjson",
+    # polices et mesures du navigateur
+    "Top", "Bottom", "px ", "#fff", "Hiragino Sans", "Yu Gothic", "Apple SD Gothic Neo", "Malgun Gothic", "PingFang SC", "PingFang TC",
+    "Microsoft YaHei", "Microsoft JhengHei", "Noto Sans CJK SC"}
 
 
 def shown(text):
@@ -52,6 +59,10 @@ def phrases():
             text = match.group(1).replace('\\"', '"')
             if (text in ("J1", "J2") or re.search(r"[A-Za-zÀ-ÿ]{2}", text) or re.search(r"\{\d\}", text)) and shown(text) and not text.startswith(("Audio clip", "Unable to")):
                 found.setdefault(text, path.name)
+    # Les phrases que la version web dit autrement.
+    touched = (ROOT / "src/lang.cpp").read_text().split("touched = {")[1].split("\n};")[0]
+    for text in re.findall(r'\{"[^"]*", "([^"]*)"\}', touched):
+        found.setdefault(text, "lang.cpp")
     return found
 
 

@@ -1,0 +1,16 @@
+{
+  "name": "Paws and Pawns",
+  "short_name": "Paws and Pawns",
+  "description": "Chess between cats: bots, puzzles, lessons and openings.",
+  "lang": "en",
+  "id": "./",
+  "start_url": "./?barre",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ff5233",
+  "theme_color": "#ff5233",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

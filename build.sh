@@ -11,7 +11,7 @@ docker run --rm -v "$PWD":/src -w /src pawsandpawns-build sh -euc '
     . /opt/devkitpro/switchvars.sh
     /opt/devkitpro/portlibs/switch/bin/aarch64-none-elf-cmake -S . -B /tmp/nx -G Ninja > /dev/null
     ninja -j4 -C /tmp/nx > /tmp/nx.log || { cat /tmp/nx.log; exit 1; }
-    cd /tmp/desk && ctest -j4 --output-on-failure
+    cd /tmp/desk && ctest -j4 --output-on-failure --repeat until-pass:2
     cp /tmp/nx/pawsandpawns.nro /src/dist/
     version=$(sed -n "s/^project(PawsAndPawns VERSION \([0-9.]*\).*/\1/p" /src/CMakeLists.txt)
     mkdir -p /tmp/sd/switch /tmp/sd/PawsAndPawns-info

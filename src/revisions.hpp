@@ -13,7 +13,7 @@ class GameRecord;
 struct Card {
     static constexpr int Steps = 5;
     static constexpr int Days[Steps] = {1, 3, 7, 16, 35};
-    int step = -1;  // -1 : jamais réussie
+    int step = -1;  // -1 : jamais vue
     int due = 0;    // numéro du jour
 
     void answer(bool success, int day) {
@@ -32,18 +32,28 @@ struct Mistake {
     std::string opponent;  // nom à afficher
     std::string date;
     int seen = 0;          // combien de fois cette erreur a été commise
-    Card card;
+    Card card{0, 0};       // la commettre vaut un échec : la première réussite compte
 
     bool learned() const { return card.step >= Learned; }
+};
+
+// Un problème de la base raté : il revient lui aussi.
+struct FailedPuzzle {
+    std::string id, date;
+    int seen = 0;  // combien de fois il a été raté
+    Card card;
+
+    bool learned() const { return card.step >= Mistake::Learned; }
 };
 
 class Revisions {
 public:
     static constexpr std::size_t Most = 300;
+    static constexpr std::size_t PerGame = 2;  // une partie en laisse une ou deux : assez pour apprendre, pas assez pour lasser
 
     void load(const std::string& directory);
 
-    // Ajoute les erreurs, coups manqués et gaffes d'une partie analysée ; renvoie combien sont nouveaux.
+    // Garde les erreurs les plus instructives d'une partie analysée ; renvoie combien sont nouvelles.
     int collect(const GameRecord& record, const Verdict& verdict, chess::Color human, const std::string& opponent, const std::string& date);
     const std::vector<Mistake>& mistakes() const { return mistakes_; }
     std::vector<std::string> dueMistakes(int day) const;  // positions à revoir, les plus en retard d'abord
@@ -51,6 +61,14 @@ public:
     void answer(const std::string& position, bool success, int day);
     void forget(const std::string& position);
     int learned() const;
+
+    const std::vector<FailedPuzzle>& puzzles() const { return puzzles_; }
+    std::vector<std::string> duePuzzles(int day) const;  // les plus en retard d'abord
+    bool knows(const std::string& id) const;
+    // Raté : il est retenu, ou repart de zéro. Réussi : il ne compte que s'il était à revoir.
+    void puzzle(const std::string& id, bool success, int day, const std::string& date);
+    void forgetPuzzle(const std::string& id);
+    std::size_t due(int day) const { return dueMistakes(day).size() + duePuzzles(day).size(); }
 
     // Leçons d'ouverture déjà jouées de mémoire, par nom.
     const std::map<std::string, Card>& openings() const { return openings_; }
@@ -61,8 +79,10 @@ public:
 private:
     void saveMistakes() const;
     void saveOpenings() const;
+    void savePuzzles() const;
 
     std::string directory_;
     std::vector<Mistake> mistakes_;
+    std::vector<FailedPuzzle> puzzles_;
     std::map<std::string, Card> openings_;
 };

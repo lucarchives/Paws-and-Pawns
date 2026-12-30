@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <map>
 #include <unordered_map>
 
 #ifdef PAWS_SWITCH
@@ -103,10 +104,56 @@ void setLanguage(const std::string& code, const std::string& assetDirectory) {
     load(folder + wanted + ".tsv");
 }
 
+#ifdef PAWS_WEB
+namespace {
+// Sans manette ni console, ces phrases-là se disent autrement.
+const std::map<std::string, std::string> touched = {
+    {"A pour réessayer", "Touchez « Réessayer »"},
+    {"A pour la suivante", "Touchez « Suivant »"},
+    {"A pour recommencer, X pour explorer la suite", "Recommencez, ou explorez la suite"},
+    {"A pour voir votre résultat", "Touchez « Suivant » pour votre résultat"},
+    {"A pour continuer", "Touchez « Suivant »"},
+    {"Niveau {0}. A pour continuer", "Niveau {0}"},
+    {"R pour dérouler les coups", "Déroulez les coups avec « Avancer »"},
+    {"Réessayez, ou X pour un indice", "Réessayez, ou demandez un indice"},
+    {"Jouez la pièce en vert, ou Y pour voir le coup", "Jouez la pièce en vert"},
+    {"A pour rejouer", "La partie est finie"},
+    {"A pour deviner les coups à votre tour", "À vous de deviner les coups"},
+    {"A pour le coup suivant", "Avancez coup par coup"},
+    {"X pour annuler votre dernier coup", "Annulez votre dernier coup"},
+    {"Ce pion ne peut plus la prendre. Y pour recommencer.", "Ce pion ne peut plus la prendre."},
+    {"X pour annuler", "Recherche en cours"},
+    {"X pour le bilan complet, A pour revenir au menu", "La partie est finie"},
+    {"Nulle proposée par l'adversaire, X pour répondre", "Nulle proposée par l'adversaire"},
+    {"L'adversaire propose la nulle (X pour répondre)", "L'adversaire propose la nulle"},
+    {"Meilleur : {0}. X pour l'annuler.", "Meilleur : {0}"},
+    {"Pré-coup : {0}  (B annule)", "Pré-coup : {0}"},
+    {"Pré-coups : {0}  (B annule)", "Pré-coups : {0}"},
+    {"Finir une partie à deux sur la console.", "Finir une partie à deux."},
+    {"Langue de la console", "Langue de l'appareil"},
+    {"Suit la langue de la console", "Celle de l'appareil"},
+    {"Par défaut, celle de la console", "Par défaut, celle de l'appareil"},
+    {"Écriture impossible sur la carte SD", "Enregistrement impossible"},
+    {"Le jeton sera révoqué et effacé de la console.", "Le jeton sera révoqué et effacé de l'appareil."},
+    {"Il est enregistré en clair sur la carte SD : ne la prêtez pas sans vous déconnecter", "Il reste sur cet appareil : ne le prêtez pas sans vous déconnecter"},
+    {"Les boutons et l'écran tactile", "Toucher, faire glisser, revenir"},
+};
+}  // namespace
+
+std::string tr(const std::string& text) {
+    const auto other = touched.find(text);
+    const std::string& french = other == touched.end() ? text : other->second;
+    const auto found = phrases.find(french);
+    if (found != phrases.end()) return found->second;
+    const auto usual = phrases.find(text);  // pas encore traduite : la phrase de la console vaut mieux que du français
+    return usual == phrases.end() ? french : usual->second;
+}
+#else
 std::string tr(const std::string& french) {
     const auto found = phrases.find(french);
     return found == phrases.end() ? french : found->second;
 }
+#endif
 
 std::string say(const std::string& french, std::initializer_list<std::string> values) {
     return fill(tr(french), values);
@@ -132,7 +179,7 @@ std::string decimal(double value, bool sign) {
     return result;
 }
 
-std::string plural(std::size_t count, const std::string& singular, const std::string& several) {
+std::string agreed(std::size_t count, const std::string& singular, const std::string& several) {
     const std::string code = language().code;
     std::string words;
     if (code == "ru") {
@@ -149,6 +196,11 @@ std::string plural(std::size_t count, const std::string& singular, const std::st
         const bool zeroIsSingular = code == "fr" || code == "pt-BR";
         words = tr(count == 1 || (count == 0 && zeroIsSingular) ? singular : several);
     }
+    return words;
+}
+
+std::string plural(std::size_t count, const std::string& singular, const std::string& several) {
+    const std::string words = agreed(count, singular, several);
     const std::string number = std::to_string(count);
     // En japonais, chinois et coréen, la traduction place elle-même le nombre.
     return words.find("{0}") == std::string::npos ? number + " " + words : fill(words, {number});

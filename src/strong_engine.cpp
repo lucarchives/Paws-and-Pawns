@@ -99,6 +99,11 @@ std::vector<chess::RootMove> analyse(const Request& request, const std::atomic<b
         // Un coup choisi exprès par Stockfish bridé peut ne pas avoir de note : il reste jouable.
         if (value == -VALUE_INFINITE && full) break;
         result.push_back({*move, value == -VALUE_INFINITE ? 0 : centipawns(value)});
+        for (std::size_t i = 0; i < root.pv.size() && i < 10 && root.pv[i] != MOVE_NONE; ++i) {
+            const auto next = chess::parseUci(UCI::move(root.pv[i], request.start.chess960));
+            if (!next) break;
+            result.back().line.push_back(*next);
+        }
     }
     return result;
 }

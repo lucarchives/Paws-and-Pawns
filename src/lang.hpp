@@ -26,4 +26,7 @@ std::string say(const std::string& french, std::initializer_list<std::string> va
 std::string percent(int value);  // 72 % ou 72%, selon la langue
 std::string decimal(double value, bool sign = false);  // 87,3 ou 87.3, selon la langue
 std::string plural(std::size_t count, const std::string& singular, const std::string& several);
+// Le même mot, accordé, quand le nombre est dessiné à part.
+std::string agreed(std::size_t count, const std::string& singular, const std::string& several);
 std::string localSan(const std::string& san);
+inline bool plainLetters = false;  // les réglages gardent les lettres anglaises : suivi par App à chaque image
