@@ -22,13 +22,15 @@ async function keep(request, answer) {
 
 self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('range')) return;
+  // « no-store » : l'app demande seulement s'il existe une version plus récente, rien n'est à garder.
+  if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('range') || request.cache === 'no-store') return;
   event.respondWith((async () => {
     const versioned = url.searchParams.has('v');
     const kept = versioned && await caches.match(request);
     if (kept) return isolated(kept);
     try {
-      const answer = await fetch(request);
+      // La page elle-même est toujours redemandée : sans quoi le navigateur garde l'ancienne version plusieurs minutes.
+      const answer = await (request.mode === 'navigate' ? fetch(request.url, {cache: 'no-cache', credentials: 'same-origin'}) : fetch(request));
       if (answer.ok) event.waitUntil(keep(request, answer.clone()).catch(() => {}));
       return isolated(answer);
     } catch (error) {
