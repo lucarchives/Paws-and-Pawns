@@ -10,12 +10,12 @@ COMMUN := -pthread -fwasm-exceptions -w -Wno-c++11-narrowing -DNDEBUG -DIS_64BIT
 APP := $(filter-out $(RACINE)/src/main.cpp,$(wildcard $(RACINE)/src/*.cpp)) $(wildcard $(RACINE)/web/*.cpp)
 MOTEUR := $(filter-out %/main.cpp,$(wildcard $(RACINE)/third_party/stockfish/*.cpp $(RACINE)/third_party/stockfish/syzygy/*.cpp))
 OBJETS := $(patsubst $(RACINE)/%.cpp,$(TRAVAIL)/%.o,$(APP) $(MOTEUR))
-HABILLAGE := $(addprefix $(RACINE)/web/,coque.html avant.js sw.js manifest.webmanifest icone-180.png icone-192.png icone-512.png)
+HABILLAGE := $(addprefix $(RACINE)/web/,coque.html avant.js progression.js sw.js manifest.webmanifest icone-180.png icone-192.png icone-512.png)
 
 $(SORTIE)/index.html: $(TRAVAIL)/index.html
 	mkdir -p $(SORTIE)
 	cp $(TRAVAIL)/index.{html,js,wasm,data} $(RACINE)/web/{sw.js,manifest.webmanifest,icone-180.png,icone-192.png,icone-512.png} $(SORTIE)/
-	v=$$(cat $(SORTIE)/index.js $(SORTIE)/index.wasm $(SORTIE)/index.data | sha1sum | cut -c1-10); sed -i "s/__VERSION__/$$v/g; s/__OCTETS__/$$(stat -c %s $(SORTIE)/index.data)/g" $(SORTIE)/index.html
+	v=$$(cat $(SORTIE)/index.html $(SORTIE)/sw.js $(SORTIE)/index.js $(SORTIE)/index.wasm $(SORTIE)/index.data | sha1sum | cut -c1-10); sed -i "s/__VERSION__/$$v/g; s/__OCTETS__/$$(stat -c %s $(SORTIE)/index.data)/g" $(SORTIE)/index.html
 	touch $(SORTIE)/.nojekyll
 	for f in COPYING LICENSE THIRD_PARTY_NOTICES; do cp $(RACINE)/$$f $(SORTIE)/$$f.txt; done
 
@@ -23,7 +23,7 @@ $(TRAVAIL)/index.html: $(OBJETS) $(HABILLAGE) $(shell find $(RACINE)/assets -typ
 	em++ -O2 -pthread -fwasm-exceptions $(OBJETS) -o $@ $(PORTS) -lidbfs.js \
 	  -sPTHREAD_POOL_SIZE=8 -sINITIAL_MEMORY=268435456 -sSTACK_SIZE=1048576 -sDEFAULT_PTHREAD_STACK_SIZE=2097152 \
 	  -sFORCE_FILESYSTEM=1 -sEXPORTED_RUNTIME_METHODS=FS -sENVIRONMENT=web,worker \
-	  --preload-file $(RACINE)/assets@/assets --exclude-file '*.DS_Store' --shell-file $(RACINE)/web/coque.html --pre-js $(RACINE)/web/avant.js
+	  --preload-file $(RACINE)/assets@/assets --exclude-file '*.DS_Store' --shell-file $(RACINE)/web/coque.html --pre-js $(RACINE)/web/avant.js --pre-js $(RACINE)/web/progression.js
 
 $(TRAVAIL)/third_party/%.o: $(RACINE)/third_party/%.cpp
 	@mkdir -p $(@D)

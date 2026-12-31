@@ -40,6 +40,10 @@ Instálala antes de empezar a jugar: la aplicación de la pantalla de inicio gua
 la página de Safari. Si te quedas en Safari, puede borrarlas tras una semana sin visitas. Hace falta iOS 15.4 o posterior,
 o una versión reciente de Chrome, Edge, Firefox o Safari.
 
+Las nuevas versiones se instalan solas y conservan tu progreso: deja el icono en su sitio, porque quitarlo puede borrar tus
+partidas. Por seguridad, o para cambiar de teléfono, guarda una copia en **Ajustes**, luego **Mi progreso**, y recupérala en la
+misma página.
+
 ## Los gatos
 
 ![Las doce piezas](apercu/02-pieces.png)

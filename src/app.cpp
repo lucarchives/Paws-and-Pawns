@@ -290,6 +290,15 @@ bool App::frame(const Input& raw) {
     if (now_ - achievementsAt_ >= 1000) {
         achievementsAt_ = now_;
         achievements.watch(*this);
+#ifdef __EMSCRIPTEN__
+        // Une version plus récente est en ligne : la page se recharge au menu, une fois l'annonce lue.
+        static bool renewing = false;
+        if (home && !dialog_ && EM_ASM_INT({ return Module.neuve ? 1 : 0; }) != 0) {
+            if (renewing) EM_ASM({ Module.renouvelle(); });
+            else toast(tr("Nouvelle version, un instant"));
+            renewing = true;
+        }
+#endif
         if (home && !toasting() && !dialog_) {
             gatherNews(*this);
             if (!news.empty()) {

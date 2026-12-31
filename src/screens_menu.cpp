@@ -8,6 +8,19 @@
 #include <cmath>
 #include <algorithm>
 #include <tuple>
+#ifdef PAWS_WEB
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+// Les vrais boutons de la page, posés sur ceux que l'app dessine : voir web/progression.js.
+EM_JS(void, webButton, (const char* name, const char* label, int x, int y, int w, int h, int wide, int high), {
+    Module.progression.pose(UTF8ToString(name), UTF8ToString(label), x, y, w, h, wide, high);
+});
+EM_JS(void, webWords, (const char* replace, const char* refuse), { Module.progression.dis(UTF8ToString(replace), UTF8ToString(refuse)); });
+#else
+void webButton(const char*, const char*, int, int, int, int, int, int) {}
+void webWords(const char*, const char*) {}
+#endif
+#endif
 
 namespace {
 
@@ -1379,6 +1392,37 @@ public:
     }
 };
 
+#ifdef PAWS_WEB
+// Dans un navigateur, la progression part avec l'icône de l'app : une copie la garde, ou la passe à un autre appareil.
+class ProgressScreen : public Screen {
+public:
+    void update(App& app, const Input& input) override {
+        if (input.action == Action::Back) app.pop();
+    }
+
+    void draw(App& app) override {
+        webWords(tr("Remplacer la progression de cet appareil par cette copie ?").c_str(), tr("Ce fichier n'est pas une copie de Paws and Pawns.").c_str());
+        column(app, "chat/calme", {upper(tr("Profil"))}, "Sur cet appareil", "Vos parties, succès et réglages partent avec l'icône de l'app si vous la retirez. Gardez-en une copie.");
+        title(app, "Ma progression", Content.x);
+        if (tall()) backButton(app);
+        struct Offer { const char *name, *label, *detail; };
+        static constexpr Offer offers[] = {{"copie", "Enregistrer une copie", "Un fichier à ranger où vous voulez"},
+                                           {"reprise", "Reprendre une copie", "Elle remplace la progression de cet appareil"}};
+        SDL_Rect rect{Content.x, Content.y, Content.w, 104};
+        for (const Offer& offer : offers) {
+            const SDL_Color ink = tile(app, rect, &offer == offers ? app.theme().accent : app.theme().card);
+            app.gfx.middle(offer.label, rect.x + 22, rect.y + 39, 42, ink, Align::Left, Title, rect.w - 80);
+            app.gfx.middle(offer.detail, rect.x + 22, rect.y + 75, 19, ink, Align::Left, Plain, rect.w - 80);
+            chevron(app, rect.x + rect.w - 28, rect.y + rect.h / 2, 11, ink);
+            webButton(offer.name, tr(offer.label).c_str(), rect.x, rect.y, rect.w, rect.h, ScreenWidth, ScreenHeight);
+            rect.y += rect.h + 8;
+        }
+        app.gfx.paragraph("Les mises à jour se font seules et gardent votre progression : inutile de remettre l'icône.", Content.x, rect.y + 12, Content.w, 19, app.theme().onBack);
+        if (!tall()) footer(app, {{Action::Back, "Retour"}}, Content.x);
+    }
+};
+#endif
+
 class SettingsScreen : public Screen {
 public:
     void update(App& app, const Input& input) override {
@@ -1388,6 +1432,9 @@ public:
         if (chosen == UpdateId) app.push(makeUpdateScreen());
         else if (chosen == TutorialId) app.push(makeTutorialScreen(true));
         else if (chosen == CreditsId) app.push(makeCreditsScreen());
+#ifdef PAWS_WEB
+        else if (chosen == ProgressId) app.push(std::make_unique<ProgressScreen>());
+#endif
     }
 
     void drawTall(App& app) {
@@ -1397,6 +1444,8 @@ public:
         static constexpr setting::Row rows[] = {setting::Effects, setting::Music, setting::Animations, setting::LegalMoves, setting::Coordinates, setting::Letters, setting::Tongue};
         int need = 74;
         for (const setting::Row row : rows) need += setting::heightOf(row) + 6;
+        const bool apart = Content.h >= need + 74;  // sinon, trois boutons sur la même ligne
+        if (apart) need += 74;
         if (Content.h >= need + 152) column(app, "chat/calme", {upper(language().name), Jaw::Flat, 202, 82}, "Paws and Pawns",
                                             say("Version {0}, par lucarchives. Logiciel libre, GPLv3.", {update::currentVersion()}));
         // Ce qui reste de place écarte un peu les lignes.
@@ -1407,12 +1456,18 @@ public:
             setting::draw(app, row, rect, focus_);
             rect.y += rect.h + gap;
         }
-        static const char* last[2] = {"Par où commencer", "Crédits"};
-        for (int i = 0; i < 2; ++i) {
-            const SDL_Rect button{16 + i * 267, rect.y, 261, 68};
+        if (apart) {
+            rect.h = 68;
+            setting::line(app, rect, ProgressId, false, "Ma progression", "La garder ou la reprendre", tr("Copie"));
+            rect.y += rect.h + gap;
+        }
+        static const char* last[3] = {"Par où commencer", "Crédits", "Ma progression"};
+        const int count = apart ? 2 : 3, step = (Content.w + 6) / count;
+        for (int i = 0; i < count; ++i) {
+            const SDL_Rect button{Content.x + i * step, rect.y, step - 6, 68};
             const SDL_Color ink = tile(app, button, app.theme().card);
             app.gfx.middle(last[i], button.x + button.w / 2, button.y + 34, 33, ink, Align::Center, Title, button.w - 20);
-            app.zone(button, i == 0 ? TutorialId : CreditsId);
+            app.zone(button, i == 0 ? TutorialId : i == 1 ? CreditsId : ProgressId);
         }
     }
 
@@ -1427,10 +1482,10 @@ public:
             setting::draw(app, row, rect, focus_);
             rect.y += setting::Step;
         }
-        if (!Web) {  // une page web est toujours à jour
-            setting::line(app, rect, UpdateId, focus_.id == UpdateId, "Mise à jour", "Cherche une nouvelle version sur GitHub", update::currentVersion());
-            rect.y += setting::Step;
-        }
+        // Une page web se met à jour seule, mais sa progression tient à son icône.
+        if (Web) setting::line(app, rect, ProgressId, focus_.id == ProgressId, "Ma progression", "La garder ou la reprendre", tr("Copie"));
+        else setting::line(app, rect, UpdateId, focus_.id == UpdateId, "Mise à jour", "Cherche une nouvelle version sur GitHub", update::currentVersion());
+        rect.y += setting::Step;
         rect.w = (Content.w - 6) / 2;
         setting::line(app, rect, TutorialId, focus_.id == TutorialId, "Par où commencer", "La page de bienvenue", "Voir");
         rect.x += rect.w + 6;
@@ -1439,7 +1494,7 @@ public:
     }
 
 private:
-    enum { UpdateId = 20, TutorialId, CreditsId };
+    enum { UpdateId = 20, TutorialId, CreditsId, ProgressId };
     Focus focus_{setting::Tongue};
 };
 

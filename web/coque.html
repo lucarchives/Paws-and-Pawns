@@ -96,6 +96,34 @@ var Module = {
 document.getElementById('canvas').addEventListener('mousedown', function (e) {
   this.dispatchEvent(new MouseEvent('mousemove', { clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, bubbles: true }));
 }, true);
+// Le téléphone garde l'app en mémoire, parfois plusieurs jours : quand on y revient, elle regarde s'il existe une version plus récente.
+// L'app se recharge alors d'elle-même au menu, sans toucher à la progression : inutile de remettre l'icône.
+(function () {
+  var version = '__VERSION__', demande = false;
+  function regarde() {
+    if (document.visibilityState !== 'visible' || demande || Module.neuve) return;
+    demande = true;
+    fetch('./', { cache: 'no-store' }).then(function (page) { return page.ok ? page.text() : ''; }).then(function (texte) {
+      var autre = /index\.js\?v=([0-9a-f]{10})/.exec(texte), deja = '';
+      try { deja = sessionStorage.getItem('version'); } catch (e) {}
+      // Jamais deux rechargements pour la même version, si l'hébergeur hésite encore entre les deux.
+      if (autre && autre[1] !== version && autre[1] !== deja) Module.neuve = autre[1];
+    }).catch(function () {}).then(function () { demande = false; });
+  }
+  // Un téléphone n'annonce pas toujours le retour à l'app de la même façon.
+  document.addEventListener('visibilitychange', regarde);
+  addEventListener('pageshow', regarde);
+  addEventListener('focus', regarde);
+  setInterval(regarde, 600000);
+  Module.renouvelle = function () {
+    if (Module.renouvele) return;
+    Module.renouvele = true;
+    try { sessionStorage.setItem('version', Module.neuve); } catch (e) {}
+    var repars = function () { location.reload(); };
+    setTimeout(repars, 3000);
+    if (Module.relu) Module.FS.syncfs(false, repars); else repars();  // la progression d'abord
+  };
+})();
 // Les calculs en parallèle demandent une page isolée. Si l'hébergeur ne le fait pas, sw.js s'en charge, après un rechargement.
 (function () {
   var etat = document.getElementById('etat'), francais = /^fr/i.test(navigator.language || '');

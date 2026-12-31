@@ -38,6 +38,9 @@ Every screen has an upright version, drawn for a phone held in one hand. To inst
 Install it before you start playing: the Home Screen app keeps its own games, separate from the Safari page. If you stay in
 Safari, it may erase them after a week without a visit. The web app needs iOS 15.4 or later, or a recent Chrome, Edge, Firefox or Safari.
 
+New versions install by themselves and keep your progress, so leave the icon in place: removing it can erase your games. To be safe,
+or to change phones, save a copy under **Settings**, then **My progress**, and restore it from the same page.
+
 ## The cats
 
 ![The twelve pieces](apercu/02-pieces.png)

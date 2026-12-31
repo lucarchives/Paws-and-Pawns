@@ -40,6 +40,10 @@ Installez-la avant de commencer à jouer : l'application de l'écran d'accueil g
 de la page Safari. Si vous restez dans Safari, il peut les effacer après une semaine sans visite. Il faut iOS 15.4 ou plus
 récent, ou une version récente de Chrome, Edge, Firefox ou Safari.
 
+Les nouvelles versions s'installent seules et gardent votre progression : laissez l'icône en place, la retirer peut effacer vos
+parties. Par sécurité, ou pour changer de téléphone, enregistrez une copie dans **Réglages**, puis **Ma progression** ; elle se
+reprend sur la même page.
+
 ## Les chats
 
 ![Les douze pièces](apercu/02-pieces.png)
