@@ -71,9 +71,8 @@ namespace {
 // Ce que le grand chat porte, une chose par rubrique. Quand on en change, il secoue la tête : la sienne tombe, la suivante arrive d'en haut et rebondit.
 // Ce que le chat fait quand on le touche : de combien il se déplace, en unités de son dessin.
 struct Antics {
-    float dip = 0, sway = 0;   // il s'enfonce, il se dandine
+    float dip = 0, sway = 0;   // il s'enfonce, jusqu'à disparaître, il se dandine
     float thing = 0, spin = 0; // ce qu'il porte s'envole au-dessus de sa tête et tourne
-    float sink = 0;            // sa tête descend, et le sourire reste
     bool laughing = false;     // les yeux rieurs
 };
 
@@ -92,13 +91,13 @@ public:
         const float since = wornAt_ == 0 ? 9.0F : (now - wornAt_) / 1000.0F;
         const float hit = since - Hit, dent = hit > 0 && !worn_.empty() ? std::sin(hit * 21) * std::exp(-hit * 9) : 0;
         const float shake = since < 0.3F ? std::sin(since * 40) * 9 * (1 - since / 0.3F) : 0;
-        const float cx = x + (shake + antics.sway) * s, cy = y + (std::max(-6.0F, dent * 20) + antics.dip) * s, head = cy + antics.sink * s;
+        const float cx = x + (shake + antics.sway) * s, cy = y + (std::max(-6.0F, dent * 20) + antics.dip) * s;
         const Gfx::Squashed body(app.gfx, {cx + 432 * s, cy + 740 * s}, 1, 1 + app.gesture().y + (app.asleep() ? 0.006F * std::sin(now * 0.0022F) : 0));  // endormi, il respire
         const bool glasses = worn_ == "accueil/monture";
-        app.gfx.cat(antics.laughing ? glasses ? "accueil/rire-lunettes" : "accueil/rire" : glasses ? "accueil/lunettes" : "accueil/normal", cx, head, s, app.theme().back, !antics.laughing && app.eyesShut());
-        if (antics.sink <= 0) face(cx, cy);
+        app.gfx.cat(antics.laughing ? glasses ? "accueil/rire-lunettes" : "accueil/rire" : glasses ? "accueil/lunettes" : "accueil/normal", cx, cy, s, app.theme().back, !antics.laughing && app.eyesShut());
+        face(cx, cy);
         if (!worn_.empty()) {
-            const float up = head - ((1 - landing(since)) * 330 + antics.thing) * s;
+            const float up = cy - ((1 - landing(since)) * 330 + antics.thing) * s;
             const Look look = lookOf(worn_);
             if (antics.spin != 0) {
                 const Gfx::Spun spun(app.gfx, {cx + look.cx * s, up + look.cy * s}, look.spin < 0 ? -antics.spin : antics.spin);
@@ -107,7 +106,6 @@ public:
                 drawThing(app, worn_, cx, up, s);
             }
         }
-        if (antics.sink > 0) face(cx, cy);  // le sourire flotte devant
         for (const Fall& fall : falls_) {
             const float u = (now - fall.at) / 1000.0F;
             const Look look = lookOf(fall.name);
@@ -425,7 +423,7 @@ private:
         costume_.draw(app, things[tab_], x, y, s, [&](float cx, float cy) {
             const SDL_FRect mouth{cx + 82 * s, cy + (grin ? 414 : 446) * s, 700 * s, (grin ? 278 : 226) * s};
             const Gfx::Squashed squashed(app.gfx, {cx + 432 * s, mouth.y + mouth.h * 0.35F}, 0.75F + 0.25F * open, 0.2F + 0.8F * open);
-            app.gfx.mouth(mouth, jaw, lips(t, antics(app, tab_)), bend);
+            app.gfx.mouth(mouth, jaw, t.jaw, bend);
             app.gfx.teeth(word, mouth, jaw, t.teeth, bend, grin ? 0.05F : 0.075F, letters(word) < 7 ? 0.13F : 0.06F);
         }, antics(app, tab_));
     }
@@ -538,7 +536,7 @@ private:
         costume_.draw(app, thing, 432 * (1 - s), static_cast<float>(SafeTop), s, [&](float cx, float cy) {
             const SDL_FRect moved{mouth.x * s + cx, mouth.y * s + cy, mouth.w * s, mouth.h * s};
             const Gfx::Squashed squashed(app.gfx, {432 * s + cx, moved.y + moved.h * 0.35F}, 0.75F + 0.25F * open, 0.2F + 0.8F * open);
-            app.gfx.mouth(moved, jaw, lips(t, antics(app, wanted)), bend);
+            app.gfx.mouth(moved, jaw, t.jaw, bend);
             app.gfx.teeth(word, moved, jaw, t.teeth, bend, grin ? 0.05F : 0.075F, letters(word) < 7 ? 0.15F : grin ? 0.075F : 0.06F);
         }, antics(app, wanted));
     }
@@ -570,13 +568,6 @@ private:
         static const char* const words[] = {"Miaou", "Oh", "Hihi"};
         return words[said - Spoken];
     }
-    // Resté seul, le sourire se détache du fond sans avaler ses dents : sa couleur, sinon celle du chat, sinon celle de ses yeux.
-    static SDL_Color lips(const Theme& t, const Antics& a) {
-        if (a.sink <= 0) return t.jaw;
-        const auto apart = [](SDL_Color one, SDL_Color two) { return std::abs(one.r - two.r) + std::abs(one.g - two.g) + std::abs(one.b - two.b) > 150; };
-        const SDL_Color alone = apart(t.jaw, t.back) ? t.jaw : apart(t.cat, t.teeth) && apart(t.cat, t.back) ? t.cat : t.accent;
-        return mix(t.jaw, alone, std::min(1.0F, a.sink / 420));
-    }
     // Deux coups de dents.
     float bite(const App& app) const {
         if (actAt_ == 0 || act_ != Bite || app.motion.still || since(app) > 0.52F) return 1;
@@ -600,7 +591,7 @@ private:
                 else a.dip = std::max(-6.0F, 20 * std::sin(landed * 21) * std::exp(-landed * 9));
                 break;
             }
-            case Vanish: a.sink = 760 * (Motion::ease(u / 0.45F) - Motion::ease((u - 1.35F) / 0.45F)); break;
+            case Vanish: a.dip = 760 * (Motion::ease(u / 0.45F) - Motion::ease((u - 1.0F) / 0.45F)); break;  // tout entier, puis il remonte
             default: break;
         }
         return a;

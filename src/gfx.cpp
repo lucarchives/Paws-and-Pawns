@@ -21,6 +21,11 @@
 namespace {
 
 constexpr int DiscSize = 128;
+SDL_Rect cut{};  // la découpe en cours, en unités de la page
+
+// À la verticale, la page a la forme de l'écran à une unité près : elle le couvre alors en entier, quitte à déborder d'un pixel,
+// plutôt que de laisser au bas une ligne de la couleur du fond.
+bool covers(int width, int height, int page) { return height > width && page == TallWidth * height / width; }
 
 SDL_Texture* alphaTexture(SDL_Renderer* renderer, int size, float (*alpha)(float, float)) {
     std::vector<Uint32> pixels(static_cast<std::size_t>(size) * size);
@@ -248,8 +253,7 @@ bool same(SDL_Color a, SDL_Color b) { return std::abs(a.r - b.r) + std::abs(a.g 
 // Retient les lignes occupées, dans la découpe en cours.
 void Gfx::mark(float x, float y, float w, float h) {
     if (SDL_RenderIsClipEnabled(renderer_) == SDL_TRUE) {
-        SDL_Rect clip;
-        SDL_RenderGetClipRect(renderer_, &clip);
+        const SDL_Rect& clip = cut;
         const float right = std::min(x + w, static_cast<float>(clip.x + clip.w)), bottom = std::min(y + h, static_cast<float>(clip.y + clip.h));
         x = std::max(x, static_cast<float>(clip.x));
         y = std::max(y, static_cast<float>(clip.y));
@@ -269,7 +273,8 @@ bool Gfx::paper(int index) {
     SDL_SetRenderTarget(renderer_, nullptr);
     SDL_GetRendererOutputSize(renderer_, &width, &height);
     // Une feuille a la forme de la page, sans les marges d'un écran plus large ou plus haut.
-    const float scale = std::min(width / static_cast<float>(ScreenWidth), height / static_cast<float>(ScreenHeight));
+    const float across = width / static_cast<float>(ScreenWidth), down = height / static_cast<float>(ScreenHeight);
+    const float scale = covers(width, height, ScreenHeight) ? std::max(across, down) : std::min(across, down);
     width = std::min(width, static_cast<int>(std::lround(ScreenWidth * scale)));
     height = std::min(height, static_cast<int>(std::lround(ScreenHeight * scale)));
     if (width != paperWidth_ || height != paperHeight_) {  // portable <-> dock
@@ -747,7 +752,10 @@ bool Gfx::fit() {
 #else
     if (const char* text = high ? SDL_getenv("PAWS_MARGES") : nullptr) std::sscanf(text, "%d,%d", &top, &bottom);
 #endif
-    if (w == ScreenWidth && h == ScreenHeight && top == Notch && bottom == SafeBottom) return false;
+    const std::string mode = covers(width, height, h) ? "1" : "0";
+    const char* const before = SDL_GetHint(SDL_HINT_RENDER_LOGICAL_SIZE_MODE);
+    if (w == ScreenWidth && h == ScreenHeight && top == Notch && bottom == SafeBottom && before != nullptr && mode == before) return false;
+    SDL_SetHint(SDL_HINT_RENDER_LOGICAL_SIZE_MODE, mode.c_str());
     ScreenWidth = w, ScreenHeight = h, SafeTop = Notch = top, SafeBottom = bottom;
     SDL_RenderSetLogicalSize(renderer_, w, h);
     return true;
@@ -867,16 +875,31 @@ void Gfx::circle(int x, int y, int radius, SDL_Color color) {
     SDL_RenderCopy(renderer_, disc_, nullptr, &target);
 }
 
-void Gfx::clip(const SDL_Rect* rect) { SDL_RenderSetClipRect(renderer_, rect); }
+void Gfx::clip(const SDL_Rect* rect) {
+    if (rect == nullptr) {
+        SDL_RenderSetClipRect(renderer_, nullptr);
+        return;
+    }
+    cut = *rect;
+    // SDL arrondit une découpe vers le bas, et un aplat au plus près : sans ceci, un filet du fond se voit au bas d'une image coupée.
+    float across = 1, down = 1;
+    SDL_RenderGetScale(renderer_, &across, &down);
+    const auto edge = [](int at, float scale) { return static_cast<int>(std::ceil(at * scale - 0.5F)); };
+    const int left = edge(rect->x, across), top = edge(rect->y, down);
+    const SDL_Rect points{left, top, edge(rect->x + rect->w, across) - left, edge(rect->y + rect->h, down) - top};
+    SDL_RenderSetScale(renderer_, 1, 1);
+    SDL_RenderSetClipRect(renderer_, &points);
+    SDL_RenderSetScale(renderer_, across, down);
+}
 
 SDL_Rect Gfx::clipped() const {
     SDL_Rect rect{0, 0, ScreenWidth, ScreenHeight};
-    if (SDL_RenderIsClipEnabled(renderer_) == SDL_TRUE) SDL_RenderGetClipRect(renderer_, &rect);
+    if (SDL_RenderIsClipEnabled(renderer_) == SDL_TRUE) rect = cut;
     return rect;
 }
 
 Gfx::Clipped::Clipped(Gfx& target, const SDL_Rect& rect) : gfx(target), was(SDL_RenderIsClipEnabled(target.renderer_) == SDL_TRUE) {
-    SDL_RenderGetClipRect(gfx.renderer_, &before);
+    before = cut;
     SDL_Rect inside = rect;
     if (was && !SDL_IntersectRect(&before, &rect, &inside)) inside = {rect.x, rect.y, 0, 0};
     gfx.clip(&inside);

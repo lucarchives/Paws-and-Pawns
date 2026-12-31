@@ -18,6 +18,7 @@
 #include "theme.hpp"
 
 #include <SDL.h>
+#include <SDL_image.h>
 
 #include <algorithm>
 #include <cstdlib>
@@ -166,6 +167,25 @@ void inspect(const std::string& name) {
             if (!hidden) report("superposés « " + drawn[k].text + " » / « " + text + " »");
         }
     }
+}
+
+// La page n'a-t-elle que cette couleur en ces points ?
+bool shows(SDL_Color color, const std::vector<SDL_Point>& points) {
+    const std::string path = captures + "/couleurs.png";
+    require(app->gfx.screenshot(path), "capture des couleurs");
+    SDL_Surface* const image = IMG_Load(path.c_str());
+    require(image != nullptr, "capture relue");
+    const bool all = std::all_of(points.begin(), points.end(), [&](const SDL_Point& at) {
+        const int px = at.x * image->w / ScreenWidth, py = at.y * image->h / ScreenHeight;
+        Uint32 value = 0;
+        std::memcpy(&value, static_cast<const Uint8*>(image->pixels) + py * image->pitch + px * image->format->BytesPerPixel, image->format->BytesPerPixel);
+        SDL_Color seen{};
+        SDL_GetRGB(value, image->format, &seen.r, &seen.g, &seen.b);
+        return seen.r == color.r && seen.g == color.g && seen.b == color.b;
+    });
+    SDL_FreeSurface(image);
+    std::filesystem::remove(path);
+    return all;
 }
 
 void shot(const std::string& name) {
@@ -1475,6 +1495,14 @@ void testScreens() {
             const std::size_t heard = app->audio.heard.size();
             tap(210);
             require(app->audio.heard.size() == heard, "un second appui aussitôt ne le coupe pas");
+            if (moving && app->audio.heard.back() == "bond") {  // il disparaît tout entier : ni tête, ni bouche, ni mot
+                bool gone = false;
+                for (const Uint32 end = SDL_GetTicks() + 1500; !gone && static_cast<Sint32>(end - SDL_GetTicks()) > 0;) {
+                    wait(20);
+                    gone = shows(app->theme().back, {{432, 60}, {432, 300}, {432, 440}, {432, 560}, {200, 500}, {664, 500}});
+                }
+                require(gone, "le chat disparaît avec sa bouche");
+            }
             wait(250);
             inspect("chat touché " + std::to_string(i));
             if (moving) shot("a01-chat-" + std::to_string(i + 1));
